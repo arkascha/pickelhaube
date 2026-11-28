@@ -10,8 +10,24 @@ the box dials the target number from that phone.
 *File › Open…* → select this folder. Studio downloads Gradle (the wrapper's version, 9.9.1) and the
 dependencies on first sync. If it offers an AGP / dependency upgrade, accepting is fine.
 
-- Kotlin + Jetpack Compose (Material 3), minSdk 26, targetSdk 36, compileSdk 37
-- Only external library: OkHttp (TR-064 digest auth is implemented in-app)
+- Kotlin + Compose (Material 3), minSdk 26, targetSdk 36, compileSdk 37
+- Libraries: OkHttp on Android (TR-064 digest auth is implemented in-app), Compose Multiplatform,
+  kotlinx-coroutines, -datetime, -io, atomicfu
+
+### Modules: Android and iOS
+
+- **`shared/`** – nearly all of the app, in Kotlin Multiplatform for Android and iOS: the TR-064 client
+  (`tr064/`), the settings (`data/`), the view model and all screens (`ui/`, Compose Multiplatform), the
+  texts and the mascot (`src/commonMain/composeResources/`, in all languages). What the platforms do
+  differently sits behind small pieces in `platform/`: HTTP (OkHttp / NSURLSession), XML, the call
+  monitor's socket, crypto, the preferences, and `AppPlatform` – contacts, call log, network, clipboard,
+  files, permissions, language and the app's places elsewhere in the system.
+- **`app/`** – the Android app around it: `MainActivity`, `AndroidPlatform`, and what only Android has –
+  quick settings tiles, launcher shortcuts, the home screen widget, the rows in the contacts app, the
+  phone's call log. Its own resources hold only the texts of those.
+- **`iosApp/`** – the iOS app around it, an Xcode project; see `iosApp/README.md` for building it on a Mac.
+  The iOS targets of `shared` are only set up on a Mac (or with `-Ppickelhaube.ios=true`), so building
+  the Android app – also by F-Droid – needs no Kotlin/Native.
 
 ### Build flavours
 
@@ -172,7 +188,7 @@ Without a FRITZ!Box at hand – and for the review in the app stores – Pickelh
 own: host `demo`, user `demo`, password `demo` (*No FRITZ!Box? Try the demo box*, right at the top
 of the page for a new connection, explains it, and its **Fill in the demo box** enters them). It
 answers in the app itself instead of over the network (`tr064/DemoBox.kt`,
-an OkHttp interceptor in `Tr064Client`, plus its device description and call monitor), with phones,
+a transport of its own in `Tr064Client`, plus its device description and call monitor), with phones,
 two phone books with speed dials, a call list and call forwardings. A call through it rings nowhere:
 after a few seconds it counts as picked up, then connected, ends after a short talk and appears in
 its call list. Changes (speed dials, entries, call forwardings) last until the app is closed. Its
@@ -675,9 +691,11 @@ report.
 
 | File | Purpose |
 |---|---|
-| `tr064/DigestAuthenticator.kt` | HTTP Digest (MD5, qop=auth) for OkHttp |
+| (in `shared/src/commonMain/…/pickelhaube/` unless the path says otherwise) | |
+| `platform/` | What the platforms do in their own way: HTTP, XML, socket, crypto, preferences, `AppPlatform` (Android: `app/…/AndroidPlatform.kt`, iOS: `iosMain/…/IosPlatform.kt`) |
+| `tr064/DigestAuthenticator.kt` | HTTP Digest (MD5, qop=auth), answered by `Tr064Client` |
 | `tr064/Tr064Client.kt` | Generic SOAP call over HTTP/HTTPS + response / UPnP fault parsing |
-| `tr064/CertificateTrust.kt` | Pinning trust manager, certificate details, "untrusted certificate" exception |
+| `tr064/CertificateTrust.kt` | Certificate details, "untrusted certificate" exception; the pinning trust manager in `androidMain`, an X.509 reader of the app's own for iOS (`X509.kt`) |
 | `tr064/FritzDialer.kt` | `X_VoIP` actions: `X_AVM-DE_GetPhonePort`, `X_AVM-DE_DialGetConfig`, `X_AVM-DE_DialSetConfig`, `X_AVM-DE_DialNumber`, `X_AVM-DE_DialHangup`; device details (`DeviceInfo` `GetInfo`) |
 | `tr064/BoxUsers.kt` | The box' users, offered for the user name (`LANConfigSecurity` `X_AVM-DE_GetUserList`) |
 | `tr064/BoxDiscovery.kt` | Recognises the FRITZ!Box of the current network (gateway, `tr64desc.xml` device id) |
@@ -691,30 +709,30 @@ report.
 | `ui/PullToRefresh.kt` | Pulling the dialer down to read the box anew, started only past 32 dp so a key tapped with a slide stays a tap |
 | `ui/CallButton.kt` | The green call button of a number in the picker |
 | `ui/RecentsTab.kt` | "Recent": calls by day, the filter for the missed ones |
-| `shortcut/LauncherShortcuts.kt` | The entries of the app icon's long-press menu |
-| `shortcut/ShortcutActivities.kt` | Invisible activities behind the "Call forwarding" and FRITZ!Box entries |
-| `tile/Tiles.kt` | Quick settings tiles "Pickelhaube", "Redial" and "Call forwarding" |
-| `widget/` | Home screen widget "Numbers to dial": the widget, its rows, its lists and the activity the launcher starts to set it up |
-| `data/DeviceContacts.kt` | The phone's own contacts as an extra phone book (`READ_CONTACTS`) |
-| `contacts/ContactActions.kt` | "Call via FRITZ!Box" rows in the phone's contacts app: account, writing the rows, a tapped row's number |
-| `contacts/ContactActionsPlan.kt` | Which rows each contact should have, and what to change to get there |
-| `contacts/ContactActionsJob.kt` | Keeps the rows in step with the contacts: on a change, and daily |
-| `contacts/AccountServices.kt` | The account's stand-in authenticator and sync adapter |
+| `app/…/shortcut/LauncherShortcuts.kt` | The entries of the app icon's long-press menu |
+| `app/…/shortcut/ShortcutActivities.kt` | Invisible activities behind the "Call forwarding" and FRITZ!Box entries |
+| `app/…/tile/Tiles.kt` | Quick settings tiles "Pickelhaube", "Redial" and "Call forwarding" |
+| `app/…/widget/` | Home screen widget "Numbers to dial": the widget, its rows, its lists and the activity the launcher starts to set it up (what a widget offers, `WidgetList`, is shared) |
+| `app/…/data/PhoneContacts.kt` | The phone's own contacts as an extra phone book (`READ_CONTACTS`) |
+| `app/…/contacts/ContactActions.kt` | "Call via FRITZ!Box" rows in the phone's contacts app: account, writing the rows, a tapped row's number |
+| `app/…/contacts/ContactActionsPlan.kt` | Which rows each contact should have, and what to change to get there |
+| `app/…/contacts/ContactActionsJob.kt` | Keeps the rows in step with the contacts: on a change, and daily |
+| `app/…/contacts/AccountServices.kt` | The account's stand-in authenticator and sync adapter |
 | `tr064/CallList.kt` | Dialled, received and missed calls from the box' call list (`X_AVM-DE_OnTel` `GetCallList`, XML export) |
-| `data/DeviceCallLog.kt` | The phone's own dialled, received and missed calls from the Android call log (`READ_CALL_LOG`) |
+| `app/…/data/DeviceCallLog.kt` | The phone's own dialled, received and missed calls from the Android call log (`READ_CALL_LOG`) |
 | `data/MissedCalls.kt` | Which of the box' missed calls are new: after the last look at "Recent", and not settled by a later call |
 | `data/NumberText.kt` | Phone numbers picked out of shared or pasted text, cleaned for dialling |
-| `data/AppLanguage.kt` | UI language: system or chosen (per-app language on Android 13+, own handling before) |
+| `app/…/data/AppLanguage.kt` | UI language: system or chosen (per-app language on Android 13+, own handling before) |
 | `data/BoxRecognition.kt` | Which configured FRITZ!Box is reachable from the current network (app and tile) |
 | `data/HostCheck.kt` | Which box answers at the host of a connection being saved, compared with the boxes set up |
-| `data/SettingsRepository.kt` | FRITZ!Box connections (passwords encrypted via Android Keystore) and options |
+| `data/SettingsRepository.kt` | FRITZ!Box connections (passwords encrypted with a key of the Android Keystore or the iOS Keychain) and options |
 | `data/SettingsFile.kt` | Settings file for export and import (passwords optionally under a passphrase) |
 | `ui/` | ViewModel and Compose screens (dialer, settings, certificate dialogs); `UiText` carries ViewModel texts as resources. `DialerViewModel` keeps the core (number input, dialling, `runOnBox`, which talks to the box one request at a time – an action tapped while it is busy waits its turn rather than being dropped, and runs after a failure only once its error was read); each other area is a part of its own (`WidgetPart`, `TransferPart`, `WelcomePart`, `WhatsNewPart`, `CallStatusPart`, `NetworkPart`, `ConnectionsPart`, `DeflectionsPart`, `SpeedDialsPart`, `CallsPart`), reached from the screens as `viewModel.widget`, `viewModel.connections`, …, and sharing state and helpers through `DialerHost` |
 | `ui/theme/TextRoles.kt` | How hints (grey italic) and findings about a box (accent colour) look, on every page |
-| `res/values*/strings.xml` | All UI texts: English (`values/`) and the translations (`values-de/`, …) |
+| `composeResources/values*/strings.xml` | The UI texts: English (`values/`) and the translations (`values-de/`, …); those only Android shows (tiles, shortcuts, widget) in `app/src/main/res/values*/strings.xml` |
 
-Unit tests (`./gradlew test`) cover digest computation, the suggestions while typing (also broken off when no longer wanted) and the name of a number typed in full, the number field's grouping, the calls by day, envelope building, number sanitising, withholding the own number, picking numbers out of text, the new missed calls,
-the call list's date format, the device details, the user list (and the users made by the box), the user's permissions, the comparison of numbers, merging of the recent numbers, certificate pinning, the settings file, the widget's lists, which box answers at a connection's host, the call monitor's lines, the box' VoIP numbers and their state, recognising the dialled number in them, following a call on the call monitor, how a saved connection merges what the box told, which box counts as the one of the network, editing a widget's list, an import without Android's permissions and the demo box.
+Unit tests (`./gradlew test`; those of the shared code in `shared/src/androidHostTest`, run on the JVM) cover digest computation, the suggestions while typing (also broken off when no longer wanted) and the name of a number typed in full, the number field's grouping, the calls by day, envelope building, number sanitising, withholding the own number, picking numbers out of text, the new missed calls,
+the call list's date format, the device details, the user list (and the users made by the box), the user's permissions, the comparison of numbers, merging of the recent numbers, certificate pinning, the settings file, the widget's lists, which box answers at a connection's host, the call monitor's lines, the box' VoIP numbers and their state, recognising the dialled number in them, following a call on the call monitor, how a saved connection merges what the box told, which box counts as the one of the network, editing a widget's list, an import without Android's permissions and the demo box – and that what iOS gets of the app's own (XML parser, X.509 reader, AES-GCM, JSON, URL handling) gives what Android's give.
 
 Instrumented tests (`app/src/androidTest`) run flows in the real app on an emulator, with the demo box –
 no FRITZ!Box needed: the welcome tour on first start – its demo link, and page by page with the demo

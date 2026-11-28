@@ -17,6 +17,7 @@ import org.rustygnome.pickelhaube.MainActivity
 import org.rustygnome.pickelhaube.R
 import org.rustygnome.pickelhaube.data.BoxProfile
 import org.rustygnome.pickelhaube.data.BoxRecognition
+import org.rustygnome.pickelhaube.data.reachableBox
 import org.rustygnome.pickelhaube.data.SettingsRepository
 import org.rustygnome.pickelhaube.shortcut.LauncherShortcuts
 import org.rustygnome.pickelhaube.tr064.CallDeflection

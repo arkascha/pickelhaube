@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.onNodeWithText
@@ -14,8 +16,8 @@ import org.junit.runner.RunWith
 class KeypadFlowTest : FlowTest() {
 
     private fun openKeyTonesSetting(): String {
-        compose.onNode(labelled(text(R.string.settings))).performClick()
-        val title = text(R.string.settings_key_tones)
+        compose.onNode(labelled(text(Res.string.settings))).performClick()
+        val title = text(Res.string.settings_key_tones)
         compose.onNodeWithText(title).performScrollTo()
         return title
     }

@@ -2,7 +2,7 @@
 """
 The mascot of the welcome tour, of the dialer's title and of a call in the dialer: the app icon's helmet as a little character – the round icon with eyes,
 its handset worn as a moustache, and white cartoon hands. One shape list per pose is written as an
-SVG (art/mascot/*.svg, to look at) and as an Android vector drawable (res/drawable/mascot_*.xml).
+SVG (art/mascot/*.svg, to look at) and as an Android vector drawable (shared/src/commonMain/composeResources/drawable/mascot_*.xml).
 Only plain shapes, no transforms: what ImageMagick renders is what Android draws.
 
 Run from the repository root:  python3 art/mascot/generate.py
@@ -236,6 +236,6 @@ if __name__ == "__main__":
     for name, shapes in all_poses.items():
         with open(f"art/mascot/{name}.svg", "w") as f:
             f.write(svg(shapes))
-        with open(f"app/src/main/res/drawable/mascot_{name}.xml", "w") as f:
+        with open(f"shared/src/commonMain/composeResources/drawable/mascot_{name}.xml", "w") as f:
             f.write(vector(name, shapes))
     print("written:", ", ".join(all_poses))

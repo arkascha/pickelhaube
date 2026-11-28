@@ -1,5 +1,9 @@
 package org.rustygnome.pickelhaube
 
+import android.util.Base64
+import org.jetbrains.compose.resources.StringResource
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
@@ -37,17 +41,21 @@ class WebLinkLanguageFlowTest : FlowTest() {
     }
 
     /** [id] in German, as the app shows it once switched. */
-    private fun german(id: Int): String =
-        context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(Locale.GERMAN) }).getString(id)
+    private fun german(id: StringResource): String {
+        // Compose resources read texts in the system's language only: the German ones from the app's files.
+        val file = context.assets.open("composeResources/org.rustygnome.pickelhaube.resources/values-de/strings.commonMain.cvr")
+        val line = file.bufferedReader().useLines { lines -> lines.first { it.startsWith("string|${id.key}|") } }
+        return String(Base64.decode(line.substringAfterLast('|'), Base64.DEFAULT), Charsets.UTF_8)
+    }
 
     @Test
     fun theGuideOpensInGerman() {
         setUpDemoBox()
         scenario!!.onActivity { AppLanguage.set(it, "de") }
-        awaitText(german(R.string.dialer_number_label))
-        compose.onNode(labelled(german(R.string.settings))).performClick()
+        awaitText(german(Res.string.dialer_number_label))
+        compose.onNode(labelled(german(Res.string.settings))).performClick()
         instrumentation.addMonitor(browser)
-        compose.onNodeWithText(german(R.string.web_guide)).performScrollTo().performClick()
+        compose.onNodeWithText(german(Res.string.web_guide)).performScrollTo().performClick()
         compose.waitUntil(TIMEOUT_MILLIS) { browser.opened != null }
         assertEquals(WebPages.localized(WebPages.GUIDE, "de"), browser.opened)
         assertEquals("https://www.rustygnome.org/pickelhaube/guide.de.html", browser.opened)

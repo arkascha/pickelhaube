@@ -9,6 +9,7 @@ import android.os.Build
 import org.rustygnome.pickelhaube.R
 import org.rustygnome.pickelhaube.data.AppLanguage
 import org.rustygnome.pickelhaube.data.BoxRecognition
+import org.rustygnome.pickelhaube.data.reachableBox
 import org.rustygnome.pickelhaube.data.SettingsRepository
 import org.rustygnome.pickelhaube.tile.DeflectionTileService
 import org.rustygnome.pickelhaube.tile.TileDeflection

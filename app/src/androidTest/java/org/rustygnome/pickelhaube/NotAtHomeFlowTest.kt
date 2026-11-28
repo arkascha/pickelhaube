@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -36,21 +38,21 @@ class NotAtHomeFlowTest : FlowTest() {
             swipeDown(startY = height * 0.07f, endY = height * 0.57f, durationMillis = 500)
         }
         // The emulator is in a Wi-Fi (or a cable), with no VPN.
-        val kind = NetworkKind.current(context)
+        val kind = AndroidPlatform.currentNetworkKind(context)
         val notice = text(
             when (kind) {
-                NetworkKind.NONE -> R.string.notice_no_network
-                NetworkKind.MOBILE -> R.string.notice_mobile_data
-                NetworkKind.LOCAL -> R.string.notice_other_network
-                NetworkKind.VPN -> R.string.notice_vpn_no_box
+                NetworkKind.NONE -> Res.string.notice_no_network
+                NetworkKind.MOBILE -> Res.string.notice_mobile_data
+                NetworkKind.LOCAL -> Res.string.notice_other_network
+                NetworkKind.VPN -> Res.string.notice_vpn_no_box
             },
         )
         awaitText(notice)
 
         compose.onNode(hasText(notice)).performClick()
-        awaitText(R.string.not_at_home_how)
+        awaitText(Res.string.not_at_home_how)
         DemoBox.answering = true
-        compose.onNode(hasText(text(R.string.not_at_home_search_again)) and hasAnyAncestor(isDialog())).performClick()
+        compose.onNode(hasText(text(Res.string.not_at_home_search_again)) and hasAnyAncestor(isDialog())).performClick()
         // Found again: the box' name is back in the title.
         awaitGone(hasText(notice))
         awaitText(DEMO_BOX)

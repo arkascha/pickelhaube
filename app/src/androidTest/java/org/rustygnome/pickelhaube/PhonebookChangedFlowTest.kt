@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -41,12 +43,12 @@ class PhonebookChangedFlowTest : FlowTest() {
     @Test
     fun speedDialOfADeletedEntryRemoved() {
         setUpDemoBox()
-        openPicker(R.string.speed_dial)
+        openPicker(Res.string.speed_dial)
         showSpeedDial("01", ANNA)
         deleteOnBox(ANNA)
 
         compose.onNode(slot("01", ANNA)).performTouchInput { longClick() }
-        compose.onNodeWithText(text(R.string.speed_dial_remove)).performClick()
+        compose.onNodeWithText(text(Res.string.speed_dial_remove)).performClick()
         awaitGone(slot("01", ANNA))
         compose.onNode(isDialog()).assertDoesNotExist()
         // The others are still there.
@@ -57,12 +59,12 @@ class PhonebookChangedFlowTest : FlowTest() {
     @Test
     fun speedDialOfADeletedEntryChanged() {
         setUpDemoBox()
-        openPicker(R.string.speed_dial)
+        openPicker(Res.string.speed_dial)
         showSpeedDial("03", GRANDMA)
         deleteOnBox(GRANDMA)
 
         compose.onNode(slot("03", GRANDMA)).performTouchInput { longClick() }
-        compose.onNodeWithText(text(R.string.speed_dial_replace)).performClick()
+        compose.onNodeWithText(text(Res.string.speed_dial_replace)).performClick()
         notNowForContacts()
         awaitText(shown(BEN_MOBILE))
         compose.onNodeWithText(shown(BEN_MOBILE)).performClick()
@@ -78,7 +80,7 @@ class PhonebookChangedFlowTest : FlowTest() {
     @Test
     fun readAnewBackInTheForeground() {
         setUpDemoBox()
-        openPicker(R.string.speed_dial)
+        openPicker(Res.string.speed_dial)
         showSpeedDial("01", ANNA)
 
         scenario?.moveToState(Lifecycle.State.CREATED)

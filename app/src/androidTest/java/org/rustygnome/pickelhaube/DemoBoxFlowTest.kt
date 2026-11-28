@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -22,7 +24,7 @@ class DemoBoxFlowTest : FlowTest() {
     @Test
     fun markedWhileInUse_neverTakenForAnAbsentBox() {
         setUpDemoBox()
-        awaitText(R.string.dialer_demo_strip)
+        awaitText(Res.string.dialer_demo_strip)
 
         // A real box beside it, in use – one the emulator cannot reach (TEST-NET-1).
         val settings = SettingsRepository(context)
@@ -37,15 +39,15 @@ class DemoBoxFlowTest : FlowTest() {
 
         // Not switched to the demo box: the real one stays in use, and the dialer says it is not reachable.
         val notice = text(
-            when (NetworkKind.current(context)) {
-                NetworkKind.NONE -> R.string.notice_no_network
-                NetworkKind.MOBILE -> R.string.notice_mobile_data
-                NetworkKind.LOCAL -> R.string.notice_other_network
-                NetworkKind.VPN -> R.string.notice_vpn_no_box
+            when (AndroidPlatform.currentNetworkKind(context)) {
+                NetworkKind.NONE -> Res.string.notice_no_network
+                NetworkKind.MOBILE -> Res.string.notice_mobile_data
+                NetworkKind.LOCAL -> Res.string.notice_other_network
+                NetworkKind.VPN -> Res.string.notice_vpn_no_box
             },
         )
         awaitNode(hasText(notice))
         assertEquals(home.id, SettingsRepository(context).activeProfileId)
-        compose.onAllNodesWithText(text(R.string.dialer_demo_strip)).assertCountEquals(0)
+        compose.onAllNodesWithText(text(Res.string.dialer_demo_strip)).assertCountEquals(0)
     }
 }

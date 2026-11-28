@@ -1,0 +1,656 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- common -->
+    <string name="back">Wstecz</string>
+    <string name="cancel">Anuluj</string>
+    <string name="close">Zamknij</string>
+    <string name="help_for">Pomoc: %1$s</string>
+    <string name="delete">Usuń</string>
+    <string name="forget">Zapomnij</string>
+    <string name="show">Pokaż</string>
+    <string name="allow">Zezwól</string>
+    <string name="not_now">Nie teraz</string>
+    <string name="dont_ask_again">Nie pytaj ponownie</string>
+    <string name="turn_off">Wyłącz</string>
+    <string name="app_settings">Ustawienia aplikacji</string>
+    <string name="retry">Ponów</string>
+    <string name="open_settings">Otwórz ustawienia</string>
+    <string name="settings">Ustawienia</string>
+    <string name="this_phone">Ten telefon</string>
+    <string name="fritzbox">FRITZ!\u2060Box</string>
+    <string name="settings_build_play">Wersja z Google Play</string>
+    <string name="settings_build_full">Pełna wersja</string>
+    <string name="settings_source_code">Kod źródłowy na GitHubie ›</string>
+    <string name="widget_setup_title">Widżet</string>
+    <string name="widget_setup_name">Tytuł (np. Rodzina)</string>
+    <string name="widget_setup_hint">Dodaj numery, które oferuje ten widżet – z ostatnich połączeń, szybkiego wybierania lub książek telefonicznych. Dotknięcie numeru w widżecie przenosi go na klawiaturę; dotknięcie ikony Pickelhaube w rogu przenosi tutaj.</string>
+    <string name="widget_setup_transparent">Przezroczysty</string>
+    <string name="widget_setup_transparent_help">Bez niebieskiej ramki: widać tapetę, a numery dostają własne ciemne tło, by pozostać czytelne.</string>
+    <string name="widget_setup_add">Dodaj numer</string>
+    <string name="widget_setup_save">Gotowe</string>
+    <string name="widget_setup_up">W górę</string>
+    <string name="widget_setup_down">W dół</string>
+    <string name="widget_setup_remove">Usuń %1$s</string>
+    <string name="trademark_notice">Pickelhaube to niezależny projekt, niezwiązany z FRITZ! GmbH (dawniej AVM). FRITZ! i FRITZ!\u2060Box są znakami towarowymi FRITZ! GmbH.</string>
+    <string name="phone_books">Książki telefoniczne</string>
+
+    <!-- dialer -->
+    <string name="dialer_number_label">Numer telefonu</string>
+    <string name="dialer_demo_strip">Router demonstracyjny – zmyślone kontakty, połączenia do nikogo nie trafiają</string>
+    <string name="dialer_choose_number">Wybierz z ostatnich połączeń lub książek telefonicznych</string>
+    <string name="dialer_dial">Zadzwoń</string>
+    <string name="dialer_redial">Ostatnio wybrany numer</string>
+    <string name="picker_call">Zadzwoń do: %1$s</string>
+    <string name="dialer_hang_up">Rozłącz</string>
+    <string name="dialer_delete_digit">Usuń ostatnią cyfrę</string>
+    <string name="dialer_clear_number">Wyczyść numer</string>
+    <string name="dialer_backspace_description">Usuń ostatnią cyfrę, przytrzymaj, aby wyczyścić</string>
+    <string name="dialer_no_phones">Nie wczytano telefonów</string>
+    <string name="dialer_choose_phone">Wybierz telefon</string>
+    <string name="dialer_ring_phone">Dzwoń na</string>
+    <string name="dialer_reload_phones">Wczytaj ponownie telefony z routera</string>
+    <string name="dialer_refresh">Wczytaj wszystko ponownie z FRITZ!\u2060Box</string>
+
+    <!-- number picker -->
+    <string name="picker_title">Wybierz numer</string>
+    <string name="picker_reload">Wczytaj ponownie ostatnie połączenia i książki telefoniczne</string>
+    <string name="picker_tab_recent">Ostatnie</string>
+
+    <!-- phone books -->
+    <string name="phonebook_search">Szukaj nazwy lub numeru</string>
+    <string name="phonebook_clear_search">Wyczyść wyszukiwanie</string>
+    <string name="phonebook_chip">%1$s (%2$d)</string>
+    <string name="phonebook_all">Wszystkie książki telefoniczne</string>
+    <string name="phonebook_loading">Wczytywanie książek telefonicznych…</string>
+    <string name="phonebook_load_failed">Nie udało się wczytać książek telefonicznych. Dotknij Wczytaj ponownie, aby spróbować jeszcze raz.</string>
+    <string name="phonebook_empty">Książki telefoniczne są puste.</string>
+    <string name="phonebook_empty_headline">Jeszcze żadnego kontaktu.</string>
+    <string name="phonebook_no_match">Brak pasujących kontaktów.</string>
+    <string name="phonebook_no_match_headline">Szukano wszędzie.</string>
+    <string name="phonebook_none_enabled">Żadna książka telefoniczna nie jest włączona. Możesz je włączyć w ustawieniach.</string>
+    <string name="device_contacts_question_title">Uwzględnić kontakty z tego telefonu?</string>
+    <string name="device_contacts_question_text">Pickelhaube może też pokazywać kontakty zapisane na tym telefonie obok książek telefonicznych FRITZ!\u2060Box. W tym celu Android poprosi o dostęp do Twoich kontaktów – nigdy nie opuszczają telefonu. Możesz to później zmienić w ustawieniach.</string>
+    <string name="device_contacts_revoked">Kontakty z tego telefonu są włączone, ale Android nie pozwala już Pickelhaube ich odczytywać.</string>
+    <string name="number_type_home">Dom</string>
+    <string name="number_type_mobile">Komórka</string>
+    <string name="number_type_work">Praca</string>
+    <string name="number_type_fax">Faks</string>
+    <string name="number_type_internal">Wewnętrzny</string>
+    <string name="number_type_memo">Notatka</string>
+    <string name="number_type_other">Inny</string>
+
+    <!-- recent calls -->
+    <string name="recents_loading">Wczytywanie listy połączeń…</string>
+    <string name="recents_load_failed">Nie udało się wczytać listy połączeń. Dotknij Wczytaj ponownie, aby spróbować jeszcze raz.</string>
+    <string name="recents_empty">Brak ostatnich połączeń.</string>
+    <string name="recents_empty_headline">Na linii cisza i spokój.</string>
+    <string name="recents_filter_missed">Nieodebrane połączenia</string>
+    <string name="recents_no_missed">Brak nieodebranych połączeń.</string>
+    <string name="recents_none_enabled">Żadna lista połączeń nie jest włączona. Możesz ją włączyć w ustawieniach.</string>
+    <string name="recents_box_load_failed">Nie udało się wczytać listy połączeń FRITZ!\u2060Box. Dotknij Wczytaj ponownie, aby spróbować jeszcze raz.</string>
+    <string name="recents_recorded_by_box">Zarejestrowane przez %1$s</string>
+    <string name="recents_recorded_by_phone">Zarejestrowane przez ten telefon</string>
+    <string name="recents_dialled">Wychodzące</string>
+    <string name="recents_from_own">z %1$s</string>
+    <string name="recents_to_own">na %1$s</string>
+    <string name="recents_received">Odebrane</string>
+    <string name="recents_new_missed">Nowe nieodebrane połączenie</string>
+    <string name="recents_missed">Nieodebrane</string>
+    <!-- Spoken after a name in Recent that stands for several calls in a row ("Mum (3)"). -->
+    <plurals name="recents_call_count">
+        <item quantity="one">%1$d połączenie</item>
+        <item quantity="few">%1$d połączenia</item>
+        <item quantity="many">%1$d połączeń</item>
+        <item quantity="other">%1$d połączenia</item>
+    </plurals>
+
+    <!-- settings overview -->
+    <string name="settings_connections">Połączenia z FRITZ!\u2060Box</string>
+    <string name="settings_connections_hint">FRITZ!\u2060Box sieci, w której jest telefon, jest używany automatycznie. Tylko gdy nie znaleziono tam żadnego z nich, możesz wybrać go samodzielnie.</string>
+    <string name="settings_box_here">Osiągalny</string>
+    <string name="settings_box_demo">Istnieje tylko w aplikacji – nigdy nie jest wybierany automatycznie</string>
+    <string name="settings_box_not_here">Nieosiągalny</string>
+    <string name="settings_box_never_recognised">Jeszcze nie rozpoznany – dopiero po połączeniu z nim</string>
+    <string name="settings_add_box">Dodaj FRITZ!\u2060Box</string>
+    <string name="settings_in_use">W użyciu</string>
+    <string name="settings_in_use_not_found">W użyciu, ale nie znaleziono go w bieżącej sieci</string>
+    <string name="settings_in_use_not_working">W użyciu, ale nie działa: ostatnie żądanie się nie powiodło</string>
+    <string name="settings_use_box_now">Użyj teraz: %1$s</string>
+    <string name="settings_delete_title">Usunąć „%1$s”?</string>
+    <string name="settings_delete_text">Połączenie, jego hasło i zaufany certyfikat zostaną usunięte z tego telefonu.</string>
+    <string name="settings_device_contacts">Uwzględniaj kontakty z tego telefonu</string>
+    <string name="settings_device_contacts_hint">Pokazuje kontakty zapisane na tym telefonie obok książek telefonicznych FRITZ!\u2060Box. Wymaga dostępu do Twoich kontaktów; nigdy nie opuszczają telefonu.</string>
+    <string name="settings_device_contacts_denied">Android nie pozwala Pickelhaube odczytywać Twoich kontaktów. Możesz na to zezwolić w ustawieniach aplikacji.</string>
+    <string name="settings_contact_actions">„Zadzwoń przez FRITZ!\u2060Box” w Kontaktach</string>
+    <string name="settings_contact_actions_hint">Dodaje wiersz „Zadzwoń pod … przez FRITZ!\u2060Box” obok każdego numeru w aplikacji Kontakty telefonu; dotknięcie go otwiera Pickelhaube z numerem. W tym celu Pickelhaube zapisuje te wiersze w Twoich kontaktach, na własnym koncie („Pickelhaube” w kontach Androida) – nic nie opuszcza telefonu. Wyłączenie usuwa je z powrotem.</string>
+    <string name="settings_contact_actions_denied">Android nie pozwala Pickelhaube zmieniać Twoich kontaktów. Możesz na to zezwolić w ustawieniach aplikacji.</string>
+    <!-- The row beside a number in the phone's contacts app; %1$s the number. -->
+    <string name="settings_recents">Ostatnie numery</string>
+    <string name="settings_call_log">Uwzględniaj połączenia z tego telefonu</string>
+    <string name="settings_call_log_hint">Proponuje też numery wybierane, odebrane i nieodebrane w aplikacji Telefon tego telefonu. Wymaga dostępu do Twojego rejestru połączeń; nigdy nie opuszcza telefonu.</string>
+    <string name="settings_call_log_play">Działa tylko wtedy, gdy Pickelhaube nie został zainstalowany z Google Play (APK lub F-Droid): Google Play pozwala odczytywać rejestr połączeń tylko domyślnej aplikacji Telefon.</string>
+    <string name="settings_language">Język</string>
+    <string name="settings_language_hint">Język tekstów Pickelhaube.</string>
+    <string name="settings_language_system">Auto</string>
+
+    <!-- connection page -->
+    <string name="connection_title">Połączenie z FRITZ!\u2060Box</string>
+    <string name="connection_name">Nazwa wyświetlana</string>
+    <string name="connection_name_placeholder">domyślnie: własna nazwa urządzenia</string>
+    <string name="connection_name_hint">Tylko dla Ciebie: jak ten router nazywa się w Pickelhaube, np. „Dom” lub „Biuro”. Router nie jest wyszukiwany po tej nazwie – łączysz się z nim pod hostem poniżej.</string>
+    <string name="connection_host">Host (np. fritz.box lub 192.168.178.1)</string>
+    <string name="connection_https">Używaj HTTPS</string>
+    <string name="connection_https_hint">Połączenie szyfrowane (port %1$d). Certyfikat urządzenia z podpisem własnym trzeba raz potwierdzić.</string>
+    <string name="connection_port">Port TR-064</string>
+    <string name="connection_port_from_box">Port HTTPS zgłoszony przez ten FRITZ!\u2060Box</string>
+    <string name="connection_user">Nazwa użytkownika FRITZ!\u2060Box</string>
+    <string name="connection_user_last">Ostatnio zalogowany</string>
+    <string name="connection_user_made_by_box">Utworzony przez router do logowania samym hasłem</string>
+    <string name="connection_user_current">Wpisany teraz</string>
+    <string name="connection_user_taken_over">Wpisano: jedyny użytkownik tego routera</string>
+    <string name="connection_user_hint">Użytkownik, którym logujesz się do FRITZ!\u2060Box. Jeśli logujesz się tylko hasłem, urządzenie i tak utworzyło do tego użytkownika z własną nazwą (np. fritz1234). Możesz też utworzyć użytkownika tylko dla Pickelhaube w System › Użytkownicy FRITZ!\u2060Box; potrzebuje on uprawnienia do telefonii.</string>
+    <string name="connection_user_choose">Wybierz użytkownika urządzenia</string>
+    <string name="connection_password">Hasło</string>
+    <string name="connection_phonebooks">Książki telefoniczne</string>
+    <string name="connection_phonebooks_hint">Pokazuje kontakty zapisane w książkach telefonicznych tego FRITZ!\u2060Box, w tym zsynchronizowane z nim książki online (np. CardDAV). Są odczytywane z FRITZ!\u2060Box w razie potrzeby i nie są zapisywane na telefonie.</string>
+    <string name="connection_call_list">Lista połączeń</string>
+    <string name="connection_call_list_hint">Ostatnio wybierane, odebrane i nieodebrane numery z listy połączeń tego FRITZ!\u2060Box.</string>
+    <string name="connection_call_list_no_right">%1$s nie ma tego uprawnienia na routerze, dlatego nie można odczytać listy połączeń.</string>
+    <string name="connection_host_other">%1$s prowadzi tutaj do „%2$s” – ten router można sprawdzić tylko w jego własnej sieci.</string>
+    <string name="connection_host_known">%1$s prowadzi do „%2$s”, który jest już skonfigurowany.</string>
+    <string name="save_check_other_title">Odpowiada inny FRITZ!\u2060Box</string>
+    <string name="save_check_other_text">Pod %1$s odpowiada „%2$s” – nie „%3$s”. Dlatego nie zalogowano się do „%3$s”: można go sprawdzić tylko w jego własnej sieci. Zapisać zmiany bez sprawdzania? Używany router pozostaje ten sam.</string>
+    <string name="save_check_none_title">Żaden FRITZ!\u2060Box nie odpowiada</string>
+    <string name="save_check_none_text">Pod %1$s nie odpowiada żaden FRITZ!\u2060Box, więc „%2$s” nie da się stąd sprawdzić. Zapisać zmiany bez sprawdzania? Używany router pozostaje ten sam.</string>
+    <string name="save_check_known_title">Już skonfigurowany</string>
+    <string name="save_check_known_text">FRITZ!\u2060Box pod %1$s jest już skonfigurowany, jako „%2$s”. Mimo to dodać go jeszcze raz?</string>
+    <string name="save_unchecked">Zapisz bez sprawdzania</string>
+    <string name="save_anyway">Dodaj mimo to</string>
+    <string name="connection_help_title">Przygotowanie FRITZ!\u2060Box</string>
+    <string name="connection_help">Na urządzeniu włącz „Zezwalaj na dostęp aplikacji” (Sieć domowa › Sieć › Ustawienia sieci) oraz „Pomoc przy wybieraniu” (Telefonia › Połączenia › Pomoc przy wybieraniu). Użytkownik potrzebuje uprawnienia do telefonii.</string>
+    <string name="connection_demo_question">Brak FRITZ!\u2060Box?</string>
+    <string name="connection_demo">Wypróbuj router demonstracyjny ›</string>
+    <string name="connection_demo_title">Router demonstracyjny</string>
+    <string name="connection_demo_hint">Nie masz pod ręką FRITZ!\u2060Box? Wypróbuj Pickelhaube z urządzeniem demonstracyjnym: host „demo”, nazwa użytkownika i hasło „demo”. Ma książki telefoniczne i połączenia do wypróbowania, a jego połączenia nigdzie nie dzwonią.</string>
+    <string name="connection_demo_fill">Wpisz urządzenie demonstracyjne</string>
+    <string name="connection_connecting">Łączenie…</string>
+    <string name="connection_save">Zapisz i połącz</string>
+    <string name="connection_box_info">Dane urządzenia</string>
+    <string name="connection_box_model">Model: %1$s</string>
+    <string name="connection_box_fritzos">FRITZ!\u2060OS: %1$s</string>
+    <string name="connection_box_serial">Numer seryjny: %1$s</string>
+    <string name="connection_box_country_code">Numer kierunkowy kraju: %1$s</string>
+    <string name="connection_box_area_code">Numer kierunkowy: %1$s</string>
+    <string name="connection_rights_title">Uprawnienia użytkownika „%1$s”</string>
+    <string name="connection_rights_title_short">Uprawnienia „%1$s”</string>
+    <string name="connection_rights_hint">Co ten użytkownik może robić na FRITZ!\u2060Boxie, według routera. Można to zmienić na routerze w System › Użytkownicy FRITZ!\u2060Box.</string>
+    <string name="right_box_admin">Ustawienia FRITZ!\u2060Box</string>
+    <string name="right_phone">Wiadomości głosowe, faksy, FRITZ!\u2060App Fon i lista połączeń</string>
+    <string name="right_home_auto">Smart Home</string>
+    <string name="right_nas">Dostęp do zawartości NAS</string>
+    <string name="access_none">nie</string>
+    <string name="access_read">tylko odczyt</string>
+    <string name="access_read_write">odczyt i zmiana</string>
+    <string name="connection_box_info_unknown">Jeszcze nieznane. Zostaną odczytane z routera przy następnym połączeniu – o ile jego użytkownik ma do tego uprawnienia.</string>
+    <string name="connection_trusted_cert">Zaufany certyfikat HTTPS</string>
+    <string name="connection_no_cert">Brak. Przy połączeniu przez HTTPS zostaniesz poproszony o potwierdzenie certyfikatu routera.</string>
+    <string name="connection_cert_trusted">Potwierdzony. Przez HTTPS aplikacja łączy się tylko z routerem, który przedstawi dokładnie ten certyfikat.</string>
+    <string name="connection_delete_box">Usuń ten FRITZ!\u2060Box</string>
+
+    <!-- certificates -->
+    <string name="cert_changed_title">Certyfikat się zmienił!</string>
+    <string name="cert_trust_title">Zaufać temu certyfikatowi?</string>
+    <string name="cert_changed_text">Router przedstawia inny certyfikat niż ten, któremu wcześniej zaufałeś. Dzieje się tak po przywróceniu ustawień fabrycznych lub zmianie nazwy urządzenia – ale może to też oznaczać, że ktoś przechwytuje połączenie. Kontynuuj tylko wtedy, gdy potrafisz to wyjaśnić.</string>
+    <string name="cert_trust_text">Router używa certyfikatu z podpisem własnym, którego nie można zweryfikować automatycznie. Zanim mu zaufasz, porównaj odcisk SHA-256 z tym, który przeglądarka pokazuje dla https://fritz.box (lub z certyfikatem w interfejsie WWW FRITZ!\u2060Box).</string>
+    <string name="cert_trust_new">Zaufaj nowemu certyfikatowi</string>
+    <string name="cert_trust">Zaufaj</string>
+    <string name="cert_expired">Ten certyfikat jest poza okresem ważności.</string>
+    <string name="cert_sha256">Odcisk SHA-256</string>
+    <string name="cert_show_details">Pokaż szczegóły certyfikatu</string>
+    <string name="cert_hide_details">Ukryj szczegóły certyfikatu</string>
+    <string name="cert_subject">Podmiot</string>
+    <string name="cert_issuer">Wystawca</string>
+    <string name="cert_self_signed">%1$s (z podpisem własnym)</string>
+    <string name="cert_alt_names">Nazwy alternatywne</string>
+    <string name="cert_valid">Ważność</string>
+    <string name="cert_serial">Numer seryjny</string>
+    <string name="cert_key">Klucz / podpis</string>
+    <string name="cert_sha1">Odcisk SHA-1</string>
+    <string name="cert_pem">Certyfikat (PEM)</string>
+
+    <!-- password field -->
+    <string name="password_show">Pokaż hasło</string>
+    <string name="password_hide">Ukryj hasło</string>
+
+    <!-- second factor -->
+    <string name="second_factor_title">Potwierdź na FRITZ!\u2060Box</string>
+    <string name="second_factor_intro">Twój FRITZ!\u2060Box prosi o potwierdzenie tego kroku, zanim go wykona.</string>
+    <string name="second_factor_button">• Naciśnij przycisk na FRITZ!\u2060Box.</string>
+    <string name="second_factor_dial">• Wybierz %1$s na telefonie podłączonym do FRITZ!\u2060Box.</string>
+    <string name="second_factor_or_dial">• Albo wybierz %1$s na telefonie podłączonym do FRITZ!\u2060Box.</string>
+    <string name="second_factor_other">Potwierdź zgodnie z informacją na FRITZ!\u2060Box.</string>
+    <string name="second_factor_other_methods">Potwierdź zgodnie z informacją na FRITZ!\u2060Box (%1$s).</string>
+    <string name="second_factor_waiting">Oczekiwanie na potwierdzenie…</string>
+
+    <!-- errors -->
+    <string name="error_login_title">Logowanie nie powiodło się</string>
+    <string name="error_login">Router odrzucił nazwę użytkownika „%1$s” lub hasło. Jeśli logujesz się do urządzenia tylko hasłem, użyj automatycznie utworzonej nazwy użytkownika podanej w System › Użytkownicy FRITZ!\u2060Box.</string>
+    <string name="error_empty_user">(pusta)</string>
+    <string name="error_not_confirmed_title">Nie potwierdzono</string>
+    <string name="error_not_confirmed">FRITZ!\u2060Box nie otrzymał potwierdzenia na czas. Dotknij Ponów i potwierdź na urządzeniu (naciśnij jego przycisk lub wybierz pokazany kod na podłączonym telefonie).</string>
+    <string name="error_other_box_title">Inny FRITZ!\u2060Box</string>
+    <string name="error_other_box">FRITZ!\u2060Box pod adresem %1$s to nie „%2$s”: jego numer seryjny różni się od zapisanego. Jeśli router został wymieniony, usuń to połączenie i dodaj je ponownie.</string>
+    <string name="error_confirmation_blocked_title">Potwierdzanie zablokowane</string>
+    <string name="error_confirmation_blocked">FRITZ!\u2060Box obecnie blokuje potwierdzenia (zbyt wiele prób). Odczekaj kilka minut i spróbuj ponownie.</string>
+    <string name="error_confirmation_busy_title">Potwierdzanie w toku</string>
+    <string name="error_confirmation_busy">Na FRITZ!\u2060Box trwa już inne potwierdzanie. Dokończ je lub poczekaj, a potem spróbuj ponownie.</string>
+    <string name="error_not_authorized_title">Brak uprawnień</string>
+    <string name="error_not_authorized">Użytkownik „%1$s” jest zalogowany, ale nie może używać tej funkcji. Sprawdź jego uprawnienia w System › Użytkownicy FRITZ!\u2060Box.</string>
+    <string name="error_not_authorized_right">Użytkownik „%1$s” jest zalogowany, ale brakuje mu uprawnienia „%2$s”. Nadaj je w System › Użytkownicy FRITZ!\u2060Box.</string>
+    <string name="error_no_dial_help_title">Pomoc przy wybieraniu niedostępna</string>
+    <string name="error_no_dial_help">Router nie oferuje tej funkcji przez TR-064 (przestarzały FRITZ!\u2060OS?).</string>
+    <string name="error_technical_details">Szczegóły techniczne</string>
+    <string name="copy">Kopiuj</string>
+    <string name="error_router_title">Błąd routera</string>
+    <string name="error_router_code_title">Błąd routera %1$s</string>
+    <string name="error_router_busy_title">Router zajęty</string>
+    <string name="dialer_quiet_error">%1$s – dotknij, aby spróbować ponownie</string>
+    <string name="quiet_error_retry">Spróbuj ponownie</string>
+    <string name="error_router_busy">Router tymczasowo odrzuca żądania – po nieudanych logowaniach przez pewien czas blokuje kolejne próby. Odczekaj minutę i spróbuj ponownie.</string>
+    <string name="error_unexpected_title">Nieoczekiwana odpowiedź</string>
+    <string name="error_unexpected">Router pod adresem %1$s odpowiedział kodem HTTP %2$d. Czy to na pewno port TR-064?</string>
+    <string name="error_not_found_title">Nie znaleziono routera</string>
+    <string name="error_not_found">Nie można rozwiązać nazwy hosta „%1$s”. Sprawdź nazwę hosta oraz czy ten telefon jest w Twojej sieci domowej (Wi-Fi lub VPN).</string>
+    <string name="error_cannot_connect_title">Nie można połączyć</string>
+    <string name="error_cannot_connect">Pod adresem %1$s nic nie odpowiada. Sprawdź host i port (%2$d dla HTTP, %3$d dla HTTPS) oraz czy na urządzeniu włączono „Zezwalaj na dostęp aplikacji”.</string>
+    <string name="error_no_answer_title">Brak odpowiedzi</string>
+    <string name="error_no_answer">Router pod adresem %1$s nie odpowiedział na czas. Sprawdź host i port oraz czy ten telefon jest w Twojej sieci domowej.</string>
+    <string name="error_ssl_title">Bezpieczne połączenie nie powiodło się</string>
+    <string name="error_ssl_https">Połączenie HTTPS z %1$s nie powiodło się. Czy urządzenie używa HTTPS na tym porcie (zwykle %2$d)? %3$s</string>
+    <string name="error_connection_title">Problem z połączeniem</string>
+    <string name="error_connection_https_port">%1$s – port %2$d wymaga HTTPS.</string>
+    <string name="error_cert_rejected_title">Certyfikat niezaufany</string>
+    <string name="error_cert_rejected">Połączenie zostało odrzucone, ponieważ nie zaufałeś certyfikatowi routera.</string>
+    <string name="dialer_dial_hidden">Ukryj numer</string>
+    <string name="dialer_dial_from">Z numeru %1$s</string>
+    <string name="dialer_paste">Wklej numer</string>
+    <string name="number_choice_title">Który numer?</string>
+    <string name="error_no_number_found_title">Brak numeru telefonu</string>
+    <string name="error_no_number_in_text">Udostępniony tekst nie zawiera numeru telefonu.</string>
+    <string name="error_no_number_in_clipboard">Schowek nie zawiera numeru telefonu.</string>
+    <string name="error_no_number_title">Brak numeru</string>
+    <string name="error_no_number">Wpisz numer, aby zadzwonić.</string>
+
+    <!-- progress and status -->
+    <string name="status_connecting">Łączenie z %1$s…</string>
+    <string name="status_loading_phones">Wczytywanie telefonów…</string>
+    <string name="status_selecting">Wybieranie %1$s…</string>
+    <string name="status_ring_on">Połączenia będą dzwonić na %1$s</string>
+    <string name="status_dialling">Dzwonienie do %1$s…</string>
+    <string name="status_pick_up">Odbierz na %1$s – wtedy urządzenie zadzwoni do %2$s</string>
+    <string name="status_pick_up_any">Odbierz telefon – wtedy urządzenie zadzwoni do %1$s</string>
+    <string name="status_hanging_up">Rozłączanie…</string>
+    <string name="status_call_cancelled">Połączenie anulowane</string>
+    <string name="status_waiting_cert">Oczekiwanie na decyzję w sprawie certyfikatu…</string>
+    <string name="status_waiting_confirmation">Oczekiwanie na potwierdzenie na FRITZ!\u2060Box…</string>
+    <plurals name="status_connected">
+        <item quantity="one">Połączono – znaleziono %1$d telefon</item>
+        <item quantity="few">Połączono – znaleziono %1$d telefony</item>
+        <item quantity="many">Połączono – znaleziono %1$d telefonów</item>
+        <item quantity="other">Połączono – znaleziono %1$d telefonu</item>
+    </plurals>
+    <plurals name="connection_users_found">
+        <item quantity="one">%1$d użytkownik na tym routerze – wybierz przez ▾</item>
+        <item quantity="few">%1$d użytkownicy na tym routerze – wybierz przez ▾</item>
+        <item quantity="many">%1$d użytkowników na tym routerze – wybierz przez ▾</item>
+        <item quantity="other">%1$d użytkownika na tym routerze – wybierz przez ▾</item>
+    </plurals>
+    <plurals name="status_contacts_loaded">
+        <item quantity="one">Wczytano %1$d kontakt</item>
+        <item quantity="few">Wczytano %1$d kontakty</item>
+        <item quantity="many">Wczytano %1$d kontaktów</item>
+        <item quantity="other">Wczytano %1$d kontaktu</item>
+    </plurals>
+    <plurals name="status_calls_loaded">
+        <item quantity="one">Wczytano %1$d połączenie</item>
+        <item quantity="few">Wczytano %1$d połączenia</item>
+        <item quantity="many">Wczytano %1$d połączeń</item>
+        <item quantity="other">Wczytano %1$d połączenia</item>
+    </plurals>
+
+    <!-- notes -->
+    <string name="notice_unknown_box">%1$s w tej sieci nie jest skonfigurowany</string>
+    <string name="notice_unknown_box_generic">FRITZ!\u2060Box w tej sieci nie jest skonfigurowany</string>
+    <string name="notice_no_known_box">Żaden z twoich FRITZ!\u2060Boxów nie jest osiągalny</string>
+    <string name="notice_no_network">Brak sieci – żaden FRITZ!\u2060Box nieosiągalny</string>
+    <string name="notice_mobile_data">Dane komórkowe – żaden FRITZ!\u2060Box nieosiągalny</string>
+    <string name="notice_other_network">Żaden z twoich FRITZ!\u2060Boxów nie jest w tej sieci</string>
+    <string name="notice_vpn_no_box">VPN włączony – ale żaden FRITZ!\u2060Box nieosiągalny</string>
+    <string name="not_at_home_what_now">Co teraz?</string>
+    <string name="not_at_home_title">Nie w domu?</string>
+    <string name="not_at_home_title_offline">Brak sieci</string>
+    <string name="not_at_home_how">Pickelhaube łączy się z FRITZ!\u2060Boxem tylko z jego sieci domowej: w domu przez jego Wi-Fi albo z zewnątrz przez VPN do niej – FRITZ!\u2060Box oferuje własny.</string>
+    <string name="not_at_home_offline">Telefon nie ma teraz połączenia z siecią. Gdy je odzyska, Pickelhaube sam ponownie poszuka twojego FRITZ!\u2060Boxa.</string>
+    <string name="not_at_home_mobile">Telefon korzysta z danych komórkowych. W domu włącz Wi-Fi; poza domem połącz VPN z siecią domową.</string>
+    <string name="not_at_home_other_network">Ta sieć nie jest siecią żadnego z twoich FRITZ!\u2060Boxów. Poza domem połącz VPN z siecią domową.</string>
+    <string name="not_at_home_vpn">VPN jest włączony, ale żaden FRITZ!\u2060Box nie odpowiedział przez niego. Sprawdź, czy prowadzi do twojej sieci domowej i czy połączenie z boxem używa adresu osiągalnego przez niego, np. 192.168.178.1.</string>
+    <string name="not_at_home_search_again">Szukaj ponownie</string>
+    <string name="not_at_home_vpn_settings">Ustawienia VPN</string>
+    <string name="not_at_home_network_settings">Ustawienia sieci</string>
+    <string name="call_log_denied">Android nie pozwolił Pickelhaube odczytać rejestru połączeń.</string>
+    <string name="call_log_failed">Nie udało się odczytać rejestru połączeń telefonu (%1$s). Działa to tylko wtedy, gdy Pickelhaube nie został zainstalowany z Google Play.</string>
+    <string name="call_log_failed_plain">Nie udało się odczytać rejestru połączeń telefonu. Działa to tylko wtedy, gdy Pickelhaube nie został zainstalowany z Google Play.</string>
+    <string name="speed_dial">Szybkie wybieranie</string>
+    <string name="speed_dial_none_enabled">Żadne szybkie wybieranie nie jest włączone. Możesz je włączyć w ustawieniach.</string>
+    <string name="speed_dial_phone_help">Szybkie wybieranie 1–9 jest zapisane na tym telefonie i działa z każdym FRITZ!\u2060Box. Na klawiaturze przytrzymaj cyfrę. Dotknij wolnego miejsca, aby wybrać numer z książek telefonicznych; przytrzymaj zajęte, aby je zmienić lub usunąć.</string>
+    <string name="speed_dial_box_help">Szybkie wybieranie ustawione w książkach telefonicznych tego FRITZ!\u2060Box, wybierane na jego telefonach przez **7. Na klawiaturze dotknij pierwszej cyfry i przytrzymaj drugą – albo wpisz **7 i numer. Na dole dodasz nowe; długie naciśnięcie zmienia je lub usuwa.</string>
+    <string name="speed_dial_box_failed">Nie udało się wczytać szybkiego wybierania z FRITZ!\u2060Box. Dotknij Wczytaj ponownie, aby spróbować jeszcze raz.</string>
+    <string name="speed_dial_box_none">W książkach telefonicznych tego FRITZ!\u2060Box nie ustawiono szybkiego wybierania.</string>
+    <string name="speed_dial_box_none_headline">Na FRITZ!\u2060Box nie ma jeszcze ulubionych.</string>
+    <string name="speed_dial_free">Wolne</string>
+    <plurals name="speed_dial_free_slots">
+        <item quantity="one">%1$d wolne miejsce – do ustawienia</item>
+        <item quantity="few">%1$d wolne miejsca – do ustawienia</item>
+        <item quantity="many">%1$d wolnych miejsc – do ustawienia</item>
+        <item quantity="other">%1$d wolnego miejsca – do ustawienia</item>
+    </plurals>
+    <string name="speed_dial_show_free">Pokaż wolne miejsca</string>
+    <string name="speed_dial_hide_free">Ukryj wolne miejsca</string>
+    <string name="speed_dial_replace_or_remove">Zastąp lub usuń</string>
+    <string name="speed_dial_set_up">Ustaw</string>
+    <string name="speed_dial_replace">Zastąp</string>
+    <string name="speed_dial_remove">Usuń</string>
+    <string name="speed_dial_choose_number">Dotknij numeru dla szybkiego wybierania %1$s.</string>
+    <string name="speed_dial_for">Szybkie wybieranie: %1$s</string>
+    <string name="speed_dial_make">Ustaw jako szybkie wybieranie</string>
+    <string name="speed_dial_make_box">Ustaw jako szybkie wybieranie FRITZ!\u2060Box</string>
+    <string name="speed_dial_box_for">Szybkie wybieranie FRITZ!\u2060Box dla %1$s</string>
+    <string name="speed_dial_box_new_entry">Numeru nie ma jeszcze w żadnej książce telefonicznej FRITZ!\u2060Box. Nowy wpis w:</string>
+    <string name="speed_dial_box_online">„%1$s” jest tylko w książce online „%2$s”, której FRITZ!\u2060Box nie może zmienić. Do szybkiego wybierania zostanie utworzony wpis we własnej książce telefonicznej FRITZ!\u2060Box.</string>
+    <string name="copy_delete">Usuń kopię na FRITZ!\u2060Box</string>
+    <string name="status_deleting_copy">Usuwanie kopii „%1$s” na FRITZ!\u2060Box…</string>
+    <string name="status_copy_deleted">Usunięto kopię „%1$s” na FRITZ!\u2060Box.</string>
+    <string name="undo">Cofnij</string>
+    <string name="speed_dial_removed_phone">Szybkie wybieranie %1$s (%2$s) usunięte.</string>
+    <string name="status_restoring_copy">Przywracanie „%1$s” na FRITZ!\u2060Box…</string>
+    <string name="status_copy_restored">„%1$s” jest znów na FRITZ!\u2060Box.</string>
+    <string name="status_restore_book_gone">Nie można przywrócić „%1$s”: książki telefonicznej „%2$s” nie ma już na FRITZ!\u2060Box.</string>
+    <string name="speed_dial_box_add">Nowe szybkie wybieranie FRITZ!\u2060Box</string>
+    <string name="speed_dial_choose_number_box">Dotknij numeru dla szybkiego wybierania %1$s FRITZ!\u2060Box.</string>
+    <string name="speed_dial_choose_number_box_new">Dotknij numeru dla nowego szybkiego wybierania FRITZ!\u2060Box.</string>
+    <string name="status_setting_speed_dial">Ustawianie szybkiego wybierania %1$s na FRITZ!\u2060Box…</string>
+    <string name="status_speed_dial_set">Szybkie wybieranie %1$s FRITZ!\u2060Box: %2$s</string>
+    <string name="status_removing_speed_dial">Usuwanie szybkiego wybierania %1$s z FRITZ!\u2060Box…</string>
+    <string name="status_speed_dial_removed">Usunięto szybkie wybieranie %1$s z FRITZ!\u2060Box.</string>
+    <string name="status_phonebook_changed_on_box">Książki telefoniczne zostały w międzyczasie zmienione na FRITZ!\u2060Box i wczytane ponownie.</string>
+    <string name="status_phonebook_gone">„%1$s” nie należy już do książek telefonicznych FRITZ!\u2060Box – nie przekazano: %2$s.</string>
+    <string name="contact_to_phone">Dodaj do kontaktów telefonu</string>
+    <string name="contact_to_box">Przekaż do FRITZ!\u2060Box</string>
+    <string name="hand_over_text">„%1$s” trafi do tej książki telefonicznej FRITZ!\u2060Box „%2$s”:</string>
+    <string name="hand_over_duplicate">Numer %1$s już tam jest, przy „%2$s”.</string>
+    <string name="hand_over">Przekaż</string>
+    <string name="status_handing_over">Przekazywanie „%1$s” do FRITZ!\u2060Box…</string>
+    <string name="status_handed_over">„%1$s” jest teraz w książce telefonicznej „%2$s”.</string>
+    <string name="no_contacts_app">Na tym telefonie nie ma aplikacji kontaktów.</string>
+    <string name="number_actions">Więcej działań</string>
+    <string name="number_copy">Kopiuj numer</string>
+    <string name="number_to_home">Dodaj do ekranu głównego</string>
+    <string name="number_copied">Numer skopiowany</string>
+    <string name="number_copy_label">Numer telefonu</string>
+    <string name="dialer_speed_dial_label">Szybkie wybieranie %1$s: %2$s</string>
+    <string name="settings_phone_speed_dials">Szybkie wybieranie tego telefonu</string>
+    <string name="settings_phone_speed_dials_hint">Szybkie wybieranie 1–9, wybierane z książek telefonicznych i zapisane na tym telefonie, dlatego działa z każdym FRITZ!\u2060Box. Aby go użyć, przytrzymaj cyfrę na klawiaturze.</string>
+    <string name="settings_keypad">Klawiatura</string>
+    <string name="settings_key_tones">Dźwięki klawiszy</string>
+    <string name="settings_key_tones_hint">Krótki dźwięk przy każdym klawiszu, jak na klawiaturze telefonu. Słychać go tylko na tym telefonie, nie trafia do rozmowy. Wyciszony, gdy telefon jest w trybie cichym lub wibracji.</string>
+    <string name="connection_speed_dials">Szybkie wybieranie</string>
+    <string name="connection_speed_dials_hint">Szybkie wybieranie ustawione w książkach telefonicznych tego FRITZ!\u2060Box (00–99, wybierane na jego telefonach przez **7). Aby go użyć, dotknij pierwszej cyfry na klawiaturze i przytrzymaj drugą. Działa także przy wyłączonych książkach telefonicznych.</string>
+    <string name="connection_internal_calls">Rozmowy wewnętrzne</string>
+    <string name="connection_internal_calls_hint">Telefony tego FRITZ!\u2060Box, aby dzwonić z jednego do drugiego: karta „Wewnętrzne” w Wybierz numer i ich nazwy w podpowiedziach podczas pisania. Przydatne tylko przy kilku telefonach.</string>
+
+    <!-- quick settings tiles -->
+    <string name="settings_tiles">Kafelki szybkich ustawień</string>
+    <string name="settings_transfer">Kopia zapasowa i przeniesienie</string>
+    <string name="settings_transfer_hint">Zapisuje połączenia i opcje w pliku – np. aby przenieść je na inny telefon lub do nowej wersji aplikacji.</string>
+    <string name="settings_export">Eksportuj…</string>
+    <string name="settings_export_title">Eksportuj ustawienia</string>
+    <string name="settings_export_text">Wszystkie połączenia i opcje trafiają do pliku. Bez haseł trzeba je będzie po imporcie wpisać ponownie.</string>
+    <string name="settings_export_passwords">Dołącz hasła</string>
+    <string name="settings_export_passphrase_hint">Hasła są szyfrowane frazą hasła. Import jej wymaga – bez niej nie da się ich odzyskać.</string>
+    <string name="settings_passphrase">Fraza hasła</string>
+    <string name="settings_passphrase_repeat">Powtórz frazę hasła</string>
+    <plurals name="settings_passphrase_short">
+        <item quantity="one">Co najmniej %1$d znak</item>
+        <item quantity="few">Co najmniej %1$d znaki</item>
+        <item quantity="many">Co najmniej %1$d znaków</item>
+        <item quantity="other">Co najmniej %1$d znaku</item>
+    </plurals>
+    <string name="settings_passphrase_mismatch">Frazy hasła się różnią</string>
+    <string name="settings_export_save">Zapisz…</string>
+    <string name="settings_exported">Ustawienia wyeksportowane</string>
+    <string name="settings_export_failed">Nie udało się zapisać pliku ustawień</string>
+    <string name="settings_import">Importuj…</string>
+    <string name="settings_import_title">Importuj ustawienia</string>
+    <string name="settings_restore_backup">Wczytaj kopię…</string>
+    <string name="settings_import_passphrase_hint">Plik zawiera hasła. Wpisz frazę hasła wybraną przy eksporcie – albo zostaw pole puste, aby zaimportować bez haseł.</string>
+    <string name="settings_import_no_passwords">Plik nie zawiera haseł: tam, gdzie tutaj jeszcze żadne nie jest zapisane, trzeba je wpisać ponownie.</string>
+    <string name="settings_import_confirm">Zastąp</string>
+    <string name="settings_wrong_passphrase">Nieprawidłowa fraza hasła</string>
+    <string name="settings_file_invalid">To nie jest plik ustawień Pickelhaube (lub pochodzi z nowszej wersji)</string>
+    <string name="settings_file_unreadable">Nie udało się odczytać pliku</string>
+    <string name="settings_imported">Ustawienia zaimportowane</string>
+    <plurals name="settings_import_text">
+        <item quantity="one">Plik zawiera %1$d połączenie FRITZ!\u2060Box. Import zastępuje wszystkie połączenia i opcje aplikacji.</item>
+        <item quantity="few">Plik zawiera %1$d połączenia FRITZ!\u2060Box. Import zastępuje wszystkie połączenia i opcje aplikacji.</item>
+        <item quantity="many">Plik zawiera %1$d połączeń FRITZ!\u2060Box. Import zastępuje wszystkie połączenia i opcje aplikacji.</item>
+        <item quantity="other">Plik zawiera %1$d połączenia FRITZ!\u2060Box. Import zastępuje wszystkie połączenia i opcje aplikacji.</item>
+    </plurals>
+    <string name="settings_tile_add">Dodaj „%1$s”</string>
+    <string name="settings_tile_added">„%1$s” dodano do szybkich ustawień.</string>
+    <string name="settings_tile_already_added">„%1$s” jest już w szybkich ustawieniach.</string>
+    <string name="settings_tile_not_added">Nie dodano „%1$s”.</string>
+    <string name="settings_tile_failed">Android nie mógł dodać „%1$s”.</string>
+    <string name="settings_tiles_by_hand">Aby samodzielnie dodać kafelki „Pickelhaube” i „Ponowne wybieranie”: przeciągnij dwa razy w dół pasek powiadomień, dotknij ołówka (Edytuj) i przeciągnij je do swoich kafelków.</string>
+    <string name="deflections">Przekierowanie połączeń</string>
+    <string name="deflections_on">Przekierowanie połączeń – włączone</string>
+    <string name="deflections_off">Przekierowanie połączeń – wyłączone</string>
+    <string name="deflections_hint">Przekierowania połączeń ustawione na FRITZ!\u2060Box „%1$s”, do włączania i wyłączania. Ustawia się je i zmienia tylko na samym FRITZ!\u2060Box (Telefonia › Obsługa połączeń › Przekierowanie połączeń).</string>
+    <string name="deflections_loading">Odczytywanie przekierowań…</string>
+    <string name="deflections_failed">Nie udało się odczytać przekierowań. Dotknij „Odśwież”, aby spróbować ponownie.</string>
+    <string name="deflections_none">Na tym FRITZ!\u2060Box nie ustawiono żadnego przekierowania.</string>
+    <string name="deflections_none_headline">Każde połączenie trafia prosto do ciebie.</string>
+    <string name="deflections_tile_hint">Kafelek „Przekierowanie” w szybkich ustawieniach przełącza zaznaczone.</string>
+    <string name="deflection_all">Wszystkie połączenia</string>
+    <string name="deflection_from">Połączenia od %1$s</string>
+    <string name="deflection_to">Połączenia na %1$s</string>
+    <string name="deflection_anonymous">Połączenia bez numeru</string>
+    <string name="deflection_from_book">Połączenia od numerów z książki telefonicznej</string>
+    <string name="deflection_not_in_book">Połączenia od numerów spoza książki telefonicznej</string>
+    <string name="deflection_mode_immediately">natychmiast</string>
+    <string name="deflection_mode_short_delay">z opóźnieniem</string>
+    <string name="deflection_mode_long_delay">z dużym opóźnieniem</string>
+    <string name="deflection_mode_busy">gdy zajęte</string>
+    <string name="deflection_mode_delayed_or_busy">z opóźnieniem lub gdy zajęte</string>
+    <string name="deflection_mode_no_signal">gdy niedostępny</string>
+    <string name="deflection_mode_parallel">dzwonienie równoległe</string>
+    <string name="status_loading_deflections">Odczytywanie przekierowań…</string>
+    <string name="status_deflections_loaded">Odczytano przekierowania.</string>
+    <string name="status_deflection_on">Włączanie przekierowania…</string>
+    <string name="status_deflection_off">Wyłączanie przekierowania…</string>
+    <string name="status_deflection_on_done">Przekierowanie włączone.</string>
+    <string name="status_deflection_off_done">Przekierowanie wyłączone.</string>
+
+    <!-- live call status -->
+    <string name="settings_call_status">Stan połączenia</string>
+    <string name="settings_call_status_switch">Śledź połączenia na FRITZ!\u2060Box</string>
+    <string name="settings_call_status_hint">Podczas rozmowy klawiatura pokazuje, jak przebiega połączenie: wybieranie, połączono z czasem trwania, zakończono lub nie odebrano. FRITZ!\u2060Box zgłasza to przez swój monitor połączeń, który trzeba raz włączyć: wybierz #96*5* na telefonie podłączonym do routera (#96*4* go wyłącza).</string>
+    <string name="settings_call_status_privacy">Monitor połączeń nie wymaga logowania i nie jest szyfrowany: gdy jest włączony, każde urządzenie w sieci domowej może śledzić połączenia routera, łącznie z numerami. Pickelhaube łączy się z nim tylko podczas własnych połączeń.</string>
+    <string name="settings_call_monitor_on">%1$s: monitor połączeń włączony</string>
+    <string name="settings_call_monitor_off">%1$s: monitor połączeń wyłączony – wybierz #96*5* na podłączonym telefonie</string>
+    <string name="settings_call_monitor_unknown">%1$s: jeszcze nie sprawdzono</string>
+    <string name="settings_call_monitor_check">Sprawdź ponownie</string>
+    <string name="call_monitor_off_hint">Stan połączenia jest wyłączony na FRITZ!\u2060Box: wybierz #96*5* na podłączonym telefonie</string>
+    <string name="call_dialling">Wybieranie %1$s…</string>
+    <string name="call_dialling_from">Wybieranie %1$s z %2$s…</string>
+    <string name="call_connected">Połączono z %1$s · %2$s</string>
+    <string name="call_hang_up_on_device">Rozłącz się na samym urządzeniu</string>
+    <!-- The question mark beside it, opening the guide's answer. -->
+    <string name="call_hang_up_why">Dlaczego aplikacja nie może zakończyć rozmowy?</string>
+    <string name="dialer_insert_pause">Wstaw pauzę</string>
+    <plurals name="dialer_more_suggestions_short">
+        <item quantity="one">jeszcze %1$d</item>
+        <item quantity="few">jeszcze %1$d</item>
+        <item quantity="many">jeszcze %1$d</item>
+        <item quantity="other">jeszcze %1$d</item>
+    </plurals>
+    <string name="dialer_take_suggestion">Użyj tego numeru</string>
+    <plurals name="dialer_more_suggestions">
+        <item quantity="one">%1$d kolejna propozycja</item>
+        <item quantity="few">%1$d kolejne propozycje</item>
+        <item quantity="many">%1$d kolejnych propozycji</item>
+        <item quantity="other">%1$d kolejnej propozycji</item>
+    </plurals>
+    <string name="dialer_extension_hint">Dzwoni do %1$s – po połączeniu wybierz %2$s na telefonie</string>
+    <string name="status_pick_up_extension">Odbierz na %1$s – urządzenie dzwoni do %2$s, potem wybierz %3$s</string>
+    <string name="status_pick_up_any_extension">Odbierz telefon – urządzenie dzwoni do %1$s, potem wybierz %2$s</string>
+    <string name="call_type_then">Po odebraniu wybierz %1$s na telefonie</string>
+    <string name="call_type_now">Wybierz teraz %1$s na telefonie – tam też się rozłącz</string>
+    <string name="call_ended">Połączenie zakończone · %1$s</string>
+    <string name="call_not_answered">Nie odebrano lub zajęte</string>
+    <string name="call_try_again">Ponów</string>
+    <string name="call_not_picked_up">Telefon nie został odebrany</string>
+
+    <!-- launcher shortcuts (long press on the app icon) -->
+    <string name="dialer_line_not_registered">%1$s w %2$s: niezarejestrowany u operatora, połączenia się nie udają – sprawdź ponownie</string>
+    <plurals name="dialer_lines_not_registered">
+        <item quantity="one">%1$d numer w %2$s niezarejestrowany u operatora – sprawdź ponownie</item>
+        <item quantity="few">%1$d numery w %2$s niezarejestrowane u operatora – sprawdź ponownie</item>
+        <item quantity="many">%1$d numerów w %2$s niezarejestrowanych u operatora – sprawdź ponownie</item>
+        <item quantity="other">%1$d numeru w %2$s niezarejestrowane u operatora – sprawdź ponownie</item>
+    </plurals>
+    <string name="dialer_no_line_registered">Żaden numer w %1$s nie jest zarejestrowany u operatora: połączenia się nie udają – sprawdź ponownie</string>
+    <plurals name="dialer_new_missed_calls">
+        <item quantity="one">%1$d nowe nieodebrane połączenie w %2$s – pokaż</item>
+        <item quantity="few">%1$d nowe nieodebrane połączenia w %2$s – pokaż</item>
+        <item quantity="many">%1$d nowych nieodebranych połączeń w %2$s – pokaż</item>
+        <item quantity="other">%1$d nowe nieodebrane połączenia w %2$s – pokaż</item>
+    </plurals>
+    <string name="picker_tab_internal">Wewnętrzne</string>
+    <string name="internal_loading">Odczytywanie telefonów FRITZ!\u2060Box…</string>
+    <string name="internal_none">FRITZ!\u2060Box nie podaje telefonów do rozmów wewnętrznych.</string>
+    <string name="internal_all_phones">Wszystkie telefony</string>
+    <string name="internal_kind_analogue">Telefon analogowy</string>
+    <string name="internal_kind_dect">Słuchawka DECT</string>
+    <string name="internal_kind_ip">Telefon IP</string>
+    <string name="internal_kind_all">Dzwoni na wszystkich telefonach</string>
+    <string name="error_call_itself_title">Telefon dzwoni do siebie</string>
+    <string name="error_call_itself">%1$s to telefon, który dzwoni przy pomocy wybierania: nie może zadzwonić do siebie. Wybierz inny telefon w polu Dzwoń na.</string>
+    <string name="welcome_skip">Pomiń</string>
+    <string name="welcome_next">Dalej</string>
+    <string name="welcome_hello">Cześć! Pomagam dzwonić przez twój FRITZ!\u2060Box: wybierasz numer tutaj na smartfonie – a telefon FRITZ!\u2060Box wykonuje połączenie.</string>
+    <string name="welcome_hello_next">Najpierw potrzebuję połączenia z twoim FRITZ!\u2060Box. To zajmie około dwóch minut.</string>
+    <string name="welcome_start">Zaczynamy</string>
+    <string name="welcome_prepare_title">Czego potrzebuje twój FRITZ!\u2060Box</string>
+    <string name="welcome_prepare">Trzy ustawienia na urządzeniu – gdy raz są włączone, możesz o nich zapomnieć.</string>
+    <string name="welcome_prepare_access_title">Dostęp dla aplikacji</string>
+    <string name="welcome_prepare_access">Sieć domowa › Sieć › Ustawienia sieci – drzwi, do których pukam.</string>
+    <string name="welcome_prepare_dial_help_title">Pomoc w wybieraniu</string>
+    <string name="welcome_prepare_dial_help">Telefonia › Połączenia › Pomoc w wybieraniu – pozwala urządzeniu wybierać numer dla jednego z jego telefonów.</string>
+    <string name="welcome_prepare_user_title">Użytkownik z uprawnieniem do telefonii</string>
+    <string name="welcome_prepare_user">System › Użytkownicy FRITZ!\u2060Box – wystarczy użytkownik, którym logujesz się do urządzenia.</string>
+    <string name="welcome_prepare_how">Pokaż mi, jak ›</string>
+    <string name="welcome_find_title">Gdzie jest twój FRITZ!\u2060Box?</string>
+    <string name="welcome_find">Zwykle odpowiada pod fritz.box – wtedy nie trzeba tu nic zmieniać.</string>
+    <string name="welcome_find_found">Znaleziono: %1$s!</string>
+    <string name="welcome_find_set_up">Znaleziono: %1$s – jest już skonfigurowany, jako „%2$s”.</string>
+    <string name="welcome_find_none">Brak odpowiedzi od %1$s. Czy ten telefon jest w tej samej sieci Wi-Fi co urządzenie? Możesz kontynuować mimo to, np. przez VPN.</string>
+    <string name="welcome_name_hint">Twój wybór, np. „Dom”. Jeśli pozostanie puste, urządzenie nazywa się „%1$s”.</string>
+    <string name="welcome_login_title">Kim jesteś na urządzeniu?</string>
+    <string name="welcome_login">Zaloguj się do FRITZ!\u2060Box: użytkownikiem, który istnieje na urządzeniu, i jego hasłem – tymi samymi, którymi otwierasz interfejs WWW urządzenia (fritz.box). Nie wybierasz tu nowego hasła.</string>
+    <string name="welcome_password_label">Hasło tego użytkownika FRITZ!\u2060Box</string>
+    <string name="welcome_password_factory">Nie wiesz które? Urządzenie miało hasło wydrukowane na naklejce, zwykle na spodzie. Powinno zostać zmienione przy pierwszej konfiguracji – wtedy obowiązuje hasło wybrane wtedy.</string>
+    <string name="welcome_login_tip">Wskazówka: najbezpieczniejszy jest osobny użytkownik tylko dla Pickelhaube, tylko z uprawnieniem do telefonii. Pickelhaube nie może go utworzyć – zakładasz go sam w interfejsie WWW urządzenia (fritz.box), w System › Użytkownicy FRITZ!\u2060Box, a potem wpisujesz tutaj.</string>
+    <string name="welcome_address">Adres</string>
+    <string name="welcome_connect_title">Gotowe do połączenia</string>
+    <string name="welcome_connect">Teraz loguję się do twojego FRITZ!\u2060Box i sprawdzam, jakie ma telefony.</string>
+    <string name="welcome_connect_button">Połącz</string>
+    <string name="welcome_connecting">Łączenie…</string>
+    <string name="welcome_connect_failed">Hm, nie udało się – komunikat mówił dlaczego. Wróć i zmień dane albo otwórz wszystkie ustawienia.</string>
+    <string name="welcome_login_rejected">Urządzenie nie przyjęło „%1$s” z tym hasłem. Sprawdź je – po kilku błędnych próbach urządzenie każe czekać coraz dłużej.</string>
+    <string name="welcome_change_password">Wpisz hasło ponownie</string>
+    <string name="welcome_all_settings">Wszystkie ustawienia</string>
+    <string name="welcome_ready_title">Gotowe!</string>
+    <string name="welcome_ready_ring">Gdy wybierasz numer, FRITZ!\u2060Box najpierw dzwoni na %1$s – odbierz, a urządzenie wybierze numer.</string>
+    <string name="welcome_ready_ring_unset">Twój FRITZ!\u2060Box nie ma jeszcze ustawionego telefonu do pomocy w wybieraniu – biorę %1$s. Przy pierwszym połączeniu urządzenie może poprosić o potwierdzenie.</string>
+    <string name="welcome_ready_no_phone">Twój FRITZ!\u2060Box nie podaje żadnego telefonu do pomocy w wybieraniu. Czy jest podłączony telefon?</string>
+    <string name="welcome_ready_ring_change">Inny telefon wybierzesz w polu „Dzwoń na” w wybieraniu – urządzenie może poprosić o potwierdzenie.</string>
+    <string name="welcome_ready_tips">Dobrze wiedzieć</string>
+    <string name="welcome_tip_picker">Przycisk książki adresowej obok numeru otwiera ostatnie połączenia i książki telefoniczne.</string>
+    <string name="welcome_tip_long_press">Długie naciśnięcie zielonego przycisku daje więcej, np. ukrycie numeru.</string>
+    <string name="welcome_tip_tiles">Kafelki szybkich ustawień i widżet na ekranie głównym szybciej cię tu przyprowadzą – zobacz ustawienia.</string>
+    <string name="welcome_start_dialling">Zacznij dzwonić</string>
+    <string name="settings_welcome_tour">Powitalny przewodnik</string>
+    <string name="settings_welcome_tour_hint">Krok po kroku przez konfigurację – dodaje kolejny FRITZ!\u2060Box</string>
+    <string name="web_guide">Przewodnik w sieci (po angielsku)</string>
+    <string name="web_privacy_policy">Polityka prywatności (po angielsku)</string>
+    <string name="web_feedback">Prześlij opinię (po angielsku)</string>
+    <!-- A link in error dialogs to the guide's answer on connection problems. -->
+    <string name="web_help_connection">Inne przyczyny i rozwiązania (po angielsku)</string>
+    <string name="welcome_ready_more">Wszystko inne – w przewodniku w sieci (po angielsku) ›</string>
+    <string name="whats_new_title">Nowości w %1$s</string>
+    <string name="whats_new_ok">Rozumiem</string>
+    <string name="settings_whats_new">Nowości</string>
+    <string-array name="whats_new_8">
+        <item>Pomoc jest teraz na jedno dotknięcie: „Przewodnik w sieci” i polityka prywatności są na dole ustawień.</item>
+        <item>Kolejny FRITZ!\u2060Box? Ustawienia › Powitalny przewodnik skonfiguruje go krok po kroku – znajdzie urządzenie i sprawdzi logowanie.</item>
+        <item>Wybór użytkownika z listy na stronie połączenia nie otwiera już klawiatury.</item>
+    </string-array>
+    <string-array name="whats_new_11">
+        <item>Przeciągnij ekran wybierania w dół, aby ponownie wczytać wszystko z FRITZ!\u2060Box – na przykład po zmianie czegoś na nim.</item>
+        <item>Hełm się przyłącza: stoi obok nazwy twojego urządzenia, odgrywa twoje rozmowy i kołysze się, gdy aplikacja rozmawia z FRITZ!\u2060Box.</item>
+        <item>Dźwięki klawiszy jak na klawiaturze telefonu – włącz je w Ustawienia › Klawiatura.</item>
+        <item>Książki telefoniczne zmienione na samym FRITZ!\u2060Box nie przeszkadzają już szybkiemu wybieraniu ani przekazywaniu kontaktów.</item>
+    </string-array>
+    <string-array name="whats_new_12">
+        <item>Ostatnie połączenia są pogrupowane według dni, a filtr w prawym górnym rogu pokazuje tylko nieodebrane – dotknięcie wiersza o nieodebranych połączeniach w wybieraniu je otwiera.</item>
+        <item>Każdy numer na listach ma zielony przycisk połączenia: dzwoni od razu. Wstecz wraca do listy.</item>
+        <item>Numer jest pokazywany w grupach i z nazwą osoby, do której należy. Przy pustym polu zielony przycisk przywraca ostatnio wybrany numer.</item>
+        <item>Usunięto szybkie wybieranie przez pomyłkę? Cofnij je przywraca.</item>
+        <item>Po obróceniu lub na tablecie klawiatura stoi obok reszty.</item>
+        <item>Naprawiono: szybkie dotknięcia, które lekko przesuwały się po klawiszu, ginęły.</item>
+    </string-array>
+    <string-array name="whats_new_13">
+        <item>Literówka w środku numeru? Dotknij tuż za nią: ⌫ ją usuwa, a następny klawisz wstawia właściwą cyfrę.</item>
+        <item>Zajęte albo nikt nie odbiera? „Ponów” obok stanu dzwoni jeszcze raz.</item>
+        <item>Numery są teraz wszędzie pokazywane w grupach – na listach, w podpowiedziach i w stanie połączenia.</item>
+        <item>„Kopiuj numer” w menu długo przytrzymanego numeru lub szybkiego wybierania.</item>
+        <item>Gdy box przez chwilę nie odpowiada, pojawia się krótka uwaga z „spróbuj ponownie” zamiast przeszkadzającego komunikatu.</item>
+        <item>W szybkim wybieraniu wolne miejsca tego telefonu są zebrane w jednym wierszu.</item>
+    </string-array>
+    <string-array name="whats_new_14">
+        <item>„Zadzwoń przez FRITZ!\u2060Box” prosto w aplikacji Kontakty telefonu: włącz to w ustawieniach, a każdy numer kontaktu dostanie wiersz, który otwiera go tutaj.</item>
+        <item>Poza domem? Gdy żaden FRITZ!\u2060Box nie odpowiada, tytuł wybierania mówi dlaczego – dotknij go, by zobaczyć, co pomoże: Wi-Fi w domu albo VPN do sieci domowej.</item>
+    </string-array>
+    <string-array name="whats_new_15">
+        <item>Masz coś do powiedzenia? W ustawieniach jest teraz link do formularza opinii na stronie internetowej – na problem, pomysł albo pochwałę.</item>
+    </string-array>
+    <string-array name="whats_new_16">
+        <item>Kilka połączeń z rzędu? Ostatnie pokazują ich liczbę po nazwie – „Mama (3)”: trzy nieodebrane od waszej ostatniej rozmowy.</item>
+        <item>Odpowiedzi tam, gdzie pojawiają się pytania: znak zapytania obok „Rozłącz się na samym urządzeniu” i link przy błędach połączenia prowadzą do nich na stronie internetowej.</item>
+        <item>Lepiej z czytnikiem ekranu i dużym tekstem: przełączniki mówią, co przełączają, stan połączenia jest odczytywany przy każdej zmianie, a Ostatnie nie obcinają już nazw i numerów.</item>
+    </string-array>
+    <string-array name="whats_new_17">
+        <item>Hełm też się włącza: w komunikatach i pytaniach robi zdziwioną minę, szuka albo sprawdza swoją listę, podskakuje, gdy wybierasz numer, i cieszy się, gdy druga strona odbierze.</item>
+        <item>Od Androida 12 hełm chwieje się przy uruchamianiu aplikacji; na starszym Androidzie aplikacja ma teraz własne kolory – niebieski i mosiądz hełmu.</item>
+        <item>Nazwy takie jak FRITZ!\u2060Box nie są już dzielone na końcu wiersza, a tytuły okien dialogowych są wyśrodkowane.</item>
+    </string-array>
+    <string-array name="whats_new_18">
+        <item>Ktoś, do kogo dzwonisz bardzo często? Przytrzymaj jego numer w Ostatnich lub w książkach telefonicznych i wybierz „Dodaj do ekranu głównego”: jedno dotknięcie ikony dzwoni.</item>
+    </string-array>
+    <string-array name="whats_new_19">
+        <item>Kto jest kim, na pierwszy rzut oka: w Ostatnich i w książkach telefonicznych każde imię ma kolorowe kółko z inicjałami – osoby o tych samych inicjałach mają różne kolory.</item>
+        <item>Strony wsuwają się i wysuwają, a gest wstecz już podczas przesuwania pokazuje, dokąd prowadzi: puść, by wrócić, albo przesuń z powrotem, by zostać.</item>
+        <item>Router demonstracyjny nie jest już używany sam z siebie, gdy twój FRITZ!\u2060Box jest poza zasięgiem; gdy go używasz, mówi o tym pasek w wybieraniu.</item>
+        <item>Hełm w tytule pokazuje, jak stoją sprawy: rozgląda się, gdy szukany jest twój router, i robi zdziwioną minę, gdy coś poszło nie tak.</item>
+    </string-array>
+</resources>

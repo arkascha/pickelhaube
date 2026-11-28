@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -17,16 +19,16 @@ class RecentFilterFlowTest : FlowTest() {
     @Test
     fun missedCallsOnly() {
         setUpDemoBox()
-        openPicker(R.string.picker_tab_recent)
+        openPicker(Res.string.picker_tab_recent)
         awaitText("Mum")
         awaitText("Grandma")
 
-        compose.onNode(labelled(text(R.string.recents_filter_missed))).performClick()
+        compose.onNode(labelled(text(Res.string.recents_filter_missed))).performClick()
         awaitGone(hasText("Mum"))
         compose.onNodeWithText("Grandma").assertExists()
         compose.onNode(hasText("(2)", substring = true)).assertExists()
 
-        compose.onNode(labelled(text(R.string.recents_filter_missed))).performClick()
+        compose.onNode(labelled(text(Res.string.recents_filter_missed))).performClick()
         awaitText("Mum")
     }
 }

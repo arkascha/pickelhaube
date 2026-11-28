@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasProgressBarRangeInfo
@@ -37,13 +39,13 @@ class HandOverFlowTest : FlowTest() {
         if (whileBusy) {
             // Read anew, slowly: the hand-over is tapped while the box is still busy with that.
             DemoBox.latencyMillis = SLOW_MILLIS
-            compose.onNode(labelled(text(R.string.picker_reload))).performClick()
+            compose.onNode(labelled(text(Res.string.picker_reload))).performClick()
         }
         compose.onAllNodes(hasText(shown(UNKNOWN)))[0].performTouchInput { longClick() }
-        compose.onNodeWithText(text(R.string.contact_to_box)).performClick()
+        compose.onNodeWithText(text(Res.string.contact_to_box)).performClick()
         compose.onNode(hasText(book) and hasAnyAncestor(isDialog())).performClick()
         if (whileBusy) compose.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertExists()
-        compose.onNodeWithText(text(R.string.hand_over)).performClick()
+        compose.onNodeWithText(text(Res.string.hand_over)).performClick()
         // Queued behind the reading: done once that is.
         compose.waitUntil(BUSY_TIMEOUT_MILLIS) { booksWith(UNKNOWN).isNotEmpty() }
     }
@@ -51,7 +53,7 @@ class HandOverFlowTest : FlowTest() {
     @Test
     fun handedOverFromTheRecentCalls() {
         setUpDemoBox()
-        openPicker(R.string.picker_tab_recent)
+        openPicker(Res.string.picker_tab_recent)
         awaitText(shown(UNKNOWN))
         handOver(SERVICES)
         assertEquals(listOf(SERVICES), booksWith(UNKNOWN))
@@ -65,7 +67,7 @@ class HandOverFlowTest : FlowTest() {
     @Test
     fun intoTheRightPhoneBookAfterOneWasAddedOnTheBox() {
         setUpDemoBox()
-        openPicker(R.string.picker_tab_recent)
+        openPicker(Res.string.picker_tab_recent)
         awaitText(shown(UNKNOWN))
         val before = FritzDialer(demo).loadPhonebooks()
         Tr064Client(demo).call(FritzPhonebooks.SERVICE_TYPE, FritzPhonebooks.CONTROL_URL, "AddPhonebook",
@@ -81,7 +83,7 @@ class HandOverFlowTest : FlowTest() {
     @Test
     fun handedOverWhileTheBoxIsBusy() {
         setUpDemoBox()
-        openPicker(R.string.picker_tab_recent)
+        openPicker(Res.string.picker_tab_recent)
         awaitText(shown(UNKNOWN))
         try {
             handOver(SERVICES, whileBusy = true)

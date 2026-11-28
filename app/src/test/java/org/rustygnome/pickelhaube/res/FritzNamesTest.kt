@@ -6,14 +6,16 @@ import org.junit.Test
 
 /**
  * "FRITZ!Box" and the like are names and must not be split over two lines: in the string resources of
- * every language, a "FRITZ!" followed by a letter has a word joiner (written as the escape ⁠) after the "!".
+ * every language (of the app and of the shared code), a "FRITZ!" followed by a letter has a word joiner (written as the escape ⁠) after the "!".
  */
 class FritzNamesTest {
 
     @Test
     fun fritzNamesAreKeptTogether() {
-        val res = listOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
-        val unprotected = res.listFiles { f -> f.isDirectory && f.name.startsWith("values") }.orEmpty()
+        // The Android app's own resources, and the Compose resources of the shared code.
+        val dirs = listOf("app/src/main/res", "shared/src/commonMain/composeResources")
+            .map { dir -> listOf(File(dir), File("../$dir")).first { it.isDirectory } }
+        val unprotected = dirs.flatMap { res -> res.listFiles { f -> f.isDirectory && f.name.startsWith("values") }.orEmpty().toList() }
             .flatMap { dir -> dir.listFiles { f -> f.extension == "xml" }.orEmpty().toList() }
             .flatMap { file ->
                 // Comments blanked out, keeping the line numbers: they may name the names as such.

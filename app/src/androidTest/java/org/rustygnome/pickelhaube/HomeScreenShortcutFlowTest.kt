@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
@@ -22,10 +24,10 @@ class HomeScreenShortcutFlowTest : FlowTest() {
     fun offeredForARecentCall() {
         assumeTrue(LauncherShortcuts.canPin(context))
         setUpDemoBox()
-        openPicker(R.string.picker_tab_recent)
+        openPicker(Res.string.picker_tab_recent)
         awaitBoxIdle()
         compose.onAllNodes(hasText(MUM))[0].performTouchInput { longClick() }
-        compose.onNodeWithText(text(R.string.number_to_home)).assertExists()
+        compose.onNodeWithText(text(Res.string.number_to_home)).assertExists()
     }
 
     @Test
@@ -33,7 +35,7 @@ class HomeScreenShortcutFlowTest : FlowTest() {
         setUpDemoBox()
         restart(LauncherShortcuts.dialNowIntent(context, NUMBER))
         // The dialer, following the call – no green button pressed.
-        awaitText(text(R.string.call_connected, shown(NUMBER), "").trimEnd(), CALL_TIMEOUT_MILLIS)
+        awaitText(text(Res.string.call_connected, shown(NUMBER), "").trimEnd(), CALL_TIMEOUT_MILLIS)
     }
 
     private companion object {

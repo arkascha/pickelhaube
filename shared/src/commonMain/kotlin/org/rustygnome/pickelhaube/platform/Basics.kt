@@ -38,3 +38,14 @@ expect fun formatDateTime(epochMillis: Long): String
 
 /** Base64 as java.util.Base64's basic encoder writes it, and its decoder reads it (padding optional). */
 val Base64: KotlinBase64 = KotlinBase64.Default.withPadding(KotlinBase64.PaddingOption.PRESENT_OPTIONAL)
+
+private val processStart = kotlin.time.TimeSource.Monotonic.markNow()
+
+/**
+ * Milliseconds on a clock that only moves forward (not the wall clock), for durations within the app's
+ * run. As Android's elapsedRealtime (time since boot) it is never small: a "last time" of 0 lies far
+ * enough back for any "not again within so long".
+ */
+fun monotonicMillis(): Long = MONOTONIC_START + processStart.elapsedNow().inWholeMilliseconds
+
+private const val MONOTONIC_START = 24 * 60 * 60 * 1000L

@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.performClick
@@ -19,14 +21,14 @@ class CallFlowTest : FlowTest() {
             compose.onNode(key(digit)).performClick()
         }
         awaitText(NUMBER)
-        compose.onNode(labelled(text(R.string.dialer_dial))).performClick()
+        compose.onNode(labelled(text(Res.string.dialer_dial))).performClick()
 
         // "Connected with <number> · 0:01", then "Call ended · 0:08" – the demo call takes a few seconds.
-        awaitText(text(R.string.call_connected, shown(NUMBER), "").trimEnd())
+        awaitText(text(Res.string.call_connected, shown(NUMBER), "").trimEnd())
         // The green button is off for the number of the call under way: it would only ring the phone again.
-        compose.onNode(labelled(text(R.string.dialer_dial))).assertIsNotEnabled()
-        awaitText(text(R.string.call_ended, "").trimEnd(), CALL_TIMEOUT_MILLIS)
-        compose.onNode(labelled(text(R.string.dialer_dial))).assertIsEnabled()
+        compose.onNode(labelled(text(Res.string.dialer_dial))).assertIsNotEnabled()
+        awaitText(text(Res.string.call_ended, "").trimEnd(), CALL_TIMEOUT_MILLIS)
+        compose.onNode(labelled(text(Res.string.dialer_dial))).assertIsEnabled()
     }
 
     private companion object {

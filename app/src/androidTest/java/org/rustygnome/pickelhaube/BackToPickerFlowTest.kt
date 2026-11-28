@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
@@ -22,7 +24,7 @@ class BackToPickerFlowTest : FlowTest() {
     @Test
     fun backLeadsToThePickerAsItWasLeft() {
         setUpDemoBox()
-        openPicker(R.string.phone_books)
+        openPicker(Res.string.phone_books)
         notNowForContacts()
         compose.onNode(hasSetTextAction()).performTextInput(SEARCH)
         awaitText(shown(NUMBER))
@@ -32,7 +34,7 @@ class BackToPickerFlowTest : FlowTest() {
 
         // Back: the phone books again, still searched for Felix.
         back()
-        awaitText(R.string.picker_title)
+        awaitText(Res.string.picker_title)
         compose.onNode(hasSetTextAction() and hasText(SEARCH)).assertExists()
         compose.onNodeWithText(shown(NUMBER)).assertExists()
 
@@ -41,7 +43,7 @@ class BackToPickerFlowTest : FlowTest() {
         awaitText(GROUPED)
 
         // Picked once more, then changed by hand: "back" leaves the app.
-        openPicker(R.string.phone_books)
+        openPicker(Res.string.phone_books)
         // Opened anew: without the search of the last time.
         compose.onNode(hasSetTextAction() and hasText(SEARCH)).assertDoesNotExist()
         compose.onNode(hasSetTextAction()).performTextInput(SEARCH)

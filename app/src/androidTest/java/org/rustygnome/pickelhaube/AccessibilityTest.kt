@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import android.util.Log
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -46,12 +48,12 @@ class AccessibilityTest : FlowTest() {
     @Test
     fun mainScreens() {
         launch()
-        awaitText(R.string.connection_demo)
+        awaitText(Res.string.connection_demo)
         check("welcome tour")
-        compose.onNodeWithText(text(R.string.connection_demo)).performClick()
-        awaitText(R.string.welcome_ready_title)
+        compose.onNodeWithText(text(Res.string.connection_demo)).performClick()
+        awaitText(Res.string.welcome_ready_title)
         check("welcome tour, ready")
-        compose.onNodeWithText(text(R.string.welcome_start_dialling)).performClick()
+        compose.onNodeWithText(text(Res.string.welcome_start_dialling)).performClick()
         awaitText(DEMO_PHONE)
         check("dialer")
 
@@ -59,32 +61,32 @@ class AccessibilityTest : FlowTest() {
         awaitText(shown(NUMBER))
         check("dialer with a number")
 
-        openPicker(R.string.picker_tab_recent)
+        openPicker(Res.string.picker_tab_recent)
         awaitBoxIdle()
         check("recent calls")
-        pickerTab(R.string.speed_dial)
+        pickerTab(Res.string.speed_dial)
         awaitBoxIdle()
         check("speed dials")
-        pickerTab(R.string.phone_books)
+        pickerTab(Res.string.phone_books)
         notNowForContacts()
         awaitBoxIdle()
         check("phone books")
-        compose.onNode(labelled(text(R.string.back))).performClick()
+        compose.onNode(labelled(text(Res.string.back))).performClick()
 
-        compose.onNode(labelled(text(R.string.deflections_off))).performClick()
+        compose.onNode(labelled(text(Res.string.deflections_off))).performClick()
         awaitBoxIdle()
         check("call forwarding")
-        compose.onNode(labelled(text(R.string.back))).performClick()
+        compose.onNode(labelled(text(Res.string.back))).performClick()
 
-        compose.onNode(labelled(text(R.string.settings))).performClick()
+        compose.onNode(labelled(text(Res.string.settings))).performClick()
         check("settings")
         compose.onNodeWithText(DEMO_BOX).performClick()
         check("connection")
-        compose.onNode(labelled(text(R.string.back))).performClick()
-        compose.onNode(labelled(text(R.string.back))).performClick()
+        compose.onNode(labelled(text(Res.string.back))).performClick()
+        compose.onNode(labelled(text(Res.string.back))).performClick()
 
-        compose.onNode(labelled(text(R.string.dialer_dial))).performClick()
-        awaitText(text(R.string.call_connected, shown(NUMBER), "").trimEnd())
+        compose.onNode(labelled(text(Res.string.dialer_dial))).performClick()
+        awaitText(text(Res.string.call_connected, shown(NUMBER), "").trimEnd())
         check("call")
 
         assertTrue("Accessibility errors:\n" + errors.joinToString("\n"), errors.isEmpty())

@@ -28,7 +28,7 @@ import kotlin.uuid.Uuid
  * last time one was tried (null: not tried yet).
  */
 data class BoxProfile(
-    val id: String = newId(),
+    val id: String = newProfileId(),
     val name: String,
     val config: FritzConfig,
     val deviceId: String? = null,
@@ -57,7 +57,7 @@ data class DeflectionState(val enabled: Boolean, val toNumber: String)
 
 /** A new random id for a connection. */
 @OptIn(ExperimentalUuidApi::class)
-private fun newId(): String = Uuid.random().toString()
+fun newProfileId(): String = Uuid.random().toString()
 
 /**
  * Persists the FritzBox connections (passwords encrypted) and the app options, in [prefs] (the app's

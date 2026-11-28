@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.isSelectable
@@ -21,21 +23,21 @@ class DeflectionsFlowTest : FlowTest() {
 
     /** The dialer's button to the call forwardings, saying whether one is on. */
     private fun awaitButton(on: Boolean) =
-        awaitNode(labelled(text(if (on) R.string.deflections_on else R.string.deflections_off)))
+        awaitNode(labelled(text(if (on) Res.string.deflections_on else Res.string.deflections_off)))
 
     private fun openPage(on: Boolean) {
         awaitButton(on)
-        compose.onNode(labelled(text(if (on) R.string.deflections_on else R.string.deflections_off))).performClick()
-        awaitText(R.string.deflections)
+        compose.onNode(labelled(text(if (on) Res.string.deflections_on else Res.string.deflections_off))).performClick()
+        awaitText(Res.string.deflections)
         // The three of the demo box, read anew.
-        awaitText(text(R.string.deflection_to, OWN_NUMBER))
-        awaitText(R.string.deflection_all)
-        awaitText(R.string.deflection_anonymous)
+        awaitText(text(Res.string.deflection_to, OWN_NUMBER))
+        awaitText(Res.string.deflection_all)
+        awaitText(Res.string.deflection_anonymous)
         // Shown from before while read anew – the switches are off until it is done.
         awaitBoxIdle()
     }
 
-    private fun back() = compose.onNode(labelled(text(R.string.back))).performClick()
+    private fun back() = compose.onNode(labelled(text(Res.string.back))).performClick()
 
     @Test
     fun switchedOnAndOff() {
@@ -63,7 +65,7 @@ class DeflectionsFlowTest : FlowTest() {
     fun oneChosenForTheTile() {
         setUpDemoBox()
         openPage(on = false)
-        awaitText(R.string.deflections_tile_hint)
+        awaitText(Res.string.deflections_tile_hint)
         // None chosen yet: the first.
         compose.onAllNodes(isSelectable())[0].assertIsSelected()
         compose.onAllNodes(isSelectable())[ANONYMOUS].performClick()

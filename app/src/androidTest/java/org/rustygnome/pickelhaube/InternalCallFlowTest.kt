@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -18,27 +20,27 @@ class InternalCallFlowTest : FlowTest() {
     @Test
     fun phoneOfTheBoxCalled() {
         setUpDemoBox()
-        compose.onNode(labelled(text(R.string.settings))).performClick()
+        compose.onNode(labelled(text(Res.string.settings))).performClick()
         compose.onNodeWithText(DEMO_BOX).performScrollTo().performClick()
-        val title = text(R.string.connection_internal_calls)
+        val title = text(Res.string.connection_internal_calls)
         compose.onNodeWithText(title).performScrollTo()
         switchNextTo(title).performClick()
-        compose.onNodeWithText(text(R.string.connection_save)).performScrollTo().performClick()
+        compose.onNodeWithText(text(Res.string.connection_save)).performScrollTo().performClick()
         // Saved: back on the settings, and from there to the dialer.
-        awaitText(R.string.settings_add_box)
-        compose.onNode(labelled(text(R.string.back))).performClick()
-        awaitText(R.string.dialer_number_label)
+        awaitText(Res.string.settings_add_box)
+        compose.onNode(labelled(text(Res.string.back))).performClick()
+        awaitText(Res.string.dialer_number_label)
         awaitBoxIdle()
 
-        openPicker(R.string.picker_tab_internal)
+        openPicker(Res.string.picker_tab_internal)
         // Kitchen rings for dial help: it cannot call itself.
-        awaitNode(labelled(text(R.string.picker_call, DEMO_PHONE)))
-        compose.onNode(labelled(text(R.string.picker_call, DEMO_PHONE))).assertIsNotEnabled()
-        compose.onNode(labelled(text(R.string.picker_call, STUDY))).performClick()
+        awaitNode(labelled(text(Res.string.picker_call, DEMO_PHONE)))
+        compose.onNode(labelled(text(Res.string.picker_call, DEMO_PHONE))).assertIsNotEnabled()
+        compose.onNode(labelled(text(Res.string.picker_call, STUDY))).performClick()
 
         // The dialer, the field saying which phone, the call placed.
         awaitText(STUDY)
-        awaitText(text(R.string.status_pick_up, DEMO_PHONE, "").trimEnd())
+        awaitText(text(Res.string.status_pick_up, DEMO_PHONE, "").trimEnd())
     }
 
     private companion object {

@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -16,22 +18,22 @@ class WelcomeFlowTest : FlowTest() {
     @Test
     fun firstStartWithDemoBox() {
         launch()
-        compose.onNodeWithText(text(R.string.welcome_hello)).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.welcome_start)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.welcome_hello)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.welcome_start)).assertIsDisplayed()
 
-        compose.onNodeWithText(text(R.string.connection_demo)).performClick()
-        awaitText(R.string.welcome_ready_title)
+        compose.onNodeWithText(text(Res.string.connection_demo)).performClick()
+        awaitText(Res.string.welcome_ready_title)
         // The tour names the phone the box rings first.
         awaitText(DEMO_PHONE)
 
-        compose.onNodeWithText(text(R.string.welcome_start_dialling)).performClick()
-        awaitText(R.string.dialer_number_label)
+        compose.onNodeWithText(text(Res.string.welcome_start_dialling)).performClick()
+        awaitText(Res.string.dialer_number_label)
         awaitText(DEMO_PHONE)
 
         // Started anew (a new activity and view model): the box is stored, no tour again.
         restart()
-        awaitText(R.string.dialer_number_label)
-        compose.onNodeWithText(text(R.string.welcome_hello)).assertDoesNotExist()
+        awaitText(Res.string.dialer_number_label)
+        compose.onNodeWithText(text(Res.string.welcome_hello)).assertDoesNotExist()
     }
 
     /**
@@ -41,16 +43,16 @@ class WelcomeFlowTest : FlowTest() {
     @Test
     fun widgetPlacedBeforeAnyBox() {
         launch(LauncherShortcuts.widgetSetupIntent(context, WIDGET_ID))
-        compose.onNodeWithText(text(R.string.welcome_hello)).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.widget_setup_add), substring = true).assertDoesNotExist()
+        compose.onNodeWithText(text(Res.string.welcome_hello)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.widget_setup_add), substring = true).assertDoesNotExist()
 
-        compose.onNodeWithText(text(R.string.connection_demo)).performClick()
-        awaitText(R.string.welcome_ready_title)
+        compose.onNodeWithText(text(Res.string.connection_demo)).performClick()
+        awaitText(Res.string.welcome_ready_title)
 
-        compose.onNodeWithText(text(R.string.welcome_start_dialling)).performClick()
-        awaitText(R.string.widget_setup_add)
-        compose.onNodeWithText(text(R.string.widget_setup_name)).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.widget_setup_transparent)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.welcome_start_dialling)).performClick()
+        awaitText(Res.string.widget_setup_add)
+        compose.onNodeWithText(text(Res.string.widget_setup_name)).assertIsDisplayed()
+        compose.onNodeWithText(text(Res.string.widget_setup_transparent)).assertIsDisplayed()
 
         // Left without saving: nothing is written for the made-up widget.
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }

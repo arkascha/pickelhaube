@@ -226,9 +226,7 @@ object LauncherShortcuts {
     }
 
     /** "Anna Becker" → "AB", "Mum" → "M", "Dr. Weber, dentist" → "DW"; null: no letter in it (a number). */
-    internal fun initials(name: String): String? =
-        name.split(' ', ',', '-', '.').filter { word -> word.firstOrNull()?.isLetter() == true }
-            .take(2).joinToString("") { it.first().uppercase() }.takeIf { it.isNotEmpty() }
+    internal fun initials(name: String): String? = org.rustygnome.pickelhaube.ui.initials(name)
 
     /** Everything goes; e.g. once the last connection was deleted. */
     fun removeAll(context: Context) {

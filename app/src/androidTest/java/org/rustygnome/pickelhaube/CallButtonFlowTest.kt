@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -17,31 +19,31 @@ class CallButtonFlowTest : FlowTest() {
     @Test
     fun calledFromThePhoneBooks() {
         setUpDemoBox()
-        openPicker(R.string.phone_books)
+        openPicker(Res.string.phone_books)
         notNowForContacts()
         compose.onNode(hasSetTextAction()).performTextInput(NAME)
-        compose.onNode(labelled(text(R.string.picker_call, NAME))).performClick()
+        compose.onNode(labelled(text(Res.string.picker_call, NAME))).performClick()
 
         // The dialer, following the call – no green button pressed.
-        awaitText(text(R.string.call_connected, shown(NUMBER), "").trimEnd(), CALL_TIMEOUT_MILLIS)
+        awaitText(text(Res.string.call_connected, shown(NUMBER), "").trimEnd(), CALL_TIMEOUT_MILLIS)
 
         // Back: the phone books again, still searched for Felix.
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        awaitText(R.string.picker_title)
-        compose.onNode(labelled(text(R.string.picker_call, NAME))).assertExists()
+        awaitText(Res.string.picker_title)
+        compose.onNode(labelled(text(Res.string.picker_call, NAME))).assertExists()
     }
 
     /** The call button of the demo box' speed dial 01, Anna's mobile: called right away, the field saying which speed dial. */
     @Test
     fun calledFromTheSpeedDials() {
         setUpDemoBox()
-        openPicker(R.string.speed_dial)
+        openPicker(Res.string.speed_dial)
         val list = compose.onNode(hasScrollToNodeAction())
-        list.performScrollToNode(hasContentDescription(text(R.string.picker_call, ANNA)))
-        compose.onNode(hasContentDescription(text(R.string.picker_call, ANNA))).performClick()
+        list.performScrollToNode(hasContentDescription(text(Res.string.picker_call, ANNA)))
+        compose.onNode(hasContentDescription(text(Res.string.picker_call, ANNA))).performClick()
 
-        awaitText(text(R.string.dialer_speed_dial_label, "01", ANNA))
-        awaitText(text(R.string.call_connected, shown(ANNA_MOBILE), "").trimEnd(), CALL_TIMEOUT_MILLIS)
+        awaitText(text(Res.string.dialer_speed_dial_label, "01", ANNA))
+        awaitText(text(Res.string.call_connected, shown(ANNA_MOBILE), "").trimEnd(), CALL_TIMEOUT_MILLIS)
     }
 
     private companion object {

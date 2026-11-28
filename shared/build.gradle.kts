@@ -19,6 +19,8 @@ kotlin {
         compileSdk = 37
         minSdk = 26
         withHostTest { }
+        // Compose resources (texts, mascot) reach the app as Android assets.
+        androidResources { enable = true }
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
@@ -42,12 +44,16 @@ kotlin {
             api(libs.kotlinx.io.core)
             implementation(libs.kotlinx.atomicfu)
             implementation(libs.kotlinx.datetime)
-            implementation(libs.cmp.runtime)
-            implementation(libs.cmp.foundation)
-            implementation(libs.cmp.ui)
-            implementation(libs.cmp.material3)
-            implementation(libs.cmp.material.icons.core)
-            implementation(libs.cmp.components.resources)
+            // The app module's own Compose code (widgets' setup, Android's settings) uses them too.
+            api(libs.cmp.runtime)
+            api(libs.cmp.foundation)
+            api(libs.cmp.ui)
+            api(libs.cmp.ui.backhandler)
+            api(libs.cmp.material3)
+            api(libs.cmp.material.icons.core)
+            api(libs.cmp.components.resources)
+            api(libs.cmp.lifecycle.viewmodel.compose)
+            api(libs.cmp.lifecycle.runtime.compose)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -65,4 +71,10 @@ kotlin {
             implementation(libs.org.json)
         }
     }
+}
+
+compose.resources {
+    // Res is used by the Android app as well (widgets, tests).
+    publicResClass = true
+    packageOfResClass = "org.rustygnome.pickelhaube.resources"
 }

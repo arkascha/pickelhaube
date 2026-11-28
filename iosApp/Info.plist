@@ -5,5 +5,31 @@
 	<!-- Compose animates at the display's full rate (120 Hz on ProMotion screens). -->
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<!-- The languages the app's texts are in: iOS offers them in the app's settings (Settings › Pickelhaube › Language). -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>de</string>
+		<string>nl</string>
+		<string>fr</string>
+		<string>it</string>
+		<string>es</string>
+		<string>pl</string>
+	</array>
+	<key>CFBundleAllowMixedLocalizations</key>
+	<true/>
+	<!-- The FRITZ!Box answers in the home network, over plain HTTP (TR-064 on port 49000, its call monitor on
+	     1012) or HTTPS with its own certificate – which the app pins itself. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Pickelhaube talks to your FRITZ!Box in your home network to place calls through it.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSContactsUsageDescription</key>
+	<string>Pickelhaube shows the numbers of your contacts to call them through your FRITZ!Box, if you switch it on.</string>
 </dict>
 </plist>

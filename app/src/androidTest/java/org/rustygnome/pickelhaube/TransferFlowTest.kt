@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import android.app.Activity
 import android.app.Instrumentation.ActivityResult
 import android.content.Intent
@@ -47,31 +49,31 @@ class TransferFlowTest : FlowTest() {
         setUpDemoBox()
 
         // Export, the passwords included.
-        compose.onNode(labelled(text(R.string.settings))).performClick()
-        compose.onNodeWithText(text(R.string.settings_export)).performScrollTo().performClick()
-        compose.onNodeWithText(text(R.string.settings_export_passwords)).performClick()
-        compose.onNodeWithText(text(R.string.settings_passphrase)).performTextInput(PASSPHRASE)
-        compose.onNodeWithText(text(R.string.settings_passphrase_repeat)).performTextInput(PASSPHRASE)
-        compose.onNodeWithText(text(R.string.settings_export_save)).performClick()
+        compose.onNode(labelled(text(Res.string.settings))).performClick()
+        compose.onNodeWithText(text(Res.string.settings_export)).performScrollTo().performClick()
+        compose.onNodeWithText(text(Res.string.settings_export_passwords)).performClick()
+        compose.onNodeWithText(text(Res.string.settings_passphrase)).performTextInput(PASSPHRASE)
+        compose.onNodeWithText(text(Res.string.settings_passphrase_repeat)).performTextInput(PASSPHRASE)
+        compose.onNodeWithText(text(Res.string.settings_export_save)).performClick()
         compose.waitUntil(TIMEOUT_MILLIS) { file.length() > 0 }
         // The passwords went along – encrypted (that part is covered by SettingsFileTest).
         assertTrue("the file holds the passwords", org.json.JSONObject(file.readText()).has("passwords"))
 
         // The only box deleted: the page for a new one, which offers restoring a backup.
-        compose.onNodeWithText(text(R.string.settings_export)).performScrollTo()
+        compose.onNodeWithText(text(Res.string.settings_export)).performScrollTo()
         compose.onNodeWithText(DEMO_BOX).performScrollTo().performClick()
-        compose.onNodeWithText(text(R.string.connection_delete_box), substring = true).performScrollTo().performClick()
-        compose.onNodeWithText(text(R.string.delete)).performClick()
-        awaitText(R.string.settings_restore_backup)
+        compose.onNodeWithText(text(Res.string.connection_delete_box), substring = true).performScrollTo().performClick()
+        compose.onNodeWithText(text(Res.string.delete)).performClick()
+        awaitText(Res.string.settings_restore_backup)
 
         // Imported again, with the passphrase: the box is back – and connects, its password restored.
-        compose.onNodeWithText(text(R.string.settings_restore_backup)).performClick()
-        awaitText(R.string.settings_import_confirm)
-        compose.onNodeWithText(text(R.string.settings_passphrase)).performTextInput(PASSPHRASE)
-        compose.onNodeWithText(text(R.string.settings_import_confirm)).performClick()
+        compose.onNodeWithText(text(Res.string.settings_restore_backup)).performClick()
+        awaitText(Res.string.settings_import_confirm)
+        compose.onNodeWithText(text(Res.string.settings_passphrase)).performTextInput(PASSPHRASE)
+        compose.onNodeWithText(text(Res.string.settings_import_confirm)).performClick()
         awaitText(DEMO_BOX)
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        awaitText(R.string.dialer_number_label)
+        awaitText(Res.string.dialer_number_label)
         awaitText(DEMO_PHONE)
     }
 

@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -25,17 +27,17 @@ class PullToRefreshFlowTest : FlowTest() {
     @Test
     fun pulledDownReadsTheBoxAnew() {
         setUpDemoBox()
-        awaitNode(labelled(text(R.string.deflections_off)))
+        awaitNode(labelled(text(Res.string.deflections_off)))
         awaitBoxIdle()
 
         // Switched on on the box itself (in its web interface, say): the dialer does not know yet.
         FritzDeflections(demo).setEnabled(ANONYMOUS, true)
         pullDown(short = true)
         Thread.sleep(1_500)
-        compose.onNode(labelled(text(R.string.deflections_off))).assertExists()
+        compose.onNode(labelled(text(Res.string.deflections_off))).assertExists()
 
         pullDown()
-        awaitNode(labelled(text(R.string.deflections_on)))
+        awaitNode(labelled(text(Res.string.deflections_on)))
     }
 
     private companion object {

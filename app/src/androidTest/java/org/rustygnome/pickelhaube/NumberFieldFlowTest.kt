@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -25,8 +27,8 @@ class NumberFieldFlowTest : FlowTest() {
     fun namedGroupedAndRedialled() {
         setUpDemoBox()
         // Before the first call there is nothing to bring back.
-        compose.onNode(labelled(text(R.string.dialer_redial))).assertDoesNotExist()
-        compose.onNode(labelled(text(R.string.dialer_dial))).assertIsNotEnabled()
+        compose.onNode(labelled(text(Res.string.dialer_redial))).assertDoesNotExist()
+        compose.onNode(labelled(text(Res.string.dialer_dial))).assertIsNotEnabled()
 
         // The phone books are read in the background after connecting.
         awaitBoxIdle()
@@ -36,15 +38,15 @@ class NumberFieldFlowTest : FlowTest() {
         // Its suggestion stays, as it was a key before: the name above the number and in the row below.
         compose.waitUntil(TIMEOUT_MILLIS) { compose.onAllNodes(hasText(NAME, substring = true)).fetchSemanticsNodes().size >= 2 }
 
-        compose.onNode(labelled(text(R.string.dialer_dial))).performClick()
-        awaitText(text(R.string.call_ended, "").trimEnd(), CALL_TIMEOUT_MILLIS)
+        compose.onNode(labelled(text(Res.string.dialer_dial))).performClick()
+        awaitText(text(Res.string.call_ended, "").trimEnd(), CALL_TIMEOUT_MILLIS)
 
         // Emptied (long press on ⌫), the green button brings the number back, with its name.
-        compose.onNode(labelled(text(R.string.dialer_backspace_description))).performTouchInput { longClick() }
-        compose.onNode(labelled(text(R.string.dialer_redial))).assertIsEnabled().performClick()
+        compose.onNode(labelled(text(Res.string.dialer_backspace_description))).performTouchInput { longClick() }
+        compose.onNode(labelled(text(Res.string.dialer_redial))).assertIsEnabled().performClick()
         awaitText(NAME)
         awaitNode(hasText(GROUPED))
-        compose.onNode(labelled(text(R.string.dialer_dial))).assertIsEnabled()
+        compose.onNode(labelled(text(Res.string.dialer_dial))).assertIsEnabled()
     }
 
     /** ⌫ tapped in a row, once too often: the tap does not reach the paste button that has just taken its place. */
@@ -53,10 +55,10 @@ class NumberFieldFlowTest : FlowTest() {
         setUpDemoBox()
         "123".forEach { compose.onNode(key(it)).performClick() }
         awaitText("123")
-        repeat(4) { compose.onNode(labelled(text(R.string.dialer_backspace_description)) or labelled(text(R.string.dialer_paste))).performClick() }
+        repeat(4) { compose.onNode(labelled(text(Res.string.dialer_backspace_description)) or labelled(text(Res.string.dialer_paste))).performClick() }
         compose.waitForIdle()
-        compose.onNode(hasText(text(R.string.error_no_number_found_title))).assertDoesNotExist()
-        compose.onNode(labelled(text(R.string.dialer_paste))).assertExists()
+        compose.onNode(hasText(text(Res.string.error_no_number_found_title))).assertDoesNotExist()
+        compose.onNode(labelled(text(Res.string.dialer_paste))).assertExists()
     }
 
     /** A typo in the middle fixed where it is: the cursor set after it, ⌫, the right digit – the digits after it stay. */
@@ -67,7 +69,7 @@ class NumberFieldFlowTest : FlowTest() {
         val field = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText) and hasText(shown("0301294567")))
         // After the 9 (the 6th digit) – as a tap there would put it.
         field.performTextInputSelection(TextRange(6))
-        compose.onNode(labelled(text(R.string.dialer_backspace_description))).performClick()
+        compose.onNode(labelled(text(Res.string.dialer_backspace_description))).performClick()
         compose.onNode(key('3')).performClick()
         awaitNode(hasText(shown("0301234567")))
     }

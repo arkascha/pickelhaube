@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import org.rustygnome.pickelhaube.resources.Res
+import org.rustygnome.pickelhaube.resources.*
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -14,12 +16,12 @@ class TryAgainFlowTest : FlowTest() {
     fun busyNumberCalledAgain() {
         setUpDemoBox()
         BUSY.forEach { compose.onNode(key(it)).performClick() }
-        compose.onNode(labelled(text(R.string.dialer_dial))).performClick()
+        compose.onNode(labelled(text(Res.string.dialer_dial))).performClick()
 
-        awaitText(text(R.string.call_not_answered), CALL_TIMEOUT_MILLIS)
-        compose.onNodeWithText(text(R.string.call_try_again)).performClick()
+        awaitText(text(Res.string.call_not_answered), CALL_TIMEOUT_MILLIS)
+        compose.onNodeWithText(text(Res.string.call_try_again)).performClick()
         // Called again: the box rings the phone for dial help once more.
-        awaitText(text(R.string.status_pick_up, DEMO_PHONE, "").trimEnd(), CALL_TIMEOUT_MILLIS)
+        awaitText(text(Res.string.status_pick_up, DEMO_PHONE, "").trimEnd(), CALL_TIMEOUT_MILLIS)
     }
 
     private companion object {
