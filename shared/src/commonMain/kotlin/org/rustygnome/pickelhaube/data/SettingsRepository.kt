@@ -1,17 +1,17 @@
 package org.rustygnome.pickelhaube.data
 
-import android.content.Context
-import android.util.Log
-import androidx.core.content.edit
+import org.rustygnome.pickelhaube.platform.Preferences
+import org.rustygnome.pickelhaube.platform.logWarning
 import org.rustygnome.pickelhaube.tr064.BoxInfo
 import org.rustygnome.pickelhaube.tr064.DemoBox
 import org.rustygnome.pickelhaube.tr064.DialingCodes
 import org.rustygnome.pickelhaube.tr064.FritzConfig
 import org.rustygnome.pickelhaube.tr064.UserRights
-import org.json.JSONArray
-import org.json.JSONException
-import org.json.JSONObject
-import java.util.UUID
+import org.rustygnome.pickelhaube.json.JSONArray
+import org.rustygnome.pickelhaube.json.JSONException
+import org.rustygnome.pickelhaube.json.JSONObject
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /**
  * One configured FritzBox.
@@ -28,7 +28,7 @@ import java.util.UUID
  * last time one was tried (null: not tried yet).
  */
 data class BoxProfile(
-    val id: String = UUID.randomUUID().toString(),
+    val id: String = newId(),
     val name: String,
     val config: FritzConfig,
     val deviceId: String? = null,
@@ -55,11 +55,16 @@ data class BoxProfile(
 /** Whether a call forwarding is switched on, and where it forwards to. */
 data class DeflectionState(val enabled: Boolean, val toNumber: String)
 
-/** Persists the FritzBox connections (passwords encrypted) and the app options. */
-class SettingsRepository(context: Context) {
+/** A new random id for a connection. */
+@OptIn(ExperimentalUuidApi::class)
+private fun newId(): String = Uuid.random().toString()
 
-    private val prefs = context.applicationContext
-        .getSharedPreferences("pickelhaube_settings", Context.MODE_PRIVATE)
+/**
+ * Persists the FritzBox connections (passwords encrypted) and the app options, in [prefs] (the app's
+ * preferences "pickelhaube_settings", see [SETTINGS_NAME]). [callLogAvailable]: this build can read
+ * the phone's own call log at all (Android, not the "play" flavour).
+ */
+class SettingsRepository(private val prefs: Preferences, private val callLogAvailable: Boolean = false) {
 
     init {
         migrateSingleConnection()
@@ -158,10 +163,10 @@ class SettingsRepository(context: Context) {
     /**
      * Optional feature: also offer the numbers dialled with the phone's own telephony app (needs
      * READ_CALL_LOG). Off by default; only switched on once reading the call log actually worked.
-     * Always off in a build without it (see [DeviceCallLog.available]).
+     * Always off in a build without it (see [callLogAvailable]).
      */
     var callLogEnabled: Boolean
-        get() = DeviceCallLog.available && prefs.getBoolean(KEY_CALL_LOG, false)
+        get() = callLogAvailable && prefs.getBoolean(KEY_CALL_LOG, false)
         set(value) = prefs.edit { putBoolean(KEY_CALL_LOG, value) }
 
     /** Optional feature: this phone's own speed dials 1–9 (valid with every box). On by default. */
@@ -184,7 +189,7 @@ class SettingsRepository(context: Context) {
         get() {
             val array = readArray(prefs.getString(KEY_PHONE_SPEED_DIALS, null) ?: return emptyList(), "speed dials")
             // One that cannot be read is left out, not all of them.
-            return array.readEach({ i, e -> Log.w(TAG, "speed dial $i unreadable", e) }, ::speedDialFromJson).sortedBy { it.slot }
+            return array.readEach({ i, e -> logWarning(TAG, "speed dial $i unreadable", e) }, ::speedDialFromJson).sortedBy { it.slot }
         }
         set(value) = prefs.edit { putString(KEY_PHONE_SPEED_DIALS, value.toJson().toString()) }
 
@@ -270,7 +275,7 @@ class SettingsRepository(context: Context) {
         )
         prefs.edit {
             if (backup.activeProfileId != null) putString(KEY_ACTIVE, backup.activeProfileId) else remove(KEY_ACTIVE)
-            prefs.all.keys.filter { it.startsWith(KEY_TILE_DEFLECTION) }.forEach { remove(it) }
+            prefs.keys.filter { it.startsWith(KEY_TILE_DEFLECTION) }.forEach { remove(it) }
             backup.options.tileDeflections.forEach { (id, deflection) -> putInt(KEY_TILE_DEFLECTION + id, deflection) }
         }
         deviceContactsEnabled = backup.options.deviceContactsEnabled
@@ -289,7 +294,7 @@ class SettingsRepository(context: Context) {
         prefs.edit { putString(KEY_PROFILES, array.toString()) }
     }
 
-    // The password is stored encrypted with a key from the Android Keystore.
+    // The password is stored encrypted with a key of the system's key store (see [SecretCipher]).
     private fun toJson(p: BoxProfile) = p.toJson(storedPassword = SecretCipher.encrypt(p.config.password))
 
     /** Earlier versions stored a single connection in separate keys: turn it into the first entry. */
@@ -312,52 +317,55 @@ class SettingsRepository(context: Context) {
         }
     }
 
-    private companion object {
+    companion object {
+        /** The name of the app's preferences these settings are kept in. */
+        const val SETTINGS_NAME = "pickelhaube_settings"
+
         /** Shared by all instances: the view model, tiles, shortcuts and widgets read the same connections. */
-        val profileCache = DecodedCache { json ->
+        private val profileCache = DecodedCache { json ->
             // One connection that cannot be read is left out, not all of them: saving the next one
             // would otherwise write the list without the others.
-            readArray(json, "connections").readEach({ i, e -> Log.w(TAG, "stored connection $i unreadable", e) }) { o ->
+            readArray(json, "connections").readEach({ i, e -> logWarning(TAG, "stored connection $i unreadable", e) }) { o ->
                 boxProfileFromJson(o, o.optString("password").takeIf { it.isNotEmpty() }?.let(SecretCipher::decrypt).orEmpty())
             }
         }
 
-        const val TAG = "SettingsRepository"
+        private const val TAG = "SettingsRepository"
 
         /** The stored [json] as an array; empty (and logged) if it is none at all. */
-        fun readArray(json: String, what: String): JSONArray = try {
+        private fun readArray(json: String, what: String): JSONArray = try {
             JSONArray(json)
         } catch (e: JSONException) {
-            Log.w(TAG, "stored $what unreadable", e)
+            logWarning(TAG, "stored $what unreadable", e)
             JSONArray()
         }
 
-        const val KEY_PROFILES = "boxes"
-        const val KEY_ACTIVE = "active_box"
-        const val KEY_DEVICE_CONTACTS = "device_contacts_enabled"
-        const val KEY_DEVICE_CONTACTS_NEVER_ASK = "device_contacts_never_ask"
-        const val KEY_CALL_LOG = "call_log_enabled"
-        const val KEY_PHONE_SPEED_DIALS_ENABLED = "phone_speed_dials_enabled"
-        const val KEY_PHONE_SPEED_DIALS = "phone_speed_dials"
-        const val KEY_CALL_STATUS = "call_status_enabled"
-        const val KEY_KEY_TONES = "key_tones_enabled"
-        const val KEY_LAST_DIALLED = "last_dialled_number"
-        const val KEY_LAST_SEEN_VERSION = "last_seen_version"
+        private const val KEY_PROFILES = "boxes"
+        private const val KEY_ACTIVE = "active_box"
+        private const val KEY_DEVICE_CONTACTS = "device_contacts_enabled"
+        private const val KEY_DEVICE_CONTACTS_NEVER_ASK = "device_contacts_never_ask"
+        private const val KEY_CALL_LOG = "call_log_enabled"
+        private const val KEY_PHONE_SPEED_DIALS_ENABLED = "phone_speed_dials_enabled"
+        private const val KEY_PHONE_SPEED_DIALS = "phone_speed_dials"
+        private const val KEY_CALL_STATUS = "call_status_enabled"
+        private const val KEY_KEY_TONES = "key_tones_enabled"
+        private const val KEY_LAST_DIALLED = "last_dialled_number"
+        private const val KEY_LAST_SEEN_VERSION = "last_seen_version"
         /** Followed by a connection's id. */
-        const val KEY_MISSED_SEEN = "missed_seen_"
-        const val KEY_LAST_DIALLED_NAME = "last_dialled_name"
-        const val KEY_TILE_ADDED = "tile_added_"
-        const val KEY_SHORTCUT_DEFLECTION = "shortcut_deflection"
-        const val KEY_SHORTCUT_BOX = "shortcut_box"
-        const val KEY_TILE_DEFLECTION = "tile_deflection_"
+        private const val KEY_MISSED_SEEN = "missed_seen_"
+        private const val KEY_LAST_DIALLED_NAME = "last_dialled_name"
+        private const val KEY_TILE_ADDED = "tile_added_"
+        private const val KEY_SHORTCUT_DEFLECTION = "shortcut_deflection"
+        private const val KEY_SHORTCUT_BOX = "shortcut_box"
+        private const val KEY_TILE_DEFLECTION = "tile_deflection_"
 
         // single-connection keys of earlier versions (migrated)
-        const val LEGACY_HOST = "host"
-        const val LEGACY_PORT = "port"
-        const val LEGACY_USER = "username"
-        const val LEGACY_PASSWORD = "password_enc"
-        const val LEGACY_HTTPS = "use_https"
-        const val LEGACY_CERT = "trusted_cert_der"
+        private const val LEGACY_HOST = "host"
+        private const val LEGACY_PORT = "port"
+        private const val LEGACY_USER = "username"
+        private const val LEGACY_PASSWORD = "password_enc"
+        private const val LEGACY_HTTPS = "use_https"
+        private const val LEGACY_CERT = "trusted_cert_der"
     }
 }
 

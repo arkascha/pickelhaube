@@ -320,7 +320,8 @@ class DialerViewModel(application: Application) : AndroidViewModel(application) 
     private fun verifyAndLearn(dialer: FritzDialer, profile: BoxProfile) {
         val info = readBoxInfo(dialer)
         val serial = info?.serialNumber
-        if (serial != null && profile.serialNumber != null && !sameSerial(serial, profile.serialNumber)) {
+        val known = profile.serialNumber
+        if (serial != null && known != null && !sameSerial(serial, known)) {
             throw OtherBoxException(profile.config.host, profile.name)
         }
         // Without the rights for GetInfo, the public device description tells the details as well.

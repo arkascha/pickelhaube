@@ -4,7 +4,7 @@ import kotlinx.io.IOException
 import org.rustygnome.pickelhaube.platform.sha1
 import org.rustygnome.pickelhaube.platform.sha256
 import org.rustygnome.pickelhaube.platform.toHexUpper
-import kotlin.io.encoding.Base64
+import org.rustygnome.pickelhaube.platform.Base64
 
 /**
  * Thrown when the box presents a certificate the user has not (yet) trusted.

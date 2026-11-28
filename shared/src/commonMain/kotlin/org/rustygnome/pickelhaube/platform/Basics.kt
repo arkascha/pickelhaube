@@ -1,6 +1,7 @@
 package org.rustygnome.pickelhaube.platform
 
 import kotlin.time.Clock
+import kotlin.io.encoding.Base64 as KotlinBase64
 
 /** MD5 of [data] (for HTTP digest authentication only, which prescribes it). */
 expect fun md5(data: ByteArray): ByteArray
@@ -34,3 +35,6 @@ fun ByteArray.toHexUpper(separator: String = ""): String =
 
 /** [epochMillis] as a date (medium length) and time (short) in the user's language and time zone. */
 expect fun formatDateTime(epochMillis: Long): String
+
+/** Base64 as java.util.Base64's basic encoder writes it, and its decoder reads it (padding optional). */
+val Base64: KotlinBase64 = KotlinBase64.Default.withPadding(KotlinBase64.PaddingOption.PRESENT_OPTIONAL)

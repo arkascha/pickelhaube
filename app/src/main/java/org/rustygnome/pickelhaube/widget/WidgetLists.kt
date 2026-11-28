@@ -2,8 +2,8 @@ package org.rustygnome.pickelhaube.widget
 
 import android.content.Context
 import androidx.core.content.edit
-import org.json.JSONArray
-import org.json.JSONObject
+import org.rustygnome.pickelhaube.json.JSONArray
+import org.rustygnome.pickelhaube.json.JSONObject
 import org.rustygnome.pickelhaube.data.readEach
 
 /** A number offered by a dial widget, with whose number it is. */

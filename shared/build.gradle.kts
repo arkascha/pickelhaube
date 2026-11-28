@@ -54,6 +54,7 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.okhttp)
+            implementation(libs.androidx.core.ktx)
             implementation(libs.kotlinx.coroutines.android)
         }
         getByName("androidHostTest").dependencies {

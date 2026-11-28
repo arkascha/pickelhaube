@@ -13,21 +13,21 @@ import javax.crypto.spec.GCMParameterSpec
  * Encrypts small secrets (the FRITZ!Box password) with an AES/GCM key held in the
  * Android Keystore, so the password never sits in plain text in shared preferences.
  */
-internal object SecretCipher {
+internal actual object SecretCipher {
     private const val KEYSTORE = "AndroidKeyStore"
     private const val ALIAS = "pickelhaube_settings_key"
     private const val TRANSFORMATION = "AES/GCM/NoPadding"
     private const val IV_LENGTH = 12
     private const val TAG_BITS = 128
 
-    fun encrypt(plain: String): String {
+    actual fun encrypt(plain: String): String {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, key())
         val encrypted = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
         return Base64.encodeToString(cipher.iv + encrypted, Base64.NO_WRAP)
     }
 
-    fun decrypt(encoded: String): String? = try {
+    actual fun decrypt(encoded: String): String? = try {
         val bytes = Base64.decode(encoded, Base64.NO_WRAP)
         val iv = bytes.copyOfRange(0, IV_LENGTH)
         val payload = bytes.copyOfRange(IV_LENGTH, bytes.size)

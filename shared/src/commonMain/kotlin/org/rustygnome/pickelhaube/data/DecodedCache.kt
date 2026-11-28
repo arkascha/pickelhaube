@@ -5,6 +5,8 @@ package org.rustygnome.pickelhaube.data
  * Any other text (it was changed) is decoded anew. Safe to use from several threads: at worst
  * two of them decode the same text at once.
  */
+import kotlin.concurrent.Volatile
+
 internal class DecodedCache<T>(private val decode: (String) -> T) {
 
     private class Entry<T>(val raw: String, val value: T)

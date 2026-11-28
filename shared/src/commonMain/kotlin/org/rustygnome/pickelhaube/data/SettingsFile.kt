@@ -1,18 +1,15 @@
 package org.rustygnome.pickelhaube.data
 
-import org.json.JSONArray
-import org.json.JSONException
-import org.json.JSONObject
-import java.io.IOException
-import java.security.GeneralSecurityException
-import java.security.SecureRandom
-import java.util.Base64
-import javax.crypto.AEADBadTagException
-import javax.crypto.Cipher
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.PBEKeySpec
-import javax.crypto.spec.SecretKeySpec
+import kotlinx.io.IOException
+import org.rustygnome.pickelhaube.json.JSONArray
+import org.rustygnome.pickelhaube.json.JSONException
+import org.rustygnome.pickelhaube.json.JSONObject
+import org.rustygnome.pickelhaube.platform.AuthenticationTagException
+import org.rustygnome.pickelhaube.platform.aesGcmDecrypt
+import org.rustygnome.pickelhaube.platform.aesGcmEncrypt
+import org.rustygnome.pickelhaube.platform.pbkdf2HmacSha256
+import org.rustygnome.pickelhaube.platform.secureRandomBytes
+import org.rustygnome.pickelhaube.platform.Base64
 
 /** The app options a settings file carries besides the connections. */
 data class AppOptions(
@@ -57,8 +54,6 @@ object SettingsFile {
     private const val VERSION = 1
     private const val KDF = "PBKDF2WithHmacSHA256"
     private const val ITERATIONS = 600_000
-    private const val TRANSFORMATION = "AES/GCM/NoPadding"
-    private const val TAG_BITS = 128
 
     /** [backup] as a file's text; with [passphrase] including the passwords, encrypted with it. */
     fun write(backup: SettingsBackup, passphrase: CharArray?, iterations: Int = ITERATIONS): String {
@@ -144,45 +139,33 @@ object SettingsFile {
     }
 
     private fun encrypt(plain: String, passphrase: CharArray, iterations: Int): JSONObject {
-        val random = SecureRandom()
-        val salt = ByteArray(16).also(random::nextBytes)
-        val iv = ByteArray(12).also(random::nextBytes)
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, key(passphrase, salt, iterations), GCMParameterSpec(TAG_BITS, iv))
-        cipher.updateAAD(FORMAT.toByteArray())
-        val data = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
-        val base64 = Base64.getEncoder()
+        val salt = secureRandomBytes(16)
+        val iv = secureRandomBytes(12)
+        val data = aesGcmEncrypt(key(passphrase, salt, iterations), iv, FORMAT.encodeToByteArray(), plain.encodeToByteArray())
         return JSONObject()
             .put("kdf", KDF)
             .put("iterations", iterations)
-            .put("salt", base64.encodeToString(salt))
-            .put("iv", base64.encodeToString(iv))
-            .put("data", base64.encodeToString(data))
+            .put("salt", Base64.encode(salt))
+            .put("iv", Base64.encode(iv))
+            .put("data", Base64.encode(data))
     }
 
     private fun decrypt(o: JSONObject, passphrase: CharArray): String = try {
-        val base64 = Base64.getDecoder()
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        val key = key(passphrase, base64.decode(o.getString("salt")), o.getInt("iterations"))
-        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, base64.decode(o.getString("iv"))))
-        cipher.updateAAD(FORMAT.toByteArray())
-        String(cipher.doFinal(base64.decode(o.getString("data"))), Charsets.UTF_8)
-    } catch (_: AEADBadTagException) {
+        val key = key(passphrase, Base64.decode(o.getString("salt")), o.getInt("iterations"))
+        aesGcmDecrypt(key, Base64.decode(o.getString("iv")), FORMAT.encodeToByteArray(), Base64.decode(o.getString("data")))
+            .decodeToString()
+    } catch (_: AuthenticationTagException) {
         throw WrongPassphraseException()
-    } catch (e: GeneralSecurityException) {
-        throw InvalidSettingsFileException("Passwords not readable", e)
     } catch (e: JSONException) {
         throw InvalidSettingsFileException("Passwords not readable", e)
     } catch (e: IllegalArgumentException) {
         throw InvalidSettingsFileException("Passwords not readable", e)
+    } catch (e: Exception) {
+        // A key or data the platform's crypto refuses (GeneralSecurityException on Android).
+        if (e is IOException) throw e
+        throw InvalidSettingsFileException("Passwords not readable", e)
     }
 
-    private fun key(passphrase: CharArray, salt: ByteArray, iterations: Int): SecretKeySpec {
-        val spec = PBEKeySpec(passphrase, salt, iterations, 256)
-        try {
-            return SecretKeySpec(SecretKeyFactory.getInstance(KDF).generateSecret(spec).encoded, "AES")
-        } finally {
-            spec.clearPassword()
-        }
-    }
+    private fun key(passphrase: CharArray, salt: ByteArray, iterations: Int): ByteArray =
+        pbkdf2HmacSha256(passphrase, salt, iterations, 32)
 }

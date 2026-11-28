@@ -1,6 +1,6 @@
 package org.rustygnome.pickelhaube.data
 
-import org.json.JSONArray
+import org.rustygnome.pickelhaube.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

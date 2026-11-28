@@ -10,7 +10,7 @@ import org.rustygnome.pickelhaube.platform.HttpUrl
 import org.rustygnome.pickelhaube.platform.XmlPullParser
 import org.rustygnome.pickelhaube.platform.newHttpTransport
 import org.rustygnome.pickelhaube.platform.newXmlPullParser
-import kotlin.io.encoding.Base64
+import org.rustygnome.pickelhaube.platform.Base64
 
 /** Connection parameters for the FRITZ!Box TR-064 interface. */
 data class FritzConfig(
