@@ -2,6 +2,7 @@ package org.rustygnome.pickelhaube.data
 
 import android.content.Context
 import org.rustygnome.pickelhaube.tr064.BoxDiscovery
+import org.rustygnome.pickelhaube.tr064.currentGateway
 import org.rustygnome.pickelhaube.tr064.BoxIdentity
 
 /** What a look around the current network found. */

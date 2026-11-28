@@ -1,27 +1,28 @@
 package org.rustygnome.pickelhaube.tr064
 
-import okhttp3.Authenticator
-import okhttp3.Request
-import okhttp3.Response
-import okhttp3.Route
-import java.security.MessageDigest
-import java.security.SecureRandom
+import org.rustygnome.pickelhaube.platform.HttpRequest
+import org.rustygnome.pickelhaube.platform.HttpResponse
+import org.rustygnome.pickelhaube.platform.HttpUrl
+import org.rustygnome.pickelhaube.platform.secureRandomBytes
+import org.rustygnome.pickelhaube.platform.toHex
 
 /**
- * Minimal HTTP Digest (RFC 7616, MD5 / qop=auth) authenticator for OkHttp.
+ * Minimal HTTP Digest (RFC 7616, MD5 / qop=auth) authenticator.
  *
  * The FRITZ!Box TR-064 interface answers unauthenticated SOAP requests with
  * `401` and a `WWW-Authenticate: Digest realm="F!Box SOAP-Auth", nonce=..., qop="auth"`
- * challenge. OkHttp has no built-in digest support, so we answer the challenge here.
+ * challenge. HTTP clients have no (or no common) digest support, so we answer the challenge here.
  */
 class DigestAuthenticator(
     private val username: String,
     private val password: String,
-) : Authenticator {
+) {
 
-    private val random = SecureRandom()
-
-    override fun authenticate(route: Route?, response: Response): Request? {
+    /**
+     * [request] again, answering the challenge of its 401 [response] – the [count]th answer to it in a
+     * row; null when it is not worth another try.
+     */
+    fun authenticate(request: HttpRequest, response: HttpResponse, count: Int): HttpRequest? {
         val challengeHeader = response.headers("WWW-Authenticate")
             .firstOrNull { it.trim().startsWith("Digest", ignoreCase = true) }
             ?: return null
@@ -31,21 +32,19 @@ class DigestAuthenticator(
 
         // If we already answered this very nonce and still got 401, the credentials are wrong.
         // A "stale=true" challenge means the nonce expired and we may retry once with the new one.
-        val previous = response.request.header("Authorization")
+        val previous = request.header("Authorization")
         val stale = challenge["stale"].equals("true", ignoreCase = true)
         if (previous != null && !stale) return null
-        if (responseCount(response) >= 3) return null
+        if (count >= 3) return null
 
+        val url = HttpUrl.parse(request.url) ?: return null
         val header = buildAuthorization(
-            method = response.request.method,
-            uri = response.request.url.encodedPath +
-                (response.request.url.encodedQuery?.let { "?$it" } ?: ""),
+            method = request.method,
+            uri = url.encodedPath + (url.encodedQuery?.let { "?$it" } ?: ""),
             challenge = challenge,
             nonce = nonce,
         )
-        return response.request.newBuilder()
-            .header("Authorization", header)
-            .build()
+        return request.withHeader("Authorization", header)
     }
 
     internal fun buildAuthorization(
@@ -89,21 +88,7 @@ class DigestAuthenticator(
         }
     }
 
-    private fun newCnonce(): String {
-        val bytes = ByteArray(8)
-        random.nextBytes(bytes)
-        return bytes.toHex()
-    }
-
-    private fun responseCount(response: Response): Int {
-        var count = 1
-        var prior = response.priorResponse
-        while (prior != null) {
-            count++
-            prior = prior.priorResponse
-        }
-        return count
-    }
+    private fun newCnonce(): String = secureRandomBytes(8).toHex()
 
     companion object {
         private val PARAM = Regex("""(\w+)\s*=\s*(?:"([^"]*)"|([^,\s]*))""")
@@ -117,11 +102,6 @@ class DigestAuthenticator(
         }
 
         internal fun md5(input: String): String =
-            MessageDigest.getInstance("MD5")
-                .digest(input.toByteArray(Charsets.UTF_8))
-                .toHex()
-
-        private fun ByteArray.toHex(): String =
-            joinToString("") { "%02x".format(it) }
+            org.rustygnome.pickelhaube.platform.md5(input.encodeToByteArray()).toHex()
     }
 }

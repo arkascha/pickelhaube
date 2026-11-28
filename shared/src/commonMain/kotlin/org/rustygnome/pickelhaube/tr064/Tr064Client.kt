@@ -1,20 +1,16 @@
 package org.rustygnome.pickelhaube.tr064
 
-import okhttp3.ConnectionPool
-import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import org.xmlpull.v1.XmlPullParser
-import org.xmlpull.v1.XmlPullParserFactory
-import java.io.IOException
-import java.io.StringReader
-import java.util.Base64
-import java.util.concurrent.TimeUnit
-import javax.net.ssl.SSLContext
-import javax.net.ssl.SSLException
+import kotlinx.io.IOException
+import org.rustygnome.pickelhaube.platform.CertificatePinning
+import org.rustygnome.pickelhaube.platform.HttpRequest
+import org.rustygnome.pickelhaube.platform.HttpResponse
+import org.rustygnome.pickelhaube.platform.HttpTimeouts
+import org.rustygnome.pickelhaube.platform.HttpTransport
+import org.rustygnome.pickelhaube.platform.HttpUrl
+import org.rustygnome.pickelhaube.platform.XmlPullParser
+import org.rustygnome.pickelhaube.platform.newHttpTransport
+import org.rustygnome.pickelhaube.platform.newXmlPullParser
+import kotlin.io.encoding.Base64
 
 /** Connection parameters for the FRITZ!Box TR-064 interface. */
 data class FritzConfig(
@@ -71,7 +67,7 @@ class Tr064Call(
     val action: String,
     val arguments: Map<String, String>,
     val status: Int?,
-) : Throwable("$action at $target", null, false, false)
+) : Throwable("$action at $target")
 
 /**
  * Very small generic TR-064 SOAP client.
@@ -79,7 +75,7 @@ class Tr064Call(
  * TR-064 is plain SOAP 1.1 over HTTP(S) with digest authentication.
  * With HTTP (port 49000) credentials still never travel in clear text thanks to
  * digest auth. With HTTPS (port 49443) the box' self-signed certificate is pinned:
- * only the exact certificate the user trusted is accepted (see [PinningTrustManager]).
+ * only the exact certificate the user trusted is accepted (see [CertificatePinning]).
  */
 class Tr064Client(
     private val config: FritzConfig,
@@ -91,36 +87,33 @@ class Tr064Client(
 ) {
 
     private val pinnedDer: ByteArray? =
-        config.trustedCertDer?.let { runCatching { Base64.getDecoder().decode(it) }.getOrNull() }
+        config.trustedCertDer?.let { runCatching { Base64.decode(it) }.getOrNull() }
 
-    private val trustManager: PinningTrustManager? =
-        if (config.useHttps) PinningTrustManager(pinnedDer) else null
+    private val http: HttpTransport =
+        // The demo box answers in the app itself, in place of the network.
+        if (DemoBox.isDemo(config.host)) DemoBox.Transport(config)
+        else newHttpTransport(
+            HttpTimeouts(connectMillis = 5_000, readMillis = 15_000),
+            pinning = if (config.useHttps) CertificatePinning(pinnedDer) else null,
+        )
 
-    private val http: OkHttpClient = OkHttpClient.Builder()
-        .apply {
-            // The demo box answers in the app itself, in place of the network.
-            if (DemoBox.isDemo(config.host)) addInterceptor(DemoBox.Interceptor(config))
-            // Without credentials a 401 is final: answering it would only count as a failed login.
-            if (config.username.isNotEmpty() || config.password.isNotEmpty()) {
-                authenticator(DigestAuthenticator(config.username, config.password))
-            }
+    /** Without credentials a 401 is final: answering it would only count as a failed login. */
+    private val digest: DigestAuthenticator? =
+        if (config.username.isNotEmpty() || config.password.isNotEmpty()) DigestAuthenticator(config.username, config.password)
+        else null
+
+    /** [request], with the box' digest challenge answered (see [DigestAuthenticator.authenticate]). */
+    private fun execute(request: HttpRequest): HttpResponse {
+        var sent = request
+        var response = http.execute(sent)
+        var count = 1
+        while (response.code == 401 && digest != null) {
+            sent = digest.authenticate(sent, response, count) ?: break
+            response = http.execute(sent)
+            count++
         }
-        // One pool for all clients: each client used to keep its own connections open for minutes,
-        // and with a client per request the box' HTTPS port ran out of them and stopped answering
-        // (seen on a 7530 AX with 15 idle connections from the app).
-        .connectionPool(SHARED_POOL)
-        .connectTimeout(5, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
-        .apply {
-            trustManager?.let { tm ->
-                val ssl = SSLContext.getInstance("TLS").apply { init(null, arrayOf(tm), null) }
-                sslSocketFactory(ssl.socketFactory, tm)
-                // The box' certificate rarely matches the name/IP used to reach it. Since only the
-                // exact pinned certificate is accepted, a host name check adds no security here.
-                hostnameVerifier { _, _ -> true }
-            }
-        }
-        .build()
+        return response
+    }
 
     /**
      * Invokes [action] of [serviceType] at [controlUrl] and returns the response
@@ -137,37 +130,22 @@ class Tr064Client(
         var status: Int? = null
         try {
             val envelope = buildEnvelope(serviceType, action, arguments, authToken)
-            val request = Request.Builder()
-                .url(config.baseUrl + controlUrl)
-                .header("SOAPACTION", "\"$serviceType#$action\"")
-                .post(envelope.toRequestBody(XML))
-                .build()
-
-            val call = http.newCall(request)
-            val executed = try {
-                call.execute()
-            } catch (e: SSLException) {
-                val chain = trustManager?.rejectedChain
-                if (chain != null) {
-                    throw UntrustedCertificateException(
-                        certificate = CertificateInfo.from(chain.first()),
-                        previouslyTrusted = pinnedDer != null,
-                    )
-                }
-                throw e
+            val request = HttpRequest(
+                method = "POST",
+                url = config.baseUrl + controlUrl,
+                headers = listOf("SOAPACTION" to "\"$serviceType#$action\""),
+                body = envelope,
+            )
+            val response = execute(request)
+            status = response.code
+            val body = response.body
+            if (response.code == 401) throw AuthenticationException()
+            if (!response.isSuccessful) {
+                val fault = parseFault(body)
+                if (fault != null) throw fault
+                throw HttpStatusException(response.code)
             }
-
-            executed.use { response ->
-                status = response.code
-                val body = response.body.string()
-                if (response.code == 401) throw AuthenticationException()
-                if (!response.isSuccessful) {
-                    val fault = parseFault(body)
-                    if (fault != null) throw fault
-                    throw HttpStatusException(response.code)
-                }
-                return parseResponseArguments(body, "${action}Response")
-            }
+            return parseResponseArguments(body, "${action}Response")
         } catch (e: IOException) {
             // Which request it was: shown with the error on request (see [Tr064Call]).
             e.addSuppressed(Tr064Call(config.baseUrl, serviceType, action, arguments, status))
@@ -182,31 +160,16 @@ class Tr064Client(
      */
     @Throws(IOException::class)
     fun download(url: String): String {
-        val given = url.toHttpUrlOrNull() ?: throw IOException("Invalid URL from the router: $url")
-        val base = config.baseUrl.toHttpUrl()
-        val target = given.newBuilder()
-            .scheme(base.scheme)
-            .host(base.host)
-            .port(base.port)
-            .build()
+        val given = HttpUrl.parse(url) ?: throw IOException("Invalid URL from the router: $url")
+        val base = HttpUrl.parse(config.baseUrl) ?: throw IOException("Invalid router address: ${config.baseUrl}")
+        val target = given.copy(scheme = base.scheme, host = base.host, port = base.port)
         var status: Int? = null
         try {
-            val call = http.newCall(Request.Builder().url(target).get().build())
-            val response = try {
-                call.execute()
-            } catch (e: SSLException) {
-                val chain = trustManager?.rejectedChain
-                if (chain != null) {
-                    throw UntrustedCertificateException(CertificateInfo.from(chain.first()), pinnedDer != null)
-                }
-                throw e
-            }
-            response.use {
-                status = it.code
-                if (it.code == 401) throw AuthenticationException()
-                if (!it.isSuccessful) throw HttpStatusException(it.code)
-                return it.body.string()
-            }
+            val response = execute(HttpRequest("GET", target.toString()))
+            status = response.code
+            if (response.code == 401) throw AuthenticationException()
+            if (!response.isSuccessful) throw HttpStatusException(response.code)
+            return response.body
         } catch (e: IOException) {
             // The path only: the query holds the session id.
             e.addSuppressed(Tr064Call(config.baseUrl, "download", "GET", mapOf("path" to target.encodedPath), status))
@@ -215,16 +178,6 @@ class Tr064Client(
     }
 
     companion object {
-        private val XML = "text/xml; charset=utf-8".toMediaType()
-
-        /**
-         * The connections to the boxes, shared by all clients: at most [MAX_IDLE_CONNECTIONS] are kept
-         * open between requests, each for [KEEP_ALIVE_SECONDS] at most.
-         */
-        private const val MAX_IDLE_CONNECTIONS = 2
-        private const val KEEP_ALIVE_SECONDS = 20L
-        private val SHARED_POOL = ConnectionPool(MAX_IDLE_CONNECTIONS, KEEP_ALIVE_SECONDS, TimeUnit.SECONDS)
-
         internal fun buildEnvelope(
             serviceType: String,
             action: String,
@@ -321,10 +274,6 @@ class Tr064Client(
             )
         }
 
-        private fun newParser(xml: String): XmlPullParser {
-            val factory = XmlPullParserFactory.newInstance()
-            factory.isNamespaceAware = true
-            return factory.newPullParser().apply { setInput(StringReader(xml)) }
-        }
+        private fun newParser(xml: String): XmlPullParser = newXmlPullParser(xml, namespaceAware = true)
     }
 }

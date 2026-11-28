@@ -1,9 +1,8 @@
 package org.rustygnome.pickelhaube.tr064
 
-import org.xmlpull.v1.XmlPullParser
-import org.xmlpull.v1.XmlPullParserFactory
-import java.io.IOException
-import java.io.StringReader
+import org.rustygnome.pickelhaube.platform.XmlPullParser
+import org.rustygnome.pickelhaube.platform.newXmlPullParser
+import kotlinx.io.IOException
 
 /**
  * A call deflection set up on the box (Telephony › Call Handling › Call Forwarding). [type] says
@@ -50,8 +49,7 @@ class FritzDeflections(config: FritzConfig, authToken: String? = null) {
          */
         internal fun parse(xml: String): List<CallDeflection> {
             if (xml.isBlank()) return emptyList()
-            val parser = XmlPullParserFactory.newInstance().newPullParser()
-            parser.setInput(StringReader(xml))
+            val parser = newXmlPullParser(xml)
             val deflections = mutableListOf<CallDeflection>()
             var item: MutableMap<String, String>? = null
             val text = StringBuilder()

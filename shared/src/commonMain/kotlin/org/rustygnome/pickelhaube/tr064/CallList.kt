@@ -1,13 +1,15 @@
 package org.rustygnome.pickelhaube.tr064
 
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import org.xmlpull.v1.XmlPullParser
-import org.xmlpull.v1.XmlPullParserFactory
-import java.io.IOException
-import java.io.StringReader
-import java.text.ParseException
-import java.text.SimpleDateFormat
-import java.util.Locale
+import org.rustygnome.pickelhaube.platform.XmlPullParser
+import org.rustygnome.pickelhaube.platform.newXmlPullParser
+import kotlinx.io.IOException
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import org.rustygnome.pickelhaube.platform.HttpUrl
+import org.rustygnome.pickelhaube.platform.currentTimeMillis
+import kotlin.time.Instant
 
 /** A recent call – dialled, received or missed – from the FRITZ!Box' call list or the phone's own call log. */
 data class RecentCall(
@@ -46,9 +48,7 @@ class FritzCallList(config: FritzConfig, authToken: String? = null) {
             .get("NewCallListURL").orEmpty()
         if (url.isBlank()) return emptyList()
         // The list holds rejected calls too, so ask for a few more than will be shown.
-        val withMax = url.toHttpUrlOrNull()?.newBuilder()
-            ?.setQueryParameter("max", (max * 3 / 2).toString())
-            ?.build()?.toString() ?: url
+        val withMax = HttpUrl.parse(url)?.withQueryParameter("max", (max * 3 / 2).toString())?.toString() ?: url
         return parseCalls(client.download(withMax)).take(max)
     }
 
@@ -76,8 +76,7 @@ class FritzCallList(config: FritzConfig, authToken: String? = null) {
          * them, without a line prefix such as "SIP: ".
          */
         fun parseCalls(xml: String): List<RecentCall> {
-            val parser = XmlPullParserFactory.newInstance().newPullParser()
-            parser.setInput(StringReader(xml))
+            val parser = newXmlPullParser(xml)
 
             val calls = mutableListOf<RecentCall>()
             var fields = mutableMapOf<String, String>()
@@ -136,12 +135,31 @@ class FritzCallList(config: FritzConfig, authToken: String? = null) {
         }
 
         /** The box' date format "dd.MM.yy HH:mm", in its (= presumably the phone's) local time. */
-        fun parseDate(value: String): Long? =
-            try {
-                SimpleDateFormat("dd.MM.yy HH:mm", Locale.ROOT).apply { isLenient = false }
-                    .parse(value.trim())?.time
-            } catch (_: ParseException) {
-                null
+        fun parseDate(value: String): Long? {
+            val m = DATE.matchAt(value.trim(), 0) ?: return null
+            val (day, month, year, hour, minute) = m.destructured
+            return runCatching {
+                LocalDateTime(fullYear(year.toInt()), month.toInt(), day.toInt(), hour.toInt(), minute.toInt())
+                    .toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+            }.getOrNull()
+        }
+
+        private val DATE = Regex("""(\d{1,2})\.(\d{1,2})\.(\d{2})\s+(\d{1,2}):(\d{2})""")
+
+        /**
+         * A two-digit [year] as Java's SimpleDateFormat takes it: within 80 years before and 20 years
+         * after the present.
+         */
+        private fun fullYear(year: Int): Int {
+            val now = Instant.fromEpochMilliseconds(currentTimeMillis())
+            val thisYear = now.toLocalDateTime(TimeZone.currentSystemDefault()).year
+            val century = thisYear - thisYear % 100
+            val candidate = century + year
+            return when {
+                candidate > thisYear + 20 -> candidate - 100
+                candidate <= thisYear - 80 -> candidate + 100
+                else -> candidate
             }
+        }
     }
 }

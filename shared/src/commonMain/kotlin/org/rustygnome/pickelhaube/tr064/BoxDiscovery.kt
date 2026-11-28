@@ -1,19 +1,15 @@
 package org.rustygnome.pickelhaube.tr064
 
-import android.content.Context
-import android.net.ConnectivityManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import org.xmlpull.v1.XmlPullParser
-import org.xmlpull.v1.XmlPullParserFactory
-import java.io.StringReader
-import java.net.Inet4Address
-import java.util.concurrent.TimeUnit
+import org.rustygnome.pickelhaube.platform.HttpRequest
+import org.rustygnome.pickelhaube.platform.HttpTimeouts
+import org.rustygnome.pickelhaube.platform.newHttpTransport
+import org.rustygnome.pickelhaube.platform.XmlPullParser
+import org.rustygnome.pickelhaube.platform.newXmlPullParser
 
 /** What a FritzBox says about itself in its public TR-064 device description. */
 data class BoxIdentity(
@@ -41,11 +37,7 @@ data class BoxIdentity(
  */
 object BoxDiscovery {
 
-    private val http = OkHttpClient.Builder()
-        .connectTimeout(1500, TimeUnit.MILLISECONDS)
-        .readTimeout(2000, TimeUnit.MILLISECONDS)
-        .callTimeout(3000, TimeUnit.MILLISECONDS)
-        .build()
+    private val http = newHttpTransport(HttpTimeouts(connectMillis = 1500, readMillis = 2000, callMillis = 3000), pooled = false)
 
     /** Asks all [hosts] in parallel; returns those that answered with a device description. */
     suspend fun identifyAll(hosts: Collection<String>): List<BoxIdentity> = coroutineScope {
@@ -57,13 +49,9 @@ object BoxDiscovery {
     /** Reads the device description of [host], or null if no FritzBox answers there. */
     fun identify(host: String): BoxIdentity? = runCatching {
         if (DemoBox.isDemo(host)) return if (DemoBox.answering) parse(DemoBox.description(), host) else null
-        val request = Request.Builder()
-            .url("http://${hostForUrl(host)}:${FritzConfig.HTTP_PORT}/tr64desc.xml")
-            .build()
-        http.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) return null
-            parse(response.body.string(), host)
-        }
+        val response = http.execute(HttpRequest("GET", "http://${hostForUrl(host)}:${FritzConfig.HTTP_PORT}/tr64desc.xml"))
+        if (!response.isSuccessful) return null
+        parse(response.body, host)
     }.getOrNull()
 
     /**
@@ -76,19 +64,9 @@ object BoxDiscovery {
             ?.trim()?.toIntOrNull()?.takeIf { it in 1..65535 }
     }.getOrNull()
 
-    /** IPv4 gateway of the current network – normally the FritzBox itself. */
-    suspend fun currentGateway(context: Context): String? = withContext(Dispatchers.IO) {
-        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return@withContext null
-        val network = cm.activeNetwork ?: return@withContext null
-        val routes = cm.getLinkProperties(network)?.routes.orEmpty()
-        routes.firstOrNull { it.isDefaultRoute && it.gateway is Inet4Address }
-            ?.gateway?.hostAddress
-    }
-
     /** Takes the root device's values: the first UDN / friendlyName / modelName / … in the file. */
     internal fun parse(xml: String, host: String): BoxIdentity? {
-        val parser = XmlPullParserFactory.newInstance().newPullParser()
-        parser.setInput(StringReader(xml))
+        val parser = newXmlPullParser(xml)
         val values = HashMap<String, String>()
         var current: String? = null
         while (parser.eventType != XmlPullParser.END_DOCUMENT) {

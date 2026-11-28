@@ -1,15 +1,17 @@
 package org.rustygnome.pickelhaube.tr064
 
-import java.io.IOException
-import java.net.InetSocketAddress
-import java.net.Socket
+import kotlinx.io.IOException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.rustygnome.pickelhaube.platform.LineSocket
+import org.rustygnome.pickelhaube.platform.openLineSocket
+import kotlin.concurrent.Volatile
 
 /** One line of the box' call monitor; [connection] tells the calls apart while they last. */
 sealed interface CallEvent {
@@ -55,12 +57,14 @@ object CallMonitor {
         if (DemoBox.isDemo(host)) DemoBox.monitorEvents(onListening) else socketEvents(host, onListening)
 
     private fun socketEvents(host: String, onListening: () -> Unit): Flow<CallEvent> = callbackFlow {
-        val socket = Socket()
+        val connection = Connection()
         launch(Dispatchers.IO) {
             try {
-                socket.connect(InetSocketAddress(host, PORT), CONNECT_TIMEOUT_MILLIS)
+                val socket = openLineSocket(host, PORT, CONNECT_TIMEOUT_MILLIS)
+                if (!connection.attach(socket)) return@launch
                 onListening()
-                socket.getInputStream().bufferedReader(Charsets.UTF_8).forEachLine { line ->
+                while (true) {
+                    val line = socket.readLine() ?: break
                     parse(line)?.let { trySendBlocking(it) }
                 }
                 close()
@@ -68,12 +72,36 @@ object CallMonitor {
                 close(e)
             }
         }
-        awaitClose { runCatching { socket.close() } }
+        awaitClose { connection.close() }
+    }
+
+    /** The socket once connected, so that closing the flow closes it – also while it still connects. */
+    private class Connection {
+        @Volatile
+        private var socket: LineSocket? = null
+
+        @Volatile
+        private var closed = false
+
+        /** Whether [socket] is to be read: false (and it is closed) when the flow was closed meanwhile. */
+        fun attach(socket: LineSocket): Boolean {
+            this.socket = socket
+            if (closed) {
+                socket.close()
+                return false
+            }
+            return true
+        }
+
+        fun close() {
+            closed = true
+            socket?.close()
+        }
     }
 
     /** Whether the box at [host] accepts call monitor connections (connects and closes right away). */
     suspend fun isAvailable(host: String): Boolean = DemoBox.isDemo(host) || withContext(Dispatchers.IO) {
-        runCatching { Socket().use { it.connect(InetSocketAddress(host, PORT), CONNECT_TIMEOUT_MILLIS) } }.isSuccess
+        runCatching { openLineSocket(host, PORT, CONNECT_TIMEOUT_MILLIS).close() }.isSuccess
     }
 
     /**

@@ -1,9 +1,8 @@
 package org.rustygnome.pickelhaube.tr064
 
-import org.xmlpull.v1.XmlPullParser
-import org.xmlpull.v1.XmlPullParserFactory
-import java.io.IOException
-import java.io.StringReader
+import org.rustygnome.pickelhaube.platform.XmlPullParser
+import org.rustygnome.pickelhaube.platform.newXmlPullParser
+import kotlinx.io.IOException
 
 /** One of the box' internet numbers (VoIP account) and whether it is registered with its provider. */
 data class VoipLine(
@@ -82,8 +81,7 @@ class FritzLines(config: FritzConfig, authToken: String? = null) {
         /** Parses `<List><Item><Number>030123456</Number><Type>eVoIP</Type><Index>0</Index><Name></Name></Item>…</List>`. */
         internal fun parseNumbers(xml: String): List<OwnNumber> {
             if (xml.isBlank()) return emptyList()
-            val parser = XmlPullParserFactory.newInstance().newPullParser()
-            parser.setInput(StringReader(xml))
+            val parser = newXmlPullParser(xml)
             val numbers = mutableListOf<OwnNumber>()
             var item: MutableMap<String, String>? = null
             val text = StringBuilder()

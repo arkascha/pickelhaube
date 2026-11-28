@@ -1,6 +1,5 @@
 package org.rustygnome.pickelhaube.tr064
 
-import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -11,27 +10,31 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.Protocol
-import okhttp3.Response
-import okhttp3.ResponseBody.Companion.toResponseBody
-import okio.Buffer
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import org.rustygnome.pickelhaube.platform.HttpRequest
+import org.rustygnome.pickelhaube.platform.HttpResponse
+import org.rustygnome.pickelhaube.platform.HttpTransport
+import org.rustygnome.pickelhaube.platform.HttpUrl
+import org.rustygnome.pickelhaube.platform.currentTimeMillis
+import org.rustygnome.pickelhaube.platform.sleepMillis
+import kotlin.concurrent.Volatile
+import kotlin.time.Instant
 
 /**
  * A FRITZ!Box that exists only inside the app, to try Pickelhaube without one – and for the review of
  * the app store, whose reviewers have no box at hand. It answers at the host [HOST] with user [USERNAME]
  * and password [PASSWORD], like a real box: its device description, the TR-064 actions the app uses
- * (answered in [Interceptor], in place of the network), the downloads of its phone books and call list,
+ * (answered in [Transport], in place of the network), the downloads of its phone books and call list,
  * and its call monitor. A call placed through it rings nowhere: it is picked up, connected and ended
  * after a few seconds, and then appears in its call list. Changes (speed dials, call forwardings, new
  * entries) last until the app is closed.
  *
  * The numbers are from the ranges the Bundesnetzagentur keeps free for films, so they reach nobody.
  */
-object DemoBox {
+object DemoBox : SynchronizedObject() {
 
     const val HOST = "demo"
     const val USERNAME = "demo"
@@ -51,14 +54,12 @@ object DemoBox {
     private const val LATENCY_MILLIS = 150L
 
     /** How long it takes to answer now; tests make it slower, to tap something while it is busy. */
-    @VisibleForTesting
     @Volatile
-    internal var latencyMillis = LATENCY_MILLIS
+    var latencyMillis = LATENCY_MILLIS
 
     /** Whether it answers when the network is searched for boxes; tests switch it off, as if away from home. */
-    @VisibleForTesting
     @Volatile
-    internal var answering = true
+    var answering = true
 
     /** The steps of a call: the phone rings until picked up, the other side answers, they talk. */
     private const val RING_MILLIS = 3_000L
@@ -150,7 +151,7 @@ object DemoBox {
     /** Phone book [id] – its place in [bookList]. */
     private val books: Map<Int, Book> get() = bookList.withIndex().associate { (i, book) -> i to book }
 
-    private val calls: MutableList<Call> = System.currentTimeMillis().let { now ->
+    private val calls: MutableList<Call> = currentTimeMillis().let { now ->
         val min = 60_000L
         val hour = 60 * min
         val day = 24 * hour
@@ -205,7 +206,6 @@ object DemoBox {
     }
 
     private fun callListExport(): String = buildString {
-        val format = SimpleDateFormat("dd.MM.yy HH:mm", Locale.ROOT)
         append("<?xml version=\"1.0\" encoding=\"utf-8\"?><root>")
         calls.sortedByDescending { it.time }.forEach { c ->
             append("<Call><Type>").append(c.type).append("</Type>")
@@ -215,11 +215,18 @@ object DemoBox {
                 append("<Caller>").append(c.number).append("</Caller><Called>").append(c.own).append("</Called>")
             }
             append("<Name>").append(Tr064Client.escapeXml(c.name.orEmpty())).append("</Name>")
-            append("<Date>").append(format.format(Date(c.time))).append("</Date>")
+            append("<Date>").append(boxDate(c.time)).append("</Date>")
             append("<Duration>").append(c.seconds / 60).append(':').append((c.seconds % 60).toString().padStart(2, '0'))
             append("</Duration></Call>")
         }
         append("</root>")
+    }
+
+    /** [time] as the box writes it: "dd.MM.yy HH:mm", in local time. */
+    private fun boxDate(time: Long): String {
+        val t = Instant.fromEpochMilliseconds(time).toLocalDateTime(TimeZone.currentSystemDefault())
+        fun two(n: Int) = n.toString().padStart(2, '0')
+        return "${two(t.day)}.${two(t.month.ordinal + 1)}.${two(t.year % 100)} ${two(t.hour)}:${two(t.minute)}"
     }
 
     private fun deflectionList(): String = buildString {
@@ -247,26 +254,24 @@ object DemoBox {
     /** Actions the box answers without login. */
     private val ANONYMOUS = setOf("GetSecurityPort", "X_AVM-DE_GetUserList")
 
-    private val XML = "text/xml; charset=utf-8".toMediaType()
-    private val ARGUMENT = Regex("""<(New[\w-]+)>(.*?)</\1>""", RegexOption.DOT_MATCHES_ALL)
+    private val ARGUMENT = Regex("""<(New[\w-]+)>([\s\S]*?)</\1>""")
 
     /**
      * Answers the requests of a [Tr064Client] for the demo box instead of the network: SOAP actions
      * and the downloads of phone books and call list, for the credentials in [config].
      */
-    class Interceptor(private val config: FritzConfig) : okhttp3.Interceptor {
+    class Transport(private val config: FritzConfig) : HttpTransport {
 
-        override fun intercept(chain: okhttp3.Interceptor.Chain): Response {
-            val request = chain.request()
-            Thread.sleep(latencyMillis)
+        override fun execute(request: HttpRequest): HttpResponse {
+            sleepMillis(latencyMillis)
             val loggedIn = config.username == USERNAME && config.password == PASSWORD
             val (code, body) = if (request.method == "GET") {
-                if (loggedIn) download(request.url.encodedPath) else 401 to ""
+                if (loggedIn) download(HttpUrl.parse(request.url)?.encodedPath.orEmpty()) else 401 to ""
             } else {
                 val action = request.header("SOAPACTION").orEmpty().trim('"')
                 val service = action.substringBefore('#')
                 val name = action.substringAfter('#')
-                val content = Buffer().also { request.body?.writeTo(it) }.readUtf8()
+                val content = request.body.orEmpty()
                 val arguments = ARGUMENT.findAll(content).associate { it.groupValues[1] to unescapeXml(it.groupValues[2]) }
                 when {
                     !loggedIn && name !in ANONYMOUS -> 401 to ""
@@ -277,13 +282,7 @@ object DemoBox {
                     }
                 }
             }
-            return Response.Builder()
-                .request(request)
-                .protocol(Protocol.HTTP_1_1)
-                .code(code)
-                .message(if (code == 200) "OK" else "Error")
-                .body(body.toResponseBody(XML))
-                .build()
+            return HttpResponse(code, listOf("Content-Type" to "text/xml; charset=utf-8"), body)
         }
     }
 
@@ -454,7 +453,7 @@ object DemoBox {
             delay(ANSWER_MILLIS)
             // The garage's line is always busy: the call ends without being connected.
             if (number == BUSY_NUMBER) {
-                synchronized(DemoBox) { calls += Call(3, number, nameFor(number), System.currentTimeMillis(), 0, own = from) }
+                synchronized(DemoBox) { calls += Call(3, number, nameFor(number), currentTimeMillis(), 0, own = from) }
                 monitor.emit(CallEvent.Disconnect(connection, 0))
                 return@launch
             }
@@ -463,7 +462,7 @@ object DemoBox {
             val seconds = (TALK_MILLIS / 1000).toInt()
             // Internal calls are not in the call list (as far as is known).
             if (!FritzInternalPhones.isInternal(number)) synchronized(DemoBox) {
-                calls += Call(3, number, nameFor(number), System.currentTimeMillis(), seconds, own = from)
+                calls += Call(3, number, nameFor(number), currentTimeMillis(), seconds, own = from)
             }
             monitor.emit(CallEvent.Disconnect(connection, seconds))
         }

@@ -1,9 +1,8 @@
 package org.rustygnome.pickelhaube.tr064
 
-import org.xmlpull.v1.XmlPullParser
-import org.xmlpull.v1.XmlPullParserFactory
-import java.io.IOException
-import java.io.StringReader
+import org.rustygnome.pickelhaube.platform.XmlPullParser
+import org.rustygnome.pickelhaube.platform.newXmlPullParser
+import kotlinx.io.IOException
 
 /** A user of the box; [lastUsed]: the one who logged in last (to the web UI or an app). */
 data class BoxUser(val name: String, val lastUsed: Boolean) {
@@ -44,8 +43,7 @@ object BoxUsers {
     /** `<List><Username last_user="1">fritz1234</Username><Username>anna</Username></List>` */
     internal fun parse(xml: String): List<BoxUser> {
         if (xml.isBlank()) return emptyList()
-        val parser = XmlPullParserFactory.newInstance().newPullParser()
-        parser.setInput(StringReader(xml))
+        val parser = newXmlPullParser(xml)
         val users = mutableListOf<BoxUser>()
         var lastUsed = false
         val text = StringBuilder()
@@ -94,8 +92,7 @@ data class UserRights(val username: String?, val access: Map<String, String>) {
         internal fun parse(username: String?, xml: String): UserRights {
             val access = LinkedHashMap<String, String>()
             if (xml.isNotBlank()) {
-                val parser = XmlPullParserFactory.newInstance().newPullParser()
-                parser.setInput(StringReader(xml))
+                val parser = newXmlPullParser(xml)
                 var tag: String? = null
                 var path: String? = null
                 while (parser.eventType != XmlPullParser.END_DOCUMENT) {

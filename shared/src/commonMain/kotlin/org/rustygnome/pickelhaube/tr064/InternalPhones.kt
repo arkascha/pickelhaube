@@ -1,6 +1,6 @@
 package org.rustygnome.pickelhaube.tr064
 
-import java.io.IOException
+import kotlinx.io.IOException
 
 /** A phone of the box, called from another one of its phones by its internal [number] ("**611"). */
 data class InternalPhone(val name: String, val number: String, val kind: Kind) {

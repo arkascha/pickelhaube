@@ -1,6 +1,6 @@
 package org.rustygnome.pickelhaube.tr064
 
-import java.io.IOException
+import kotlinx.io.IOException
 
 /**
  * Click-to-dial ("Wählhilfe") via the TR-064 X_VoIP service.

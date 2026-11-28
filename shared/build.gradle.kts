@@ -37,7 +37,11 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.kotlinx.coroutines.core)
+            api(libs.kotlinx.coroutines.core)
+            // IOException for all platforms (on Android the same as java.io.IOException).
+            api(libs.kotlinx.io.core)
+            implementation(libs.kotlinx.atomicfu)
+            implementation(libs.kotlinx.datetime)
             implementation(libs.cmp.runtime)
             implementation(libs.cmp.foundation)
             implementation(libs.cmp.ui)
@@ -47,6 +51,17 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+        }
+        androidMain.dependencies {
+            implementation(libs.okhttp)
+            implementation(libs.kotlinx.coroutines.android)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit)
+            // XmlPullParser implementation for parser tests (Android's own is only a stub on the JVM).
+            implementation(libs.kxml2)
+            // org.json implementation for the settings file tests (Android's own is only a stub on the JVM).
+            implementation(libs.org.json)
         }
     }
 }

@@ -1,17 +1,9 @@
 package org.rustygnome.pickelhaube.tr064
 
-import org.w3c.dom.Element
-import org.xml.sax.InputSource
-import org.xmlpull.v1.XmlPullParser
-import org.xmlpull.v1.XmlPullParserFactory
-import java.io.IOException
-import java.io.StringReader
-import java.io.StringWriter
-import javax.xml.parsers.DocumentBuilderFactory
-import javax.xml.transform.OutputKeys
-import javax.xml.transform.TransformerFactory
-import javax.xml.transform.dom.DOMSource
-import javax.xml.transform.stream.StreamResult
+import org.rustygnome.pickelhaube.platform.XmlPullParser
+import org.rustygnome.pickelhaube.platform.newXmlPullParser
+import kotlinx.io.IOException
+import org.rustygnome.pickelhaube.platform.XmlElement
 
 /**
  * One number of a contact, with the box' type tag ("home", "mobile", "work", …) – or, for the
@@ -143,8 +135,7 @@ class FritzPhonebooks(config: FritzConfig, authToken: String? = null) {
          *  <telephony><number type="home" quickdial="12" …>030123</number>…</telephony></contact>…`
          */
         fun parseContacts(xml: String, bookName: String, bookId: Int? = null): List<PhonebookContact> {
-            val parser = XmlPullParserFactory.newInstance().newPullParser()
-            parser.setInput(StringReader(xml))
+            val parser = newXmlPullParser(xml)
 
             val contacts = mutableListOf<PhonebookContact>()
             var inContact = false
@@ -227,24 +218,17 @@ class FritzPhonebooks(config: FritzConfig, authToken: String? = null) {
          * rather than adding a new one.
          */
         internal fun withSpeedDial(xml: String, uid: String, slot: String, number: String?): String {
-            val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(InputSource(StringReader(xml)))
-            val contact = doc.documentElement
-            if (contact.getElementsByTagName("uniqueid").length == 0) {
-                contact.appendChild(doc.createElement("uniqueid").apply { textContent = uid })
+            val contact = XmlElement.parse(xml)
+            if (contact.elements("uniqueid").isEmpty()) {
+                contact.children += XmlElement("uniqueid").apply { children += uid }
             }
-            val numbers = contact.getElementsByTagName("number")
-            for (i in 0 until numbers.length) {
-                val element = numbers.item(i) as Element
+            for (element in contact.elements("number")) {
                 when {
                     number != null && element.textContent.trim() == number.trim() -> element.setAttribute("quickdial", slot)
                     speedDialSlot(element.getAttribute("quickdial")) == slot -> element.removeAttribute("quickdial")
                 }
             }
-            val out = StringWriter()
-            TransformerFactory.newInstance().newTransformer().apply {
-                setOutputProperty(OutputKeys.ENCODING, "utf-8")
-            }.transform(DOMSource(doc), StreamResult(out))
-            return out.toString()
+            return XmlElement.document(contact)
         }
 
         /**

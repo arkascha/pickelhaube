@@ -21,6 +21,9 @@ composeMultiplatform = "1.12.2"
 composeMaterial3 = "1.9.0"
 composeMaterialIcons = "1.7.3"
 jetbrainsLifecycle = "2.11.0"
+atomicfu = "0.33.0"
+kotlinxIo = "0.9.3"
+kotlinxDatetime = "0.8.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -51,6 +54,9 @@ androidx-ui-test-junit4-accessibility = { group = "androidx.compose.ui", name = 
 kxml2 = { group = "net.sf.kxml", name = "kxml2", version.ref = "kxml2" }
 org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-atomicfu = { group = "org.jetbrains.kotlinx", name = "atomicfu", version.ref = "atomicfu" }
+kotlinx-io-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-io-core", version.ref = "kotlinxIo" }
+kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinxDatetime" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 # Compose Multiplatform: the same Compose on Android (where it is Jetpack Compose) and on iOS.
 cmp-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "composeMultiplatform" }
