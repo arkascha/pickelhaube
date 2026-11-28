@@ -1,0 +1,6 @@
+// Your Apple developer team (Xcode › Settings › Accounts, or developer.apple.com › Membership).
+// Leave it empty to pick the team in Xcode under Signing & Capabilities instead.
+TEAM_ID=
+
+BUNDLE_ID=org.rustygnome.pickelhaube
+APP_NAME=Pickelhaube

@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Pickelhaube"
 include(":app")
+include(":shared")

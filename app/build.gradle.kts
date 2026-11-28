@@ -124,6 +124,7 @@ dependencies {
     implementation(libs.androidx.material.icons.core)
     debugImplementation(libs.androidx.ui.tooling)
 
+    implementation(project(":shared"))
     implementation(libs.okhttp)
     implementation(libs.kotlinx.coroutines.android)
 

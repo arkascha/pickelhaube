@@ -10,3 +10,7 @@
 .cxx/
 *.apk
 *.aab
+/shared/build/
+/iosApp/build/
+xcuserdata/
+*.xcworkspace/xcuserdata/
