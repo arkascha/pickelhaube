@@ -25,6 +25,9 @@ import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -45,18 +48,16 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import org.rustygnome.pickelhaube.tr064.OwnNumber
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Badge
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
@@ -83,13 +84,32 @@ import org.rustygnome.pickelhaube.R
 import org.rustygnome.pickelhaube.tr064.FritzDialer
 
 /**
- * Single, non-scrolling screen: number, dial pad, phone selector and call buttons.
- * The dial pad takes whatever height is left and sizes its keys to fit.
+ * The app's main screen: tabs for the keypad and the lists a number is taken from – recent calls,
+ * speed dials, phone books and, while switched on for the box, its own phones ([tab]; null: the keypad).
+ * The keypad's tab is a single, non-scrolling screen: number, dial pad, phone selector and call
+ * buttons; the dial pad takes whatever height is left and sizes its keys to fit.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DialerScreen(
     state: UiState,
+    /** The list shown; null: the keypad. */
+    tab: PickerTab?,
+    /** A tab was tapped: a list, or (null) the keypad. */
+    onSelectTab: (PickerTab?) -> Unit,
+    /** The tab "Internal" is there: switched on for the box in use. */
+    showInternal: Boolean,
+    /** The list of a tab. */
+    lists: @Composable (PickerTab) -> Unit,
+    /** The lists' reload button: recent calls and phone books read anew. */
+    onReload: () -> Unit,
+    /** Something just removed, offered to be put back; null: nothing. */
+    undoOffer: UndoOffer?,
+    onUndo: () -> Unit,
+    /** The offer (its serial) went by without "Undo". */
+    onUndoGone: (Long) -> Unit,
+    /** On a list, a failure likely to pass ([UiState.quietError]) went by without "Try again". */
+    onQuietErrorGone: () -> Unit,
     onNumberChange: (String) -> Unit,
     /** The number field itself: the cursor set or a selection made (start, end), or its text changed. */
     onFieldChange: (String, Int, Int) -> Unit,
@@ -104,7 +124,6 @@ fun DialerScreen(
     onSelectPhone: (String) -> Unit,
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenPicker: () -> Unit,
     /** The line about new missed calls was tapped: "Recent" with just the missed calls. */
     onShowMissedCalls: () -> Unit,
     /** The clipboard's text, for the phone number in it. */
@@ -120,7 +139,7 @@ fun DialerScreen(
     /** Places the call from another own number of the box (long press on the green button). */
     onDialFrom: (OwnNumber) -> Unit,
     onSuggestion: (Suggestion) -> Unit,
-    /** Pulled down: read everything the dialer shows from the box anew. */
+    /** Pulled down: read everything the tab shows from the box anew. */
     onPullRefresh: () -> Unit,
 ) {
     // Pull to refresh: how far the dialer is pulled down (1: letting go refreshes) – shown by the helmet.
@@ -130,7 +149,10 @@ fun DialerScreen(
     val pullDistance = with(LocalDensity.current) { PULL_DISTANCE_DP.dp.toPx() }
     val refreshLabel = stringResource(R.string.dialer_refresh)
     state.numberChoice?.let { NumberChoiceDialog(it, onChooseNumber, onDismissNumberChoice) }
+    val snackbars = remember { SnackbarHostState() }
+    ListSnackbars(snackbars, undoOffer, onUndo, onUndoGone, state.quietError.takeIf { tab != null }, onRetry, onQuietErrorGone)
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbars) },
         // Pulled down anywhere – the title included – the dialer reads the box anew.
         modifier = Modifier.pullToRefresh(pull, pullDistance, pullScope, pullHaptics, onPullRefresh),
         topBar = {
@@ -203,6 +225,11 @@ fun DialerScreen(
                     }
                 },
                 actions = {
+                    if (tab != null) {
+                        IconButton(onClick = onReload, enabled = !state.busy) {
+                            Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.picker_reload))
+                        }
+                    }
                     // Call forwarding: only for a reachable box that has some set up. While one is on, the
                     // button is filled (a badge would sit right on the icon's arrow); while none is, greyed
                     // out like a disabled one – but it still opens the page.
@@ -253,12 +280,25 @@ fun DialerScreen(
             // The demo box in use: its contacts are made up and its calls ring nowhere – say so all along.
             if (state.activeProfile?.isDemo == true) DemoStrip()
 
+            MainTabs(tab, onSelectTab, showInternal, state.newMissedCalls)
+            if (tab != null) {
+                // On a wide screen no wider than this, in the middle: a name and its time stay within one glance.
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    Column(
+                        Modifier
+                            .widthIn(max = PICKER_MAX_WIDTH)
+                            .fillMaxSize()
+                    ) { lists(tab) }
+                }
+                return@Column
+            }
+
             // Wide and low (a phone turned, a tablet across): the keypad beside the rest, which scrolls if it must.
             // Otherwise one column – on a tablet held upright no wider than a phone's, the keys a little larger.
             BoxWithConstraints(
                 Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
                 contentAlignment = Alignment.TopCenter,
             ) {
                 val wide = maxWidth >= WIDE_MIN_WIDTH && maxWidth > maxHeight
@@ -302,21 +342,7 @@ fun DialerScreen(
                                 unfocusedLabelColor = onSurfaceVariant,
                                 unfocusedTrailingIconColor = onSurfaceVariant,
                                 focusedTrailingIconColor = onSurfaceVariant,
-                                unfocusedLeadingIconColor = MaterialTheme.colorScheme.primary,
-                                focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
                             ),
-                            leadingIcon = {
-                                IconButton(onClick = onOpenPicker) {
-                                    // The box' missed calls not looked at yet, counted on the way to them.
-                                    BadgedBox(
-                                        badge = {
-                                            if (state.newMissedCalls > 0) Badge { Text(state.newMissedCalls.coerceAtMost(99).toString()) }
-                                        },
-                                    ) {
-                                        Icon(ContactsIcon, contentDescription = stringResource(R.string.dialer_choose_number))
-                                    }
-                                }
-                            },
                             trailingIcon = {
                                 if (state.number.isNotEmpty()) {
                                     BackspaceButton(
@@ -344,6 +370,7 @@ fun DialerScreen(
                 val suggestionRow: @Composable () -> Unit = {
                     SuggestionRow(state.suggestions, onSuggestion)
                 }
+
                 val tones = rememberKeyTones(state.keyTonesEnabled)
                 val keypad: @Composable (Modifier) -> Unit = { modifier ->
                     DialPad(
@@ -495,10 +522,10 @@ fun DialerScreen(
                                 .weight(1f)
                                 .fillMaxWidth(),
                         )
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(8.dp))
                         phoneSelector()
                         statusLine()
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(8.dp))
                         actionButtons()
                     }
                 }

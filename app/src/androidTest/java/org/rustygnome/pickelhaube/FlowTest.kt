@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -84,11 +85,19 @@ abstract class FlowTest {
     protected fun key(digit: Char): SemanticsMatcher =
         hasText(digit.toString()) and SemanticsMatcher.keyNotDefined(SemanticsProperties.EditableText)
 
-    /** From the dialer to the number picker, on tab [tab] (one of its titles). */
+    /** From the keypad to a list, tab [tab] (one of the tabs' titles) of the main screen. */
     protected fun openPicker(@StringRes tab: Int) {
-        compose.onNode(labelled(text(R.string.dialer_choose_number))).performClick()
-        awaitText(R.string.picker_title)
-        pickerTab(tab)
+        compose.onNode(hasText(text(tab)) and hasClickAction()).performClick()
+        awaitTab(tab)
+    }
+
+    /** Until tab [tab] (one of the tabs' titles) is the one shown. */
+    protected fun awaitTab(@StringRes tab: Int) = awaitNode(hasText(text(tab)) and isSelected())
+
+    /** From a list back to the keypad, by its tab. */
+    protected fun keypadTab() {
+        compose.onNode(hasText(text(R.string.tab_keypad)) and hasClickAction()).performClick()
+        awaitText(R.string.dialer_number_label)
     }
 
     /** Switches the number picker to tab [tab]. */

@@ -49,7 +49,6 @@
     <!-- dialer -->
     <string name="dialer_number_label">Number to dial</string>
     <string name="dialer_demo_strip">Demo box – made-up contacts, calls reach no one</string>
-    <string name="dialer_choose_number">Choose from recent calls or phone books</string>
     <string name="dialer_dial">Dial</string>
     <string name="dialer_redial">Last number dialled</string>
     <string name="picker_call">Call %1$s</string>
@@ -67,6 +66,7 @@
     <string name="picker_title">Choose number</string>
     <string name="picker_reload">Reload recent calls and phone books</string>
     <string name="picker_tab_recent">Recent</string>
+    <string name="tab_keypad">Keypad</string>
 
     <!-- phone books -->
     <string name="phonebook_search">Search name or number</string>
@@ -592,7 +592,7 @@
     <string name="welcome_ready_no_phone">Your FRITZ!\u2060Box names no phone for dial help. Is a phone connected to it?</string>
     <string name="welcome_ready_ring_change">You can choose another phone under “Ring phone” in the dialer – the box may ask you to confirm that.</string>
     <string name="welcome_ready_tips">Good to know</string>
-    <string name="welcome_tip_picker">The address book button next to the number opens your recent calls and phone books.</string>
+    <string name="welcome_tip_picker">The tabs at the top lead from the keypad to your recent calls, speed dials and phone books.</string>
     <string name="welcome_tip_long_press">A long press on the green button offers more – hiding your number, for example.</string>
     <string name="welcome_tip_tiles">Quick settings tiles and a home screen widget get you here faster – see the settings.</string>
     <string name="welcome_start_dialling">Start dialling</string>

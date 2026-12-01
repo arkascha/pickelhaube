@@ -79,6 +79,9 @@ private val KEYS = listOf(
     listOf(Key('*'), Key('0', "+"), Key('#')),
 )
 
+/** The size of a full touch target: the keys' gaps give way before the keys get smaller than this. */
+private val MIN_KEY = 48.dp
+
 /**
  * 4×3 keypad whose keys are sized to fit the available width *and* height. Keys with one of this
  * phone's [speedDials] have a small dot.
@@ -93,7 +96,9 @@ internal fun DialPad(
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val gap = 10.dp
+        // Short of room, the gaps give way first, so the keys stay a full touch target (48dp) as long as they can.
+        // The widest gaps (up to 10dp) that still leave keys of 48dp across and down; at least 4dp.
+        val gap = min(min(10.dp, (maxWidth - MIN_KEY * 3) / 2), (maxHeight - MIN_KEY * 4) / 3).coerceAtLeast(4.dp)
         val byWidth = (maxWidth - gap * 2) / 3
         val byHeight = (maxHeight - gap * 3) / 4
         val keySize: Dp = min(min(byWidth, byHeight), maxKey).coerceAtLeast(36.dp)

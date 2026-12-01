@@ -28,14 +28,14 @@ internal class PickerPart(
     // --- the picker -------------------------------------------------------------------
 
     /**
-     * Opens the number picker on "Recent" – [missedOnly]: with just the missed calls (from the dialer's
-     * line about them). The recent calls are read anew each time (they change with every call); the
+     * Opens the number picker on [tab] – "Recent" with [missedOnly]: with just the missed calls (from the
+     * dialer's line about them). The recent calls are read anew each time (they change with every call); the
      * phone books only the first time.
      */
-    fun open(missedOnly: Boolean = false) {
+    fun open(tab: PickerTab = PickerTab.RECENT, missedOnly: Boolean = false) {
         state.update {
             it.opening(Page.PICKER).copy(
-                pickerTab = PickerTab.RECENT,
+                pickerTab = tab,
                 recentsMissedOnly = missedOnly,
                 // Opened anew: at the top of its lists, without the search of the last time.
                 pickerSession = it.pickerSession + 1,

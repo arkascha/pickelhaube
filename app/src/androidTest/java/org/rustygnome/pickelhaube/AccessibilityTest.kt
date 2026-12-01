@@ -69,7 +69,7 @@ class AccessibilityTest : FlowTest() {
         notNowForContacts()
         awaitBoxIdle()
         check("phone books")
-        compose.onNode(labelled(text(R.string.back))).performClick()
+        keypadTab()
 
         compose.onNode(labelled(text(R.string.deflections_off))).performClick()
         awaitBoxIdle()

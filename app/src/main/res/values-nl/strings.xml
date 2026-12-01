@@ -41,7 +41,6 @@
     <!-- dialer -->
     <string name="dialer_number_label">Telefoonnummer</string>
     <string name="dialer_demo_strip">Demobox – verzonnen contacten, oproepen bereiken niemand</string>
-    <string name="dialer_choose_number">Kiezen uit recente gesprekken of telefoonboeken</string>
     <string name="dialer_dial">Bellen</string>
     <string name="dialer_redial">Laatst gekozen nummer</string>
     <string name="picker_call">%1$s bellen</string>
@@ -59,6 +58,7 @@
     <string name="picker_title">Nummer kiezen</string>
     <string name="picker_reload">Recente gesprekken en telefoonboeken opnieuw laden</string>
     <string name="picker_tab_recent">Recent</string>
+    <string name="tab_keypad">Toetsen</string>
 
     <!-- phone books -->
     <string name="phonebook_search">Naam of nummer zoeken</string>
@@ -583,7 +583,7 @@
     <string name="welcome_ready_no_phone">Je FRITZ!\u2060Box noemt geen telefoon voor de kieshulp. Is er een telefoon aangesloten?</string>
     <string name="welcome_ready_ring_change">Een andere telefoon kies je bij ‘Laten overgaan op’ in het kiesscherm – de box vraagt misschien om bevestiging.</string>
     <string name="welcome_ready_tips">Goed om te weten</string>
-    <string name="welcome_tip_picker">De adresboekknop naast het nummer opent je recente gesprekken en telefoonboeken.</string>
+    <string name="welcome_tip_picker">De tabbladen bovenaan leiden van de toetsen naar je recente gesprekken, snelkiesnummers en telefoonboeken.</string>
     <string name="welcome_tip_long_press">Lang drukken op de groene knop biedt meer: bijvoorbeeld je nummer verbergen.</string>
     <string name="welcome_tip_tiles">Snelle-instellingentegels en een widget op het startscherm brengen je hier sneller – zie de instellingen.</string>
     <string name="welcome_start_dialling">Beginnen met bellen</string>

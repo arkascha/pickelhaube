@@ -41,7 +41,6 @@
     <!-- dialer -->
     <string name="dialer_number_label">Rufnummer</string>
     <string name="dialer_demo_strip">Demo-Box – erfundene Kontakte, Anrufe erreichen niemanden</string>
-    <string name="dialer_choose_number">Aus letzten Anrufen oder Telefonbüchern wählen</string>
     <string name="dialer_dial">Wählen</string>
     <string name="dialer_redial">Zuletzt gewählte Nummer</string>
     <string name="picker_call">%1$s anrufen</string>
@@ -59,6 +58,7 @@
     <string name="picker_title">Nummer wählen</string>
     <string name="picker_reload">Letzte Anrufe und Telefonbücher neu laden</string>
     <string name="picker_tab_recent">Letzte</string>
+    <string name="tab_keypad">Tastenfeld</string>
 
     <!-- phone books -->
     <string name="phonebook_search">Name oder Nummer suchen</string>
@@ -583,7 +583,7 @@
     <string name="welcome_ready_no_phone">Deine FRITZ!\u2060Box nennt kein Telefon für die Wählhilfe. Ist ein Telefon an ihr angeschlossen?</string>
     <string name="welcome_ready_ring_change">Ein anderes Telefon wählst du im Wählfeld unter „Klingeln an“ – die Box fragt dafür vielleicht nach einer Bestätigung.</string>
     <string name="welcome_ready_tips">Gut zu wissen</string>
-    <string name="welcome_tip_picker">Das Adressbuch-Symbol neben der Nummer öffnet deine letzten Anrufe und Telefonbücher.</string>
+    <string name="welcome_tip_picker">Die Reiter oben führen vom Tastenfeld zu deinen letzten Anrufen, Kurzwahlen und Telefonbüchern.</string>
     <string name="welcome_tip_long_press">Langes Drücken auf den grünen Knopf bietet mehr – zum Beispiel deine Nummer zu unterdrücken.</string>
     <string name="welcome_tip_tiles">Schnelleinstellungs-Kacheln und ein Widget auf dem Startbildschirm bringen dich schneller hierher – siehe Einstellungen.</string>
     <string name="welcome_start_dialling">Los telefonieren</string>

@@ -32,7 +32,7 @@ class BackToPickerFlowTest : FlowTest() {
 
         // Back: the phone books again, still searched for Felix.
         back()
-        awaitText(R.string.picker_title)
+        awaitTab(R.string.phone_books)
         compose.onNode(hasSetTextAction() and hasText(SEARCH)).assertExists()
         compose.onNodeWithText(shown(NUMBER)).assertExists()
 

@@ -60,7 +60,11 @@ fun AnimatedPages(state: UiState, back: (UiState) -> BackStep?, content: @Compos
         }
     }
 
-    transition.AnimatedContent(transitionSpec = { pageTransition(initialState, targetState) }) { page ->
+    transition.AnimatedContent(
+        transitionSpec = { pageTransition(initialState, targetState) },
+        // The lists are tabs beside the keypad: drawn in the dialer's place, not as a page sliding in over it.
+        contentKey = { if (it == Page.PICKER) Page.DIALER else it },
+    ) { page ->
         content(
             when (page) {
                 state.page -> state

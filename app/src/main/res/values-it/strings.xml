@@ -41,7 +41,6 @@
     <!-- dialer -->
     <string name="dialer_number_label">Numero telefono</string>
     <string name="dialer_demo_strip">Box demo – contatti inventati, le chiamate non raggiungono nessuno</string>
-    <string name="dialer_choose_number">Scegli dalle chiamate recenti o dalle rubriche</string>
     <string name="dialer_dial">Chiama</string>
     <string name="dialer_redial">Ultimo numero chiamato</string>
     <string name="picker_call">Chiama %1$s</string>
@@ -59,6 +58,7 @@
     <string name="picker_title">Scegli numero</string>
     <string name="picker_reload">Ricarica chiamate recenti e rubriche</string>
     <string name="picker_tab_recent">Recenti</string>
+    <string name="tab_keypad">Tastiera</string>
 
     <!-- phone books -->
     <string name="phonebook_search">Cerca nome o numero</string>
@@ -593,7 +593,7 @@
     <string name="welcome_ready_no_phone">La tua FRITZ!\u2060Box non indica nessun telefono per l’aiuto alla selezione. C’è un telefono collegato?</string>
     <string name="welcome_ready_ring_change">Puoi scegliere un altro telefono in «Fai squillare» nel tastierino – la box potrebbe chiedere una conferma.</string>
     <string name="welcome_ready_tips">Buono a sapersi</string>
-    <string name="welcome_tip_picker">Il pulsante rubrica accanto al numero apre le chiamate recenti e le rubriche.</string>
+    <string name="welcome_tip_picker">Le schede in alto portano dalla tastiera alle chiamate recenti, alle selezioni rapide e alle rubriche.</string>
     <string name="welcome_tip_long_press">Una pressione lunga sul pulsante verde offre di più: ad esempio nascondere il numero.</string>
     <string name="welcome_tip_tiles">I riquadri delle impostazioni rapide e un widget sulla schermata Home ti portano qui più in fretta – vedi le impostazioni.</string>
     <string name="welcome_start_dialling">Inizia a chiamare</string>

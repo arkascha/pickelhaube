@@ -41,7 +41,6 @@
     <!-- dialer -->
     <string name="dialer_number_label">Numer telefonu</string>
     <string name="dialer_demo_strip">Router demonstracyjny – zmyślone kontakty, połączenia do nikogo nie trafiają</string>
-    <string name="dialer_choose_number">Wybierz z ostatnich połączeń lub książek telefonicznych</string>
     <string name="dialer_dial">Zadzwoń</string>
     <string name="dialer_redial">Ostatnio wybrany numer</string>
     <string name="picker_call">Zadzwoń do: %1$s</string>
@@ -59,6 +58,7 @@
     <string name="picker_title">Wybierz numer</string>
     <string name="picker_reload">Wczytaj ponownie ostatnie połączenia i książki telefoniczne</string>
     <string name="picker_tab_recent">Ostatnie</string>
+    <string name="tab_keypad">Klawiatura</string>
 
     <!-- phone books -->
     <string name="phonebook_search">Szukaj nazwy lub numeru</string>
@@ -607,7 +607,7 @@
     <string name="welcome_ready_no_phone">Twój FRITZ!\u2060Box nie podaje żadnego telefonu do pomocy w wybieraniu. Czy jest podłączony telefon?</string>
     <string name="welcome_ready_ring_change">Inny telefon wybierzesz w polu „Dzwoń na” w wybieraniu – urządzenie może poprosić o potwierdzenie.</string>
     <string name="welcome_ready_tips">Dobrze wiedzieć</string>
-    <string name="welcome_tip_picker">Przycisk książki adresowej obok numeru otwiera ostatnie połączenia i książki telefoniczne.</string>
+    <string name="welcome_tip_picker">Karty u góry prowadzą od klawiatury do ostatnich połączeń, szybkiego wybierania i książek telefonicznych.</string>
     <string name="welcome_tip_long_press">Długie naciśnięcie zielonego przycisku daje więcej, np. ukrycie numeru.</string>
     <string name="welcome_tip_tiles">Kafelki szybkich ustawień i widżet na ekranie głównym szybciej cię tu przyprowadzą – zobacz ustawienia.</string>
     <string name="welcome_start_dialling">Zacznij dzwonić</string>

@@ -27,7 +27,7 @@ class CallButtonFlowTest : FlowTest() {
 
         // Back: the phone books again, still searched for Felix.
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        awaitText(R.string.picker_title)
+        awaitTab(R.string.phone_books)
         compose.onNode(labelled(text(R.string.picker_call, NAME))).assertExists()
     }
 

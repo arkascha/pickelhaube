@@ -44,7 +44,7 @@ class SpeedDialFlowTest : FlowTest() {
         awaitText(shown(ANNA_HOME))
         compose.onNodeWithText(shown(ANNA_HOME)).performClick()
         awaitNode(slot("1", ANNA))
-        back()
+        keypadTab()
 
         // A long press on "1" in the dialer: Anna's number, the field saying whose it is.
         awaitText(R.string.dialer_number_label)
@@ -103,7 +103,7 @@ class SpeedDialFlowTest : FlowTest() {
         openPicker(R.string.speed_dial)
         val list = compose.onNode(hasScrollToNodeAction())
         list.performScrollToNode(slot("01", ANNA))
-        back()
+        keypadTab()
 
         compose.onNode(key('0')).performClick()
         longPressKey('1')
