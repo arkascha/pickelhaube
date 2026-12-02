@@ -41,13 +41,13 @@ internal class NumberInputPart(private val host: DialerHost, private val widget:
     /** A key of the keypad: its character at the cursor (in place of what is selected), the cursor after it. */
     fun appendDigit(c: Char) = state.update {
         val (number, cursor) = typed(it.number, it.cursor, c)
-        it.copy(number = number, fieldCursor = FieldCursor(number, cursor), numberLabel = null, backToPicker = false)
+        it.copy(number = number, typedNumber = number, fieldCursor = FieldCursor(number, cursor), numberLabel = null, backToPicker = false)
     }
 
     /** ⌫: the character before the cursor (or what is selected) deleted; at the start of the field, nothing. */
     fun backspace() = state.update {
         val (number, cursor) = deletedBefore(it.number, it.cursor) ?: return@update it
-        it.copy(number = number, fieldCursor = FieldCursor(number, cursor), numberLabel = null, backToPicker = false)
+        it.copy(number = number, typedNumber = number, fieldCursor = FieldCursor(number, cursor), numberLabel = null, backToPicker = false)
     }
 
     /**
@@ -64,7 +64,7 @@ internal class NumberInputPart(private val host: DialerHost, private val widget:
         // Where the cursor was, counted in what is kept.
         val at = text.take(end.coerceIn(0, text.length)).count { it.isDigit() || it in DIALLABLE }
         state.update {
-            it.copy(number = kept, fieldCursor = FieldCursor(kept, at), numberLabel = null, backToPicker = false)
+            it.copy(number = kept, typedNumber = kept, fieldCursor = FieldCursor(kept, at), numberLabel = null, backToPicker = false)
         }
     }
 

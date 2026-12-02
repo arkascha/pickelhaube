@@ -499,8 +499,6 @@
         <item quantity="other">nog %d</item>
     </plurals>
     <string name="dialer_take_suggestion">Dit nummer nemen</string>
-    <string name="dialer_suggestions_hint">Suggesties verschijnen tijdens het typen</string>
-    <string name="dialer_suggestions_none">Geen passende suggestie</string>
     <plurals name="dialer_more_suggestions">
         <item quantity="one">%d andere suggestie</item>
         <item quantity="other">%d andere suggesties</item>

@@ -53,6 +53,11 @@ data class FieldCursor(val number: String, val start: Int, val end: Int = start)
 
 data class UiState(
     val number: String = "",
+    /**
+     * The number as last typed by hand (keypad, keyboard, ⌫); the suggestions are shown only while the
+     * field still holds it – not for a number taken from a list, a suggestion, a speed dial or a link.
+     */
+    val typedNumber: String = "",
     /** The cursor set in the number field (by a tap); null or set in another number: at the end. */
     val fieldCursor: FieldCursor? = null,
     /** Who the number is, when it came from a speed dial ("Speed dial 2: Office"); shown as the field's label. */
@@ -176,6 +181,8 @@ data class UiState(
     /** The call deflection the quick settings tile switches for the box in use, as chosen (null: not chosen). */
     val tileDeflection: Int? = null,
     val pickerTab: PickerTab = PickerTab.RECENT,
+    /** What the phone books' search starts with when the lists are opened: the number being typed, if any. */
+    val pickerSearch: String = "",
     /** Choosing the number for a speed dial in the phone books tab. */
     val assigningSpeedDial: SpeedDialAssignment? = null,
     /** Phone books of the box, loaded on first use of the number picker (cached). */

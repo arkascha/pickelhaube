@@ -506,8 +506,6 @@
         <item quantity="other">%d más</item>
     </plurals>
     <string name="dialer_take_suggestion">Usar este número</string>
-    <string name="dialer_suggestions_hint">Las sugerencias aparecen al escribir</string>
-    <string name="dialer_suggestions_none">Ninguna sugerencia coincide</string>
     <plurals name="dialer_more_suggestions">
         <item quantity="one">%d sugerencia más</item>
         <item quantity="many">%d sugerencias más</item>

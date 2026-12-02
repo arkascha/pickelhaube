@@ -499,8 +499,6 @@
         <item quantity="other">%d weitere</item>
     </plurals>
     <string name="dialer_take_suggestion">Diese Nummer übernehmen</string>
-    <string name="dialer_suggestions_hint">Vorschläge erscheinen beim Tippen</string>
-    <string name="dialer_suggestions_none">Kein passender Vorschlag</string>
     <plurals name="dialer_more_suggestions">
         <item quantity="one">%d weiterer Vorschlag</item>
         <item quantity="other">%d weitere Vorschläge</item>

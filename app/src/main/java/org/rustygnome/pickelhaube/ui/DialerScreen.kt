@@ -55,6 +55,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.ui.layout.Layout
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.testTag
@@ -352,51 +360,50 @@ fun DialerScreen(
                     )
                 }
             }
-            // Below the number field and its suggestions: the keypad and the lists a number is taken from.
+            // Below the number field: the keypad and the lists a number is taken from.
             val tabs: @Composable () -> Unit = {
                 MainTabs(tab, onSelectTab, showInternal, state.newMissedCalls)
             }
-            if (tab != null) {
-                // The number field stays, the list in the keypad's place – on a wide screen no wider than
-                // this, in the middle: a name and its time stay within one glance.
-                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Column(
-                        Modifier
-                            .widthIn(max = PANE_MAX_WIDTH)
-                            .padding(start = 24.dp, end = 24.dp),
-                    ) {
-                        numberField()
-                        // As on the keypad's tab: the bar stays where it is.
-                        SuggestionRow(state.suggestions, onSuggestion, suggestionHint(state))
-                        tabs()
-                    }
-                    Column(
-                        Modifier
-                            .widthIn(max = PICKER_MAX_WIDTH)
-                            .fillMaxSize()
-                    ) { lists(tab) }
-                }
-                return@Column
+            // A list, in the keypad's place – on a wide screen no wider than this, in the middle: a name and
+            // its time stay within one glance.
+            val listPane: @Composable (PickerTab) -> Unit = { shownTab ->
+                Column(
+                    Modifier
+                        .widthIn(max = PICKER_MAX_WIDTH)
+                        .fillMaxSize()
+                ) { lists(shownTab) }
             }
+            // Swiping sideways goes from tab to tab, in their order: the keypad first, then the lists.
+            val tabOrder: List<PickerTab?> = listOf(null, PickerTab.RECENT, PickerTab.SPEED_DIALS, PickerTab.PHONEBOOKS) +
+                listOfNotNull(PickerTab.INTERNAL.takeIf { showInternal })
+            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            val swipe = Modifier.swipeBetweenTabs(tab, tabOrder, rtl, onSelectTab)
 
             // Wide and low (a phone turned, a tablet across): the keypad beside the rest, which scrolls if it must.
             // Otherwise one column – on a tablet held upright no wider than a phone's, the keys a little larger.
             BoxWithConstraints(
-                Modifier
-                    .fillMaxSize()
-                    .padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+                Modifier.fillMaxSize(),
                 contentAlignment = Alignment.TopCenter,
             ) {
-                val wide = maxWidth >= WIDE_MIN_WIDTH && maxWidth > maxHeight
-                val paneHeight = maxHeight
+                val wide = maxWidth - SIDE_PADDING * 2 >= WIDE_MIN_WIDTH && maxWidth - SIDE_PADDING * 2 > maxHeight - 8.dp
+                val paneHeight = maxHeight - 8.dp
                 val low = paneHeight < LOW_MAX_HEIGHT
                 // Side by side: two panes of the same width, together in the middle.
-                val paneWidth = min((maxWidth - PANE_GAP) / 2, PANE_MAX_WIDTH)
+                val paneWidth = min((maxWidth - SIDE_PADDING * 2 - PANE_GAP) / 2, PANE_MAX_WIDTH)
                 val maxKey = if (LocalConfiguration.current.smallestScreenWidthDp >= 600) 96.dp else 80.dp
 
-                // Its room stays reserved, so the keypad does not jump while typing.
-                val suggestionRow: @Composable () -> Unit = {
-                    SuggestionRow(state.suggestions, onSuggestion, suggestionHint(state))
+                // While a number typed by hand has suggestions, they take the tabs' place; until there are any
+                // (a key or two, nothing that fits) the tabs stay, the lists one tap away. A number from elsewhere
+                // (a list, a suggestion, a speed dial) needs none.
+                val typing = tab == null && state.number.isNotEmpty() && state.number == state.typedNumber && state.suggestions.isNotEmpty()
+                val suggestionsOrTabs: @Composable () -> Unit = {
+                    Spacer(Modifier.height(FIELD_GAP))
+                    // Both take the same room – the taller one's –, so the keypad below never jumps.
+                    OneOfTwo(
+                        showFirst = typing,
+                        first = { SuggestionRow(state.suggestions, onSuggestion) },
+                        second = tabs,
+                    )
                 }
 
                 val tones = rememberKeyTones(state.keyTonesEnabled)
@@ -488,9 +495,26 @@ fun DialerScreen(
                     }
                 }
 
-                if (wide) {
+                if (wide && tab != null) {
+                    // Wide: the list below the number field and the tabs, the whole width.
+                    Column(Modifier.fillMaxSize().then(swipe), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(
+                            Modifier
+                                .widthIn(max = PANE_MAX_WIDTH)
+                                .padding(horizontal = SIDE_PADDING),
+                        ) {
+                            numberField()
+                            Spacer(Modifier.height(FIELD_GAP))
+                            tabs()
+                        }
+                        listPane(tab)
+                    }
+                } else if (wide) {
                     Row(
-                        Modifier.fillMaxSize(),
+                        Modifier
+                            .fillMaxSize()
+                            .padding(start = SIDE_PADDING, end = SIDE_PADDING, bottom = 8.dp)
+                            .then(swipe),
                         horizontalArrangement = Arrangement.spacedBy(PANE_GAP, Alignment.CenterHorizontally),
                     ) {
                         Column(
@@ -502,8 +526,7 @@ fun DialerScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             numberField()
-                            suggestionRow()
-                            tabs()
+                            suggestionsOrTabs()
                             Spacer(Modifier.height(12.dp))
                             phoneSelector()
                             statusLine()
@@ -537,28 +560,57 @@ fun DialerScreen(
                         }
                     }
                 } else {
-                    Column(
-                        Modifier
-                            .widthIn(max = PANE_MAX_WIDTH)
-                            .fillMaxHeight(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        numberField()
-                        suggestionRow()
-                        tabs()
-                        // The keys a little apart from the tabs' line.
-                        Spacer(Modifier.height(8.dp))
-                        // Takes all remaining height; keys shrink on small screens.
-                        keypad(
+                    // One column: the number field and the tabs stay, below them the keypad or a list slides in.
+                    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(
                             Modifier
+                                .widthIn(max = PANE_MAX_WIDTH + SIDE_PADDING * 2)
+                                .padding(horizontal = SIDE_PADDING),
+                        ) {
+                            numberField()
+                            suggestionsOrTabs()
+                        }
+                        AnimatedContent(
+                            targetState = tab,
+                            modifier = Modifier
                                 .weight(1f)
-                                .fillMaxWidth(),
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        phoneSelector()
-                        statusLine()
-                        Spacer(Modifier.height(8.dp))
-                        actionButtons()
+                                .fillMaxWidth()
+                                .then(swipe),
+                            contentAlignment = Alignment.TopCenter,
+                            transitionSpec = {
+                                // From the side the new tab is on – to the right of the old one, from the right.
+                                val forward = tabOrder.indexOf(targetState) > tabOrder.indexOf(initialState)
+                                val sign = (if (forward) 1 else -1) * (if (rtl) -1 else 1)
+                                slideInHorizontally { it * sign } togetherWith slideOutHorizontally { -it * sign }
+                            },
+                            label = "tab",
+                        ) { shownTab ->
+                            if (shownTab != null) {
+                                listPane(shownTab)
+                            } else {
+                                Column(
+                                    Modifier
+                                        .widthIn(max = PANE_MAX_WIDTH + SIDE_PADDING * 2)
+                                        .fillMaxHeight()
+                                        .padding(start = SIDE_PADDING, end = SIDE_PADDING, bottom = 8.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    // The keys a little apart from the tabs' line (or the suggestions).
+                                    Spacer(Modifier.height(8.dp))
+                                    // Takes all remaining height; keys shrink on small screens.
+                                    keypad(
+                                        Modifier
+                                            .weight(1f)
+                                            .fillMaxWidth(),
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    phoneSelector()
+                                    statusLine()
+                                    Spacer(Modifier.height(8.dp))
+                                    actionButtons()
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -639,16 +691,64 @@ private val LOW_MAX_HEIGHT = 420.dp
 /** How long after the last ⌫ the paste button, in its place once the field is empty, ignores taps. */
 private const val PASTE_AFTER_DELETION_MILLIS = 1000L
 
-/**
- * What the empty suggestions' place says ([SuggestionRow]): that they come with typing, or that none
- * fits what was typed; nothing for a number taken from a list or a suggestion – it is known already.
- */
-@Composable
-private fun suggestionHint(state: UiState): String? = when {
-    state.number.length < SUGGEST_MIN_LENGTH -> stringResource(R.string.dialer_suggestions_hint)
-    state.numberLabel != null -> null
-    else -> stringResource(R.string.dialer_suggestions_none)
-}
-
 /** The number field's test tag. */
 internal const val NUMBER_FIELD_TAG = "number"
+
+/**
+ * [first] or [second], as [showFirst] says, in the room of the taller of the two: both are measured,
+ * only the one shown is placed (and so drawn and touched).
+ */
+@Composable
+private fun OneOfTwo(showFirst: Boolean, first: @Composable () -> Unit, second: @Composable () -> Unit) {
+    Layout(
+        contents = listOf({ Column { first() } }, { Column { second() } }),
+    ) { (firsts, seconds), constraints ->
+        val loose = constraints.copy(minHeight = 0)
+        val a = firsts.map { it.measure(loose) }
+        val b = seconds.map { it.measure(loose) }
+        val height = (a + b).maxOf { it.height }
+        val width = (a + b).maxOf { it.width }
+        layout(width, height) {
+            // In the middle of that room, should the one shown be the lower.
+            (if (showFirst) a else b).forEach { it.place(0, (height - it.height) / 2) }
+        }
+    }
+}
+
+/** Between the number field and the tabs (or the suggestions in their place). */
+private val FIELD_GAP = 6.dp
+
+/** Left and right of the dialer's column (or its two panes). */
+private val SIDE_PADDING = 24.dp
+
+/** A sideways swipe at least this long goes on to the next tab. */
+private val SWIPE_MIN = 56.dp
+
+/**
+ * Swiping sideways goes from [tab] to the one beside it in [order] – to the left the next one (the
+ * other way round in a right-to-left language). What is swiped on itself (a row swiped away, a list
+ * across) comes first.
+ */
+private fun Modifier.swipeBetweenTabs(
+    tab: PickerTab?,
+    order: List<PickerTab?>,
+    rtl: Boolean,
+    onSelect: (PickerTab?) -> Unit,
+): Modifier = pointerInput(tab, order, rtl) {
+    var dragged = 0f
+    detectHorizontalDragGestures(
+        onDragStart = { dragged = 0f },
+        onDragEnd = {
+            val step = when {
+                dragged <= -SWIPE_MIN.toPx() -> 1
+                dragged >= SWIPE_MIN.toPx() -> -1
+                else -> 0
+            } * (if (rtl) -1 else 1)
+            val next = order.indexOf(tab) + step
+            if (step != 0 && next in order.indices) onSelect(order[next])
+        },
+    ) { change, dx ->
+        dragged += dx
+        change.consume()
+    }
+}

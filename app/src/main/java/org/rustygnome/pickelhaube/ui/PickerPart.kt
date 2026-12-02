@@ -37,6 +37,8 @@ internal class PickerPart(
             it.opening(Page.PICKER).copy(
                 pickerTab = tab,
                 recentsMissedOnly = missedOnly,
+                // Digits typed on the keypad go along into the phone books' search ("5266" finds "Anna").
+                pickerSearch = it.number.takeIf { n -> n.isNotEmpty() && n == it.typedNumber }.orEmpty(),
                 // Opened anew: at the top of its lists, without the search of the last time.
                 pickerSession = it.pickerSession + 1,
                 backToPicker = false,

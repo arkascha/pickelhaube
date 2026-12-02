@@ -124,8 +124,10 @@ fun PhonebookTab(
     /** Ask now whether to include the phone's contacts (feature off, not declined for good). */
     askForDeviceContacts: Boolean,
     onDeviceContactsAnswer: (DeviceContactsAnswer) -> Unit,
+    /** What the search starts with: the number typed on the keypad before the lists were opened. */
+    initialQuery: String = "",
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf(initialQuery) }
     // The phone book shown alone, by name; null: all of them.
     var shownBook by rememberSaveable { mutableStateOf<String?>(null) }
     // Name and number long-pressed to become a speed dial: choosing its slot.
@@ -595,5 +597,7 @@ private fun PhonebookContact.matches(query: String, key: (String) -> String): Bo
     val q = query.trim()
     if (q.isEmpty()) return true
     if (name.contains(q, ignoreCase = true)) return true
+    // Digits as typed on the keypad: also the names whose letters are on those keys ("5266" → "Anna").
+    if (q.all { it in '2'..'9' } && nameMatches(name, q)) return true
     return numbers.any { numberMatches(it.number, q, key) }
 }

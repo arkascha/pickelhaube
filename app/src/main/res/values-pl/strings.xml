@@ -517,8 +517,6 @@
         <item quantity="other">jeszcze %d</item>
     </plurals>
     <string name="dialer_take_suggestion">Użyj tego numeru</string>
-    <string name="dialer_suggestions_hint">Podpowiedzi pojawiają się podczas pisania</string>
-    <string name="dialer_suggestions_none">Brak pasujących podpowiedzi</string>
     <plurals name="dialer_more_suggestions">
         <item quantity="one">%d kolejna propozycja</item>
         <item quantity="few">%d kolejne propozycje</item>

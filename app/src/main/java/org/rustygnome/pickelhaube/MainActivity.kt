@@ -303,9 +303,10 @@ class MainActivity : ComponentActivity() {
                                 val showInternal = shown.activeProfile?.internalCallsEnabled == true
                                 val session = shown.pickerSession
                                 // Opened anew: what was kept of the last time is let go.
-                                LaunchedEffect(session) { if (session > 1) pickerStates.removeState("picker-${session - 1}") }
+                                LaunchedEffect(session) { if (session > 1) PickerTab.entries.forEach { pickerStates.removeState("picker-${session - 1}-${it.name}") } }
                                 val lists: @Composable (PickerTab) -> Unit = { tab ->
-                                    pickerStates.SaveableStateProvider("picker-$session") {
+                                    // Each list its own: two are shown at once while sliding from one to the other.
+                                    pickerStates.SaveableStateProvider("picker-$session-${tab.name}") {
                                         when (tab) {
                                             PickerTab.RECENT -> {
                                                 RecentsTab(
@@ -342,6 +343,7 @@ class MainActivity : ComponentActivity() {
                                             }
                                             PickerTab.PHONEBOOKS -> {
                                                 PhonebookTab(
+                                                    initialQuery = shown.pickerSearch,
                                                     // Possibly read only for the box' speed dials: then not shown here.
                                                     routerBooks = if (routerBooksEnabled) shown.phonebooks else emptyList(),
                                                     routerBooksEnabled = routerBooksEnabled,
