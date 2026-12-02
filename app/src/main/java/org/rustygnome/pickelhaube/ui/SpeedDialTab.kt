@@ -106,13 +106,15 @@ fun SpeedDialTab(
     }
     // This phone's free slots shown one by one (to set one up), or folded into one row.
     var showFree by rememberSaveable { mutableStateOf(false) }
+    val phoneTitle = stringResource(R.string.this_phone)
+    val boxTitle = boxName ?: stringResource(R.string.fritzbox)
     LazyColumn(Modifier.fillMaxSize(), state = rememberLazyListState()) {
         if (searching) {
-            listOf(phoneFound to R.string.this_phone, boxFound to null).forEach { (found, title) ->
+            listOf(Triple(phoneFound, phoneTitle, true), Triple(boxFound, boxTitle, false)).forEach { (found, title, phone) ->
                 if (found.isNullOrEmpty()) return@forEach
-                item { SectionTitle(title?.let { context.getString(it) } ?: boxName ?: context.getString(R.string.fritzbox), emptyList()) }
-                items(found, key = { "${if (title != null) "phone" else "box"}-${it.slot}" }) { speedDial ->
-                    if (title != null) {
+                item { SectionTitle(title, emptyList()) }
+                items(found, key = { "${if (phone) "phone" else "box"}-${it.slot}" }) { speedDial ->
+                    if (phone) {
                         PhoneSlotRow(
                             slot = speedDial.slot,
                             speedDial = speedDial,
