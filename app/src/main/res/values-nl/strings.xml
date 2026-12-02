@@ -71,6 +71,7 @@
     <string name="phonebook_empty_headline">Nog geen enkele naam.</string>
     <string name="phonebook_no_match">Geen passende contacten.</string>
     <string name="phonebook_no_match_headline">Overal gezocht.</string>
+    <string name="phonebook_choose">Telefoonboek kiezen</string>
     <string name="list_no_match">Niets hier komt overeen met ‘%1$s’.</string>
     <string name="phonebook_none_enabled">Er zijn geen telefoonboeken ingeschakeld. Je kunt ze in de instellingen inschakelen.</string>
     <string name="device_contacts_question_title">Contacten van deze telefoon opnemen?</string>

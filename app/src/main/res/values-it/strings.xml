@@ -71,6 +71,7 @@
     <string name="phonebook_empty_headline">Ancora nessun nome.</string>
     <string name="phonebook_no_match">Nessun contatto corrispondente.</string>
     <string name="phonebook_no_match_headline">Cercato dappertutto.</string>
+    <string name="phonebook_choose">Scegli rubrica</string>
     <string name="list_no_match">Qui niente corrisponde a «%1$s».</string>
     <string name="phonebook_none_enabled">Nessuna rubrica attivata. Puoi attivarle nelle impostazioni.</string>
     <string name="device_contacts_question_title">Includere i contatti di questo telefono?</string>

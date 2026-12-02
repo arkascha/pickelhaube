@@ -57,7 +57,7 @@
     <!-- number picker -->
     <string name="picker_title">Nummer wählen</string>
     <string name="picker_reload">Letzte Anrufe und Telefonbücher neu laden</string>
-    <string name="picker_tab_recent">Letzte</string>
+    <string name="picker_tab_recent">Kürzlich</string>
     <string name="tab_keypad">Tastenfeld</string>
 
     <!-- phone books -->
@@ -71,6 +71,7 @@
     <string name="phonebook_empty_headline">Noch kein einziger Name.</string>
     <string name="phonebook_no_match">Keine passenden Kontakte.</string>
     <string name="phonebook_no_match_headline">Überall gesucht.</string>
+    <string name="phonebook_choose">Telefonbuch wählen</string>
     <string name="list_no_match">Hier passt nichts zu „%1$s“.</string>
     <string name="phonebook_none_enabled">Keine Telefonbücher eingeschaltet. Du kannst sie in den Einstellungen einschalten.</string>
     <string name="device_contacts_question_title">Kontakte dieses Telefons einbeziehen?</string>
@@ -635,9 +636,9 @@
         <item>Etwas zu sagen? In den Einstellungen führt jetzt ein Link zum Feedback-Formular auf der Webseite – für ein Problem, eine Idee oder ein Lob.</item>
     </string-array>
     <string-array name="whats_new_16">
-        <item>Mehrmals hintereinander angerufen? „Letzte“ zeigt die Anzahl hinter dem Namen – „Mama (3)“: drei verpasste Anrufe seit eurem letzten Gespräch.</item>
+        <item>Mehrmals hintereinander angerufen? „Kürzlich“ zeigt die Anzahl hinter dem Namen – „Mama (3)“: drei verpasste Anrufe seit eurem letzten Gespräch.</item>
         <item>Antworten dort, wo die Fragen aufkommen: Ein Fragezeichen neben „Auflegen am Gerät selbst“ und ein Link bei Verbindungsfehlern führen zu ihnen auf der Webseite.</item>
-        <item>Besser mit Screenreader und großer Schrift: Schalter sagen, was sie schalten, der Gesprächsstatus wird bei jeder Änderung vorgelesen, und „Letzte“ schneidet Namen und Nummern nicht mehr ab.</item>
+        <item>Besser mit Screenreader und großer Schrift: Schalter sagen, was sie schalten, der Gesprächsstatus wird bei jeder Änderung vorgelesen, und „Kürzlich“ schneidet Namen und Nummern nicht mehr ab.</item>
     </string-array>
     <string-array name="whats_new_17">
         <item>Der Helm macht mit: In Meldungen und Fragen schaut er ratlos, sucht oder prüft seine Liste, beim Wählen hüpft er mit, und er jubelt, wenn die Gegenseite abnimmt.</item>
@@ -645,11 +646,11 @@
         <item>Namen wie FRITZ!\u2060Box werden am Zeilenende nicht mehr getrennt, und die Titel von Dialogen stehen mittig.</item>
     </string-array>
     <string-array name="whats_new_18" tools:ignore="InconsistentArrays">
-        <item>Jemand, den du ständig anrufst? Drück in „Letzte“ oder den Telefonbüchern lange auf die Nummer und wähl „Zum Startbildschirm hinzufügen“: Ein Tipp auf das Symbol ruft an.</item>
+        <item>Jemand, den du ständig anrufst? Drück in „Kürzlich“ oder den Telefonbüchern lange auf die Nummer und wähl „Zum Startbildschirm hinzufügen“: Ein Tipp auf das Symbol ruft an.</item>
         <item>Die Webseite gibt es jetzt auch auf Deutsch – die Links in der App führen direkt dorthin.</item>
     </string-array>
     <string-array name="whats_new_19">
-        <item>Wer ist wer, auf einen Blick: In „Letzte“ und den Telefonbüchern hat jeder Name einen farbigen Kreis mit seinen Initialen – Leute mit gleichen Initialen bekommen verschiedene Farben.</item>
+        <item>Wer ist wer, auf einen Blick: In „Kürzlich“ und den Telefonbüchern hat jeder Name einen farbigen Kreis mit seinen Initialen – Leute mit gleichen Initialen bekommen verschiedene Farben.</item>
         <item>Seiten gleiten herein und hinaus, und die Zurück-Geste zeigt schon beim Wischen, wohin sie führt: Loslassen geht zurück, Zurückwischen bleibt.</item>
         <item>Die Demo-Box springt nicht mehr von selbst ein, wenn deine FRITZ!\u2060Box nicht erreichbar ist; nutzt du sie, sagt es ein Streifen im Wählfeld.</item>
         <item>Der Helm im Titel zeigt, wie es steht: Er schaut sich um, während deine Box gesucht wird, und guckt verdutzt, wenn etwas schiefging.</item>

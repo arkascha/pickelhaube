@@ -71,6 +71,7 @@
     <string name="phonebook_empty_headline">Todavía ni un solo nombre.</string>
     <string name="phonebook_no_match">No hay contactos que coincidan.</string>
     <string name="phonebook_no_match_headline">Buscado por todas partes.</string>
+    <string name="phonebook_choose">Elegir agenda</string>
     <string name="list_no_match">Aquí nada coincide con «%1$s».</string>
     <string name="phonebook_none_enabled">No hay ninguna agenda activada. Puedes activarlas en los ajustes.</string>
     <string name="device_contacts_question_title">¿Incluir los contactos de este teléfono?</string>

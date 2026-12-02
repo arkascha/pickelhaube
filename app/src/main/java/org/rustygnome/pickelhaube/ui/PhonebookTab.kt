@@ -64,6 +64,12 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.height
 import org.rustygnome.pickelhaube.R
 import org.rustygnome.pickelhaube.shortcut.LauncherShortcuts
 import org.rustygnome.pickelhaube.ui.theme.TextRoles
@@ -347,35 +353,65 @@ fun PhonebookTab(
 private fun PhonebookChoice(books: List<Phonebook>, shown: String?, onChoose: (String?) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val all = stringResource(R.string.phonebook_chip, stringResource(R.string.phonebook_all), books.sumOf { it.contacts.size })
-    Box(Modifier.padding(horizontal = 16.dp)) {
-        OutlinedButton(onClick = { open = true }) {
-            Text(
-                books.firstOrNull { it.name == shown }
-                    ?.let { stringResource(R.string.phonebook_chip, bookLabel(it.name), it.contacts.size) } ?: all,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-        }
-        val scroll = rememberScrollState()
-        DropdownMenu(
-            expanded = open,
-            onDismissRequest = { open = false },
-            scrollState = scroll,
-            shape = ChoiceMenuShape,
-            containerColor = choiceMenuColor(),
-            shadowElevation = CHOICE_MENU_SHADOW,
-            border = choiceMenuBorder(),
-            modifier = Modifier.choiceMenuScrollHints(scroll),
-        ) {
-            ChoiceMenuItem(all, chosen = shown == null, icon = ContactsIcon, onClick = { open = false; onChoose(null) })
-            books.forEach { book ->
-                ChoiceMenuItem(
-                    stringResource(R.string.phonebook_chip, bookLabel(book.name), book.contacts.size),
-                    chosen = book.name == shown,
-                    icon = bookIcon(book),
-                    onClick = { open = false; onChoose(book.name) },
+    val label = books.firstOrNull { it.name == shown }
+        ?.let { stringResource(R.string.phonebook_chip, bookLabel(it.name), it.contacts.size) } ?: all
+    // As in "Recent": a line like a day's header saying what is shown, and at its right the filter – here
+    // the phone book to show, tinted while one is chosen.
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .padding(start = 16.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f)
+                .semantics { heading() },
+        )
+        // The list opens below the button.
+        Box {
+            FilledIconToggleButton(
+                checked = shown != null,
+                onCheckedChange = { open = true },
+                colors = IconButtonDefaults.filledIconToggleButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    checkedContainerColor = MaterialTheme.colorScheme.primary,
+                    checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+            ) {
+                Icon(
+                    books.firstOrNull { it.name == shown }?.let(::bookIcon) ?: ContactsIcon,
+                    contentDescription = stringResource(R.string.phonebook_choose),
+                    modifier = Modifier.size(20.dp),
                 )
+            }
+            val scroll = rememberScrollState()
+            DropdownMenu(
+                expanded = open,
+                onDismissRequest = { open = false },
+                scrollState = scroll,
+                shape = ChoiceMenuShape,
+                containerColor = choiceMenuColor(),
+                shadowElevation = CHOICE_MENU_SHADOW,
+                border = choiceMenuBorder(),
+                modifier = Modifier.choiceMenuScrollHints(scroll),
+            ) {
+                ChoiceMenuItem(all, chosen = shown == null, icon = ContactsIcon, onClick = { open = false; onChoose(null) })
+                books.forEach { book ->
+                    ChoiceMenuItem(
+                        stringResource(R.string.phonebook_chip, bookLabel(book.name), book.contacts.size),
+                        chosen = book.name == shown,
+                        icon = bookIcon(book),
+                        onClick = { open = false; onChoose(book.name) },
+                    )
+                }
             }
         }
     }
