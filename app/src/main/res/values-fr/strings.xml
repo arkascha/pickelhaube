@@ -506,6 +506,8 @@
         <item quantity="other">%d autres</item>
     </plurals>
     <string name="dialer_take_suggestion">Prendre ce numéro</string>
+    <string name="dialer_suggestions_hint">Les suggestions apparaissent pendant la saisie</string>
+    <string name="dialer_suggestions_none">Aucune suggestion correspondante</string>
     <plurals name="dialer_more_suggestions">
         <item quantity="one">%d autre suggestion</item>
         <item quantity="many">%d autres suggestions</item>
@@ -593,7 +595,7 @@
     <string name="welcome_ready_no_phone">Ta FRITZ!\u2060Box n’indique aucun téléphone pour l’aide à la numérotation. Un téléphone y est-il branché ?</string>
     <string name="welcome_ready_ring_change">Tu peux choisir un autre téléphone sous « Faire sonner » dans le clavier – la box demandera peut-être une confirmation.</string>
     <string name="welcome_ready_tips">Bon à savoir</string>
-    <string name="welcome_tip_picker">Les onglets en haut mènent du clavier à tes appels récents, tes numéros abrégés et tes annuaires.</string>
+    <string name="welcome_tip_picker">Les onglets sous le numéro mènent du clavier à tes appels récents, tes numéros abrégés et tes annuaires.</string>
     <string name="welcome_tip_long_press">Un appui long sur le bouton vert offre plus : masquer ton numéro, par exemple.</string>
     <string name="welcome_tip_tiles">Les tuiles des réglages rapides et un widget sur l’écran d’accueil t’amènent ici plus vite – voir les réglages.</string>
     <string name="welcome_start_dialling">Commencer à appeler</string>

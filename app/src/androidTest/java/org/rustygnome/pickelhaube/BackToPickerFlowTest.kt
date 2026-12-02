@@ -1,8 +1,6 @@
 package org.rustygnome.pickelhaube
 
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
@@ -24,17 +22,17 @@ class BackToPickerFlowTest : FlowTest() {
         setUpDemoBox()
         openPicker(R.string.phone_books)
         notNowForContacts()
-        compose.onNode(hasSetTextAction()).performTextInput(SEARCH)
+        compose.onNode(searchField()).performTextInput(SEARCH)
         awaitText(shown(NUMBER))
-        compose.onNodeWithText(shown(NUMBER)).performClick()
+        compose.onNode(listRow(shown(NUMBER))).performClick()
         // The dialer, with the number – grouped, and named above it (so not "Number to dial").
         awaitText(GROUPED)
 
         // Back: the phone books again, still searched for Felix.
         back()
         awaitTab(R.string.phone_books)
-        compose.onNode(hasSetTextAction() and hasText(SEARCH)).assertExists()
-        compose.onNodeWithText(shown(NUMBER)).assertExists()
+        compose.onNode(searchField() and hasText(SEARCH)).assertExists()
+        compose.onNode(listRow(shown(NUMBER))).assertExists()
 
         // Back from there: the dialer, with the number picked.
         back()
@@ -43,10 +41,10 @@ class BackToPickerFlowTest : FlowTest() {
         // Picked once more, then changed by hand: "back" leaves the app.
         openPicker(R.string.phone_books)
         // Opened anew: without the search of the last time.
-        compose.onNode(hasSetTextAction() and hasText(SEARCH)).assertDoesNotExist()
-        compose.onNode(hasSetTextAction()).performTextInput(SEARCH)
+        compose.onNode(searchField() and hasText(SEARCH)).assertDoesNotExist()
+        compose.onNode(searchField()).performTextInput(SEARCH)
         awaitText(shown(NUMBER))
-        compose.onNodeWithText(shown(NUMBER)).performClick()
+        compose.onNode(listRow(shown(NUMBER))).performClick()
         // The dialer, with the number – grouped, and named above it (so not "Number to dial").
         awaitText(GROUPED)
         compose.onNode(key('1')).performClick()

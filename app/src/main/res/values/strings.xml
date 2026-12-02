@@ -507,6 +507,8 @@
         <item quantity="other">%d more</item>
     </plurals>
     <string name="dialer_take_suggestion">Take this number</string>
+    <string name="dialer_suggestions_hint">Suggestions appear as you type</string>
+    <string name="dialer_suggestions_none">No matching suggestion</string>
     <plurals name="dialer_more_suggestions">
         <item quantity="one">%d more suggestion</item>
         <item quantity="other">%d more suggestions</item>
@@ -592,7 +594,7 @@
     <string name="welcome_ready_no_phone">Your FRITZ!\u2060Box names no phone for dial help. Is a phone connected to it?</string>
     <string name="welcome_ready_ring_change">You can choose another phone under “Ring phone” in the dialer – the box may ask you to confirm that.</string>
     <string name="welcome_ready_tips">Good to know</string>
-    <string name="welcome_tip_picker">The tabs at the top lead from the keypad to your recent calls, speed dials and phone books.</string>
+    <string name="welcome_tip_picker">The tabs below the number lead from the keypad to your recent calls, speed dials and phone books.</string>
     <string name="welcome_tip_long_press">A long press on the green button offers more – hiding your number, for example.</string>
     <string name="welcome_tip_tiles">Quick settings tiles and a home screen widget get you here faster – see the settings.</string>
     <string name="welcome_start_dialling">Start dialling</string>

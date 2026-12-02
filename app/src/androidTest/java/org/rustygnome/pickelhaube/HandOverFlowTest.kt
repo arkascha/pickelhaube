@@ -52,7 +52,7 @@ class HandOverFlowTest : FlowTest() {
     fun handedOverFromTheRecentCalls() {
         setUpDemoBox()
         openPicker(R.string.picker_tab_recent)
-        awaitText(shown(UNKNOWN))
+        awaitListItem(shown(UNKNOWN))
         handOver(SERVICES)
         assertEquals(listOf(SERVICES), booksWith(UNKNOWN))
     }
@@ -66,7 +66,7 @@ class HandOverFlowTest : FlowTest() {
     fun intoTheRightPhoneBookAfterOneWasAddedOnTheBox() {
         setUpDemoBox()
         openPicker(R.string.picker_tab_recent)
-        awaitText(shown(UNKNOWN))
+        awaitListItem(shown(UNKNOWN))
         val before = FritzDialer(demo).loadPhonebooks()
         Tr064Client(demo).call(FritzPhonebooks.SERVICE_TYPE, FritzPhonebooks.CONTROL_URL, "AddPhonebook",
             mapOf("NewPhonebookName" to "Doctors", "NewPhonebookExtraID" to ""))
@@ -82,7 +82,7 @@ class HandOverFlowTest : FlowTest() {
     fun handedOverWhileTheBoxIsBusy() {
         setUpDemoBox()
         openPicker(R.string.picker_tab_recent)
-        awaitText(shown(UNKNOWN))
+        awaitListItem(shown(UNKNOWN))
         try {
             handOver(SERVICES, whileBusy = true)
         } finally {

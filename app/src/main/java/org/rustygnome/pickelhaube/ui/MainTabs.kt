@@ -2,6 +2,7 @@ package org.rustygnome.pickelhaube.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
@@ -71,7 +72,8 @@ internal fun PickerTabItem(
     onClick: () -> Unit,
     badge: Int = 0,
 ) {
-    Tab(selected = selected, onClick = onClick) {
+    // At least the height a finger needs, with the small titles too.
+    Tab(selected = selected, onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
@@ -79,7 +81,7 @@ internal fun PickerTabItem(
             BadgedBox(badge = { if (badge > 0) Badge { Text(badge.coerceAtMost(99).toString()) } }) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
             }
-            val style = MaterialTheme.typography.labelMedium
+            val style = MaterialTheme.typography.labelSmall
             BasicText(
                 stringResource(title),
                 style = style.copy(color = LocalContentColor.current, textAlign = TextAlign.Center),

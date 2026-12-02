@@ -6,6 +6,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,10 +51,16 @@ import org.rustygnome.pickelhaube.R
 
 /**
  * The best of the numbers the one typed may be heading for, between the number field and the keypad:
- * a tap takes it; "2 more ▾" opens all of them. Empty while there are none – its height stays.
+ * a tap takes it; "2 more ▾" opens all of them. Its height stays while there are none: then a faint
+ * outline shows their place, with [hint] on what the room is for.
  */
 @Composable
-internal fun SuggestionRow(suggestions: List<Suggestion>, onSuggestion: (Suggestion) -> Unit) {
+internal fun SuggestionRow(
+    suggestions: List<Suggestion>,
+    onSuggestion: (Suggestion) -> Unit,
+    /** While there are none: the outline of their place, with this word on it (null: none). */
+    hint: String? = null,
+) {
     Box(
         Modifier
             .fillMaxWidth()
@@ -56,7 +68,7 @@ internal fun SuggestionRow(suggestions: List<Suggestion>, onSuggestion: (Suggest
             .padding(vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val best = suggestions.firstOrNull() ?: return@Box
+        val best = suggestions.firstOrNull() ?: return@Box SuggestionHint(hint)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -140,6 +152,36 @@ private fun SuggestionText(suggestion: Suggestion, modifier: Modifier) {
             style = if (suggestion.name != null) MaterialTheme.typography.bodyMedium else LocalTextStyle.current,
             color = if (suggestion.name != null) MaterialTheme.colorScheme.onSurfaceVariant else LocalContentColor.current,
             modifier = Modifier.weight(1f, fill = false),
+        )
+    }
+}
+
+/** The suggestions' place, empty: a dashed outline of it, with a faint [text] on it. */
+@Composable
+private fun SuggestionHint(text: String?) {
+    val outline = MaterialTheme.colorScheme.outlineVariant
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .fillMaxSize()
+            .drawBehind {
+                val stroke = 1.dp.toPx()
+                drawRoundRect(
+                    color = outline,
+                    topLeft = Offset(stroke / 2, stroke / 2),
+                    size = Size(size.width - stroke, size.height - stroke),
+                    cornerRadius = CornerRadius(18.dp.toPx()),
+                    style = Stroke(width = stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
+                )
+            },
+    ) {
+        if (text != null) Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 14.dp),
         )
     }
 }

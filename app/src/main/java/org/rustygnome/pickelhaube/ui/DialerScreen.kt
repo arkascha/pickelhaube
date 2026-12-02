@@ -55,6 +55,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import org.rustygnome.pickelhaube.tr064.OwnNumber
@@ -157,6 +160,8 @@ fun DialerScreen(
         modifier = Modifier.pullToRefresh(pull, pullDistance, pullScope, pullHaptics, onPullRefresh),
         topBar = {
             TopAppBar(
+                // A little lower than usual: more room for the keypad, the number field closer to it.
+                expandedHeight = 56.dp,
                 title = {
                     // The helmet and the FritzBox in use – the helmet stands for the app's name.
                     // The helmet rocks while the app talks to the box; a long press on the title spins it (just for fun).
@@ -268,22 +273,103 @@ fun DialerScreen(
                 },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Activity indicator with a fixed height, so the layout never jumps.
+            // Activity indicator over what lies below it, taking no room of its own: the layout never jumps,
+            // and the number field stays close to the bar above.
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(4.dp)
+                    .height(0.dp)
+                    .zIndex(1f)
             ) {
-                if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (state.busy) {
+                    LinearProgressIndicator(
+                        Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight(Alignment.Top, unbounded = true),
+                    )
+                }
             }
 
             // The demo box in use: its contacts are made up and its calls ring nowhere – say so all along.
             if (state.activeProfile?.isDemo == true) DemoStrip()
 
-            MainTabs(tab, onSelectTab, showInternal, state.newMissedCalls)
+            val numberField: @Composable () -> Unit = {
+                // Input comes from the dial pad, at the cursor: a tap in the field sets it (to fix a typo
+                // in the middle), but no keyboard comes up – the field's requests for one are held back.
+                val onSurface = MaterialTheme.colorScheme.onSurface
+                val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
+                // When ⌫ was last tapped (or held), so a tap too many does not reach the paste button in its place.
+                var lastDeletion by remember { mutableLongStateOf(0L) }
+                // Grouped as numbers are written in the box' country, to be read at a glance.
+                val fieldContext = LocalContext.current
+                val codes = state.activeProfile?.dialingCodes
+                val grouping = remember(codes) { NumberGrouping(phoneNumberFormat(deviceCountryIso(fieldContext), codes)) }
+                val cursor = state.cursor
+                InterceptPlatformTextInput(interceptor = { _, _ -> awaitCancellation() }) {
+                    OutlinedTextField(
+                        value = TextFieldValue(state.number, TextRange(cursor.first, cursor.last)),
+                        onValueChange = { onFieldChange(it.text, it.selection.min, it.selection.max) },
+                        // Told apart from a list's search field below it in the tests.
+                        modifier = Modifier.fillMaxWidth().testTag(NUMBER_FIELD_TAG),
+                        singleLine = true,
+                        visualTransformation = grouping,
+                        // Never on two lines (long translation, large font): rather cut off with "…".
+                        // After a speed dial it says which one, and whose number it is.
+                        label = {
+                            Text(
+                                state.numberLabel?.asString() ?: state.matchedName ?: stringResource(R.string.dialer_number_label),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        textStyle = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            unfocusedTextColor = onSurface,
+                            unfocusedLabelColor = onSurfaceVariant,
+                            unfocusedTrailingIconColor = onSurfaceVariant,
+                            focusedTrailingIconColor = onSurfaceVariant,
+                        ),
+                        trailingIcon = {
+                            if (state.number.isNotEmpty()) {
+                                BackspaceButton(
+                                    onBackspace = { lastDeletion = SystemClock.uptimeMillis(); onBackspace() },
+                                    onClear = { lastDeletion = SystemClock.uptimeMillis(); onNumberChange("") },
+                                )
+                            } else {
+                                // An empty field offers the clipboard instead: read only when tapped.
+                                val context = LocalContext.current
+                                IconButton(onClick = {
+                                    // ⌫ tapped in a row, once too often: that tap is not meant for the clipboard,
+                                    // which has taken its place just now.
+                                    if (SystemClock.uptimeMillis() - lastDeletion < PASTE_AFTER_DELETION_MILLIS) return@IconButton
+                                    val clip = context.getSystemService(ClipboardManager::class.java)?.primaryClip
+                                    onPaste(clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty())
+                                }) {
+                                    Icon(PasteIcon, contentDescription = stringResource(R.string.dialer_paste))
+                                }
+                            }
+                        },
+                    )
+                }
+            }
+            // Below the number field and its suggestions: the keypad and the lists a number is taken from.
+            val tabs: @Composable () -> Unit = {
+                MainTabs(tab, onSelectTab, showInternal, state.newMissedCalls)
+            }
             if (tab != null) {
-                // On a wide screen no wider than this, in the middle: a name and its time stay within one glance.
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                // The number field stays, the list in the keypad's place – on a wide screen no wider than
+                // this, in the middle: a name and its time stay within one glance.
+                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        Modifier
+                            .widthIn(max = PANE_MAX_WIDTH)
+                            .padding(start = 24.dp, end = 24.dp),
+                    ) {
+                        numberField()
+                        // As on the keypad's tab: the bar stays where it is.
+                        SuggestionRow(state.suggestions, onSuggestion, suggestionHint(state))
+                        tabs()
+                    }
                     Column(
                         Modifier
                             .widthIn(max = PICKER_MAX_WIDTH)
@@ -298,7 +384,7 @@ fun DialerScreen(
             BoxWithConstraints(
                 Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                    .padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
                 contentAlignment = Alignment.TopCenter,
             ) {
                 val wide = maxWidth >= WIDE_MIN_WIDTH && maxWidth > maxHeight
@@ -308,67 +394,9 @@ fun DialerScreen(
                 val paneWidth = min((maxWidth - PANE_GAP) / 2, PANE_MAX_WIDTH)
                 val maxKey = if (LocalConfiguration.current.smallestScreenWidthDp >= 600) 96.dp else 80.dp
 
-                val numberField: @Composable () -> Unit = {
-                    // Input comes from the dial pad, at the cursor: a tap in the field sets it (to fix a typo
-                    // in the middle), but no keyboard comes up – the field's requests for one are held back.
-                    val onSurface = MaterialTheme.colorScheme.onSurface
-                    val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
-                    // When ⌫ was last tapped (or held), so a tap too many does not reach the paste button in its place.
-                    var lastDeletion by remember { mutableLongStateOf(0L) }
-                    // Grouped as numbers are written in the box' country, to be read at a glance.
-                    val fieldContext = LocalContext.current
-                    val codes = state.activeProfile?.dialingCodes
-                    val grouping = remember(codes) { NumberGrouping(phoneNumberFormat(deviceCountryIso(fieldContext), codes)) }
-                    val cursor = state.cursor
-                    InterceptPlatformTextInput(interceptor = { _, _ -> awaitCancellation() }) {
-                        OutlinedTextField(
-                            value = TextFieldValue(state.number, TextRange(cursor.first, cursor.last)),
-                            onValueChange = { onFieldChange(it.text, it.selection.min, it.selection.max) },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            visualTransformation = grouping,
-                            // Never on two lines (long translation, large font): rather cut off with "…".
-                            // After a speed dial it says which one, and whose number it is.
-                            label = {
-                                Text(
-                                    state.numberLabel?.asString() ?: state.matchedName ?: stringResource(R.string.dialer_number_label),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            },
-                            textStyle = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedTextColor = onSurface,
-                                unfocusedLabelColor = onSurfaceVariant,
-                                unfocusedTrailingIconColor = onSurfaceVariant,
-                                focusedTrailingIconColor = onSurfaceVariant,
-                            ),
-                            trailingIcon = {
-                                if (state.number.isNotEmpty()) {
-                                    BackspaceButton(
-                                        onBackspace = { lastDeletion = SystemClock.uptimeMillis(); onBackspace() },
-                                        onClear = { lastDeletion = SystemClock.uptimeMillis(); onNumberChange("") },
-                                    )
-                                } else {
-                                    // An empty field offers the clipboard instead: read only when tapped.
-                                    val context = LocalContext.current
-                                    IconButton(onClick = {
-                                        // ⌫ tapped in a row, once too often: that tap is not meant for the clipboard,
-                                        // which has taken its place just now.
-                                        if (SystemClock.uptimeMillis() - lastDeletion < PASTE_AFTER_DELETION_MILLIS) return@IconButton
-                                        val clip = context.getSystemService(ClipboardManager::class.java)?.primaryClip
-                                        onPaste(clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty())
-                                    }) {
-                                        Icon(PasteIcon, contentDescription = stringResource(R.string.dialer_paste))
-                                    }
-                                }
-                            },
-                        )
-                    }
-                }
                 // Its room stays reserved, so the keypad does not jump while typing.
                 val suggestionRow: @Composable () -> Unit = {
-                    SuggestionRow(state.suggestions, onSuggestion)
+                    SuggestionRow(state.suggestions, onSuggestion, suggestionHint(state))
                 }
 
                 val tones = rememberKeyTones(state.keyTonesEnabled)
@@ -475,6 +503,7 @@ fun DialerScreen(
                         ) {
                             numberField()
                             suggestionRow()
+                            tabs()
                             Spacer(Modifier.height(12.dp))
                             phoneSelector()
                             statusLine()
@@ -516,6 +545,9 @@ fun DialerScreen(
                     ) {
                         numberField()
                         suggestionRow()
+                        tabs()
+                        // The keys a little apart from the tabs' line.
+                        Spacer(Modifier.height(8.dp))
                         // Takes all remaining height; keys shrink on small screens.
                         keypad(
                             Modifier
@@ -606,3 +638,17 @@ private val LOW_MAX_HEIGHT = 420.dp
 
 /** How long after the last ⌫ the paste button, in its place once the field is empty, ignores taps. */
 private const val PASTE_AFTER_DELETION_MILLIS = 1000L
+
+/**
+ * What the empty suggestions' place says ([SuggestionRow]): that they come with typing, or that none
+ * fits what was typed; nothing for a number taken from a list or a suggestion – it is known already.
+ */
+@Composable
+private fun suggestionHint(state: UiState): String? = when {
+    state.number.length < SUGGEST_MIN_LENGTH -> stringResource(R.string.dialer_suggestions_hint)
+    state.numberLabel != null -> null
+    else -> stringResource(R.string.dialer_suggestions_none)
+}
+
+/** The number field's test tag. */
+internal const val NUMBER_FIELD_TAG = "number"

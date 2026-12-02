@@ -499,6 +499,8 @@
         <item quantity="other">%d weitere</item>
     </plurals>
     <string name="dialer_take_suggestion">Diese Nummer übernehmen</string>
+    <string name="dialer_suggestions_hint">Vorschläge erscheinen beim Tippen</string>
+    <string name="dialer_suggestions_none">Kein passender Vorschlag</string>
     <plurals name="dialer_more_suggestions">
         <item quantity="one">%d weiterer Vorschlag</item>
         <item quantity="other">%d weitere Vorschläge</item>
@@ -583,7 +585,7 @@
     <string name="welcome_ready_no_phone">Deine FRITZ!\u2060Box nennt kein Telefon für die Wählhilfe. Ist ein Telefon an ihr angeschlossen?</string>
     <string name="welcome_ready_ring_change">Ein anderes Telefon wählst du im Wählfeld unter „Klingeln an“ – die Box fragt dafür vielleicht nach einer Bestätigung.</string>
     <string name="welcome_ready_tips">Gut zu wissen</string>
-    <string name="welcome_tip_picker">Die Reiter oben führen vom Tastenfeld zu deinen letzten Anrufen, Kurzwahlen und Telefonbüchern.</string>
+    <string name="welcome_tip_picker">Die Reiter unter der Nummer führen vom Tastenfeld zu deinen letzten Anrufen, Kurzwahlen und Telefonbüchern.</string>
     <string name="welcome_tip_long_press">Langes Drücken auf den grünen Knopf bietet mehr – zum Beispiel deine Nummer zu unterdrücken.</string>
     <string name="welcome_tip_tiles">Schnelleinstellungs-Kacheln und ein Widget auf dem Startbildschirm bringen dich schneller hierher – siehe Einstellungen.</string>
     <string name="welcome_start_dialling">Los telefonieren</string>

@@ -506,6 +506,8 @@
         <item quantity="other">%d más</item>
     </plurals>
     <string name="dialer_take_suggestion">Usar este número</string>
+    <string name="dialer_suggestions_hint">Las sugerencias aparecen al escribir</string>
+    <string name="dialer_suggestions_none">Ninguna sugerencia coincide</string>
     <plurals name="dialer_more_suggestions">
         <item quantity="one">%d sugerencia más</item>
         <item quantity="many">%d sugerencias más</item>
@@ -593,7 +595,7 @@
     <string name="welcome_ready_no_phone">Tu FRITZ!\u2060Box no indica ningún teléfono para la ayuda de marcación. ¿Hay un teléfono conectado?</string>
     <string name="welcome_ready_ring_change">Puedes elegir otro teléfono en «Hacer sonar» del marcador – la box quizá pida confirmarlo.</string>
     <string name="welcome_ready_tips">Bueno saber</string>
-    <string name="welcome_tip_picker">Las pestañas de arriba llevan del teclado a tus llamadas recientes, marcaciones rápidas y agendas.</string>
+    <string name="welcome_tip_picker">Las pestañas bajo el número llevan del teclado a tus llamadas recientes, marcaciones rápidas y agendas.</string>
     <string name="welcome_tip_long_press">Una pulsación larga en el botón verde ofrece más: por ejemplo, ocultar tu número.</string>
     <string name="welcome_tip_tiles">Los mosaicos de ajustes rápidos y un widget en la pantalla de inicio te traen aquí más rápido – mira los ajustes.</string>
     <string name="welcome_start_dialling">A llamar</string>

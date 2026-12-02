@@ -2,7 +2,6 @@ package org.rustygnome.pickelhaube
 
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -19,7 +18,7 @@ class CallButtonFlowTest : FlowTest() {
         setUpDemoBox()
         openPicker(R.string.phone_books)
         notNowForContacts()
-        compose.onNode(hasSetTextAction()).performTextInput(NAME)
+        compose.onNode(searchField()).performTextInput(NAME)
         compose.onNode(labelled(text(R.string.picker_call, NAME))).performClick()
 
         // The dialer, following the call – no green button pressed.

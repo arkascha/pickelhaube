@@ -11,6 +11,11 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -19,6 +24,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import org.rustygnome.pickelhaube.tr064.DialingCodes
+import org.rustygnome.pickelhaube.ui.NUMBER_FIELD_TAG
 import org.rustygnome.pickelhaube.ui.deviceCountryIso
 import org.rustygnome.pickelhaube.ui.groupedNumber
 import org.rustygnome.pickelhaube.ui.phoneNumberFormat
@@ -46,6 +52,18 @@ abstract class FlowTest {
         compose.waitUntilAtLeastOneExists(hasText(text, substring = true), timeoutMillis)
 
     protected fun awaitText(@StringRes id: Int) = awaitText(text(id))
+
+    /** The search field of the list shown – not the number field above it, which stays. */
+    protected fun searchField(): SemanticsMatcher = hasSetTextAction() and !hasTestTag(NUMBER_FIELD_TAG)
+
+    /** A row of the list shown with [text] – not the number field or the suggestion with the same number. */
+    protected fun listRow(text: String): SemanticsMatcher =
+        hasText(text, substring = true) and SemanticsMatcher.keyIsDefined(SemanticsActions.OnLongClick) and !hasSetTextAction()
+
+    /** Waits for [text] in the list shown, scrolled to: below the number field there is room for a few rows only. */
+    protected fun awaitListItem(text: String) = compose.waitUntil(TIMEOUT_MILLIS) {
+        runCatching { compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text, substring = true)) }.isSuccess
+    }
 
     /** Waits until a node matching [matcher] is shown. */
     protected fun awaitNode(matcher: SemanticsMatcher, timeoutMillis: Long = TIMEOUT_MILLIS) =
