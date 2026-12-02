@@ -60,6 +60,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import org.rustygnome.pickelhaube.R
 import org.rustygnome.pickelhaube.shortcut.LauncherShortcuts
 import org.rustygnome.pickelhaube.ui.theme.TextRoles
@@ -491,19 +493,29 @@ private fun ContactRow(
         ) {
             InitialsCircle(contact.name)
             Spacer(Modifier.width(4.dp))
-            Text(
-                contact.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
+            // The book beside the name while both fit on one line; otherwise (a long name, a large font)
+            // below it – so the name wraps between its words, not inside one, and the book stays readable.
+            NameAndBook(
+                name = {
+                    Text(
+                        contact.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+                },
+                book = if (!showBook) null else {
+                    {
+                        Text(
+                            bookLabel(contact.book),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                },
                 modifier = Modifier.weight(1f),
             )
-            if (showBook) {
-                Text(
-                    bookLabel(contact.book),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
         val show = LocalNumberDisplay.current
         contact.numbers.forEach { n ->
@@ -548,14 +560,75 @@ private fun ContactRow(
                         )
                         Spacer(Modifier.width(12.dp))
                     }
-                    Text(show(n.number), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    Text(
-                        numberTypeLabel(n.type),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    NumberAndType(
+                        number = { Text(show(n.number), style = MaterialTheme.typography.bodyLarge) },
+                        type = {
+                            Text(
+                                numberTypeLabel(n.type),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
                     )
                 }
                 NumberActionsMenu(expanded = menu, actions = numberActions, onDismiss = { menu = false })
+            }
+        }
+    }
+}
+
+/**
+ * [number] at the left, [type] at the right end of the line – in line with the book above it. The type
+ * takes at most a third of the line (cut short with "…"), the number the rest, wrapping at its spaces.
+ */
+@Composable
+private fun NumberAndType(number: @Composable () -> Unit, type: @Composable () -> Unit, modifier: Modifier = Modifier) {
+    Layout(
+        contents = listOf(number, type),
+        modifier = modifier,
+    ) { (numbers, types), constraints ->
+        val width = constraints.maxWidth
+        val gap = 8.dp.roundToPx()
+        val typePlaced = types.first().measure(Constraints(maxWidth = width / 3))
+        val numberPlaced = numbers.first().measure(Constraints(maxWidth = (width - typePlaced.width - gap).coerceAtLeast(0)))
+        val height = maxOf(numberPlaced.height, typePlaced.height)
+        layout(width, height) {
+            numberPlaced.place(0, (height - numberPlaced.height) / 2)
+            typePlaced.place(width - typePlaced.width, (height - typePlaced.height) / 2)
+        }
+    }
+}
+
+/**
+ * [name] with [book] at the right end of the same line, if both fit; else [book] on a line of its own
+ * below [name]. Without a book, just the name.
+ */
+@Composable
+private fun NameAndBook(name: @Composable () -> Unit, book: (@Composable () -> Unit)?, modifier: Modifier = Modifier) {
+    Layout(
+        contents = listOf(name, book ?: {}),
+        modifier = modifier,
+    ) { (names, books), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val width = constraints.maxWidth
+        val gap = 8.dp.roundToPx()
+        val bookPlaced = books.firstOrNull()?.measure(loose)
+        val nameAlone = names.first().measure(loose)
+        if (bookPlaced == null) {
+            layout(width, nameAlone.height) { nameAlone.place(0, 0) }
+        } else if (nameAlone.width + gap + bookPlaced.width <= width) {
+            val height = maxOf(nameAlone.height, bookPlaced.height)
+            layout(width, height) {
+                nameAlone.place(0, (height - nameAlone.height) / 2)
+                bookPlaced.place(width - bookPlaced.width, (height - bookPlaced.height) / 2)
+            }
+        } else {
+            layout(width, nameAlone.height + bookPlaced.height) {
+                nameAlone.place(0, 0)
+                bookPlaced.place(0, nameAlone.height)
             }
         }
     }
