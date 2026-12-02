@@ -85,7 +85,7 @@ internal class SuggestionIndex(
     /**
      * What [typed] may be heading for, best first:
      * 1. numbers starting with it – as written, or in the box' national form ("+49 30 123…" for "030 1…"),
-     * 2. names whose letters are on the keys typed, from the start of a word ("5266" → "Anna", "Muster, Anna"),
+     * 2. names whose letters are on the keys typed, from the start of a word ("2662" → "Anna", "Muster, Anna"),
      * 3. numbers containing it elsewhere.
      * Within each, numbers called recently come first, the latest call first; then by name.
      * [checkCancelled] is called now and then on the way: it may throw to break off a search no longer wanted.

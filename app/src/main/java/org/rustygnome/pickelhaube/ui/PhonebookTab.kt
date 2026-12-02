@@ -671,7 +671,7 @@ private fun PhonebookContact.matches(query: String, key: (String) -> String): Bo
     val q = query.trim()
     if (q.isEmpty()) return true
     if (name.contains(q, ignoreCase = true)) return true
-    // Digits as typed on the keypad: also the names whose letters are on those keys ("5266" → "Anna").
+    // Digits as typed on the keypad: also the names whose letters are on those keys ("2662" → "Anna").
     if (q.all { it in '2'..'9' } && nameMatches(name, q)) return true
     return numbers.any { numberMatches(it.number, q, key) }
 }
