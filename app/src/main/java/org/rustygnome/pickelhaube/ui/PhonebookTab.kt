@@ -2,7 +2,6 @@ package org.rustygnome.pickelhaube.ui
 
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material.icons.filled.ArrowDropDown
 import android.Manifest
@@ -62,6 +61,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
 import org.rustygnome.pickelhaube.R
 import org.rustygnome.pickelhaube.shortcut.LauncherShortcuts
 import org.rustygnome.pickelhaube.ui.theme.TextRoles
@@ -291,7 +292,8 @@ fun PhonebookTab(
                         val copy = onlineCopies.firstOrNull { it.entry.bookId == contact.bookId && it.entry.uid == contact.uid }
                         ContactRow(
                             contact,
-                            showBook = phonebooks.size > 1,
+                            // Which book: only while all of them are shown, not with one chosen.
+                            showBook = phonebooks.size > 1 && onlyBook == null,
                             onCall = onCall?.let { call -> { n: PhonebookNumber -> call(contact.name, n.number) } },
                             callEnabled = callEnabled,
                             onPick = { n ->
@@ -348,19 +350,23 @@ private fun PhonebookChoice(books: List<Phonebook>, shown: String?, onChoose: (S
             )
             Icon(Icons.Default.ArrowDropDown, contentDescription = null)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(all, fontWeight = if (shown == null) FontWeight.Bold else null) },
-                onClick = { open = false; onChoose(null) },
-            )
+        val scroll = rememberScrollState()
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            scrollState = scroll,
+            shape = ChoiceMenuShape,
+            containerColor = choiceMenuColor(),
+            shadowElevation = CHOICE_MENU_SHADOW,
+            border = choiceMenuBorder(),
+            modifier = Modifier.choiceMenuScrollHints(scroll),
+        ) {
+            ChoiceMenuItem(all, chosen = shown == null, icon = ContactsIcon, onClick = { open = false; onChoose(null) })
             books.forEach { book ->
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            stringResource(R.string.phonebook_chip, bookLabel(book.name), book.contacts.size),
-                            fontWeight = if (book.name == shown) FontWeight.Bold else null,
-                        )
-                    },
+                ChoiceMenuItem(
+                    stringResource(R.string.phonebook_chip, bookLabel(book.name), book.contacts.size),
+                    chosen = book.name == shown,
+                    icon = ContactsIcon,
                     onClick = { open = false; onChoose(book.name) },
                 )
             }
@@ -486,36 +492,32 @@ private fun ContactRow(
 ) {
     val haptics = LocalHapticFeedback.current
     Column(Modifier.padding(vertical = 8.dp)) {
-        // The circle above the numbers' call buttons, the name in line with the numbers.
+        // As in the other lists: the column at the start for the action – here a call button for each
+        // number, none for the contact itself –, then the initials and the name; the book (all of them
+        // shown) on a line of its own below the name, so the two never crowd each other.
         Row(
-            Modifier.padding(start = 8.dp, end = 16.dp),
+            Modifier.padding(start = ROW_START, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Spacer(Modifier.width(ACTION_COLUMN))
             InitialsCircle(contact.name)
-            Spacer(Modifier.width(4.dp))
-            // The book beside the name while both fit on one line; otherwise (a long name, a large font)
-            // below it – so the name wraps between its words, not inside one, and the book stays readable.
-            NameAndBook(
-                name = {
+            Spacer(Modifier.width(NAME_GAP))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    contact.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                )
+                if (showBook) {
                     Text(
-                        contact.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium,
+                        bookLabel(contact.book),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                },
-                book = if (!showBook) null else {
-                    {
-                        Text(
-                            bookLabel(contact.book),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                },
-                modifier = Modifier.weight(1f),
-            )
+                }
+            }
         }
         val show = LocalNumberDisplay.current
         contact.numbers.forEach { n ->
@@ -536,13 +538,8 @@ private fun ContactRow(
                                 }
                             },
                         )
-                        // With a call button, it brings its own room around the symbol.
-                        .padding(
-                            start = if (onCall != null) 4.dp else 16.dp,
-                            end = 16.dp,
-                            top = if (onCall != null) 0.dp else 8.dp,
-                            bottom = if (onCall != null) 0.dp else 8.dp,
-                        ),
+                        .padding(start = ROW_START, end = 16.dp)
+                        .heightIn(min = ACTION_COLUMN),
                 ) {
                     if (onCall != null) {
                         // Several numbers: each button says which one ("Call Anna (Mobile)").
@@ -553,13 +550,17 @@ private fun ContactRow(
                         }
                         CallButton(n.number, whose, enabled = callEnabled) { onCall(n) }
                     } else {
-                        Icon(
-                            Icons.Default.Call,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                        Spacer(Modifier.width(12.dp))
+                        // Picking for something else: just the symbol, in the button's place.
+                        Box(Modifier.width(ACTION_COLUMN), contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Default.Call,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                     }
+                    // The number from below the initials on: the room for it, so a long number (or a large
+                    // font) does not wrap.
                     NumberAndType(
                         number = { Text(show(n.number), style = MaterialTheme.typography.bodyLarge) },
                         type = {
@@ -579,6 +580,15 @@ private fun ContactRow(
         }
     }
 }
+
+/** Start of a contact's rows, as a list item's. */
+private val ROW_START = 16.dp
+
+/** The column for a number's call button – the contact's own row leaves it empty. */
+private val ACTION_COLUMN = 48.dp
+
+/** Between the initials and the name, as in a list item. */
+private val NAME_GAP = 16.dp
 
 /**
  * [number] at the left, [type] at the right end of the line – in line with the book above it. The type
@@ -602,37 +612,6 @@ private fun NumberAndType(number: @Composable () -> Unit, type: @Composable () -
     }
 }
 
-/**
- * [name] with [book] at the right end of the same line, if both fit; else [book] on a line of its own
- * below [name]. Without a book, just the name.
- */
-@Composable
-private fun NameAndBook(name: @Composable () -> Unit, book: (@Composable () -> Unit)?, modifier: Modifier = Modifier) {
-    Layout(
-        contents = listOf(name, book ?: {}),
-        modifier = modifier,
-    ) { (names, books), constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val width = constraints.maxWidth
-        val gap = 8.dp.roundToPx()
-        val bookPlaced = books.firstOrNull()?.measure(loose)
-        val nameAlone = names.first().measure(loose)
-        if (bookPlaced == null) {
-            layout(width, nameAlone.height) { nameAlone.place(0, 0) }
-        } else if (nameAlone.width + gap + bookPlaced.width <= width) {
-            val height = maxOf(nameAlone.height, bookPlaced.height)
-            layout(width, height) {
-                nameAlone.place(0, (height - nameAlone.height) / 2)
-                bookPlaced.place(width - bookPlaced.width, (height - bookPlaced.height) / 2)
-            }
-        } else {
-            layout(width, nameAlone.height + bookPlaced.height) {
-                nameAlone.place(0, 0)
-                bookPlaced.place(0, nameAlone.height)
-            }
-        }
-    }
-}
 
 /**
  * List position for [letter]: the first entry with that letter, else the first entry of the
