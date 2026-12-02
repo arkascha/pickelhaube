@@ -71,6 +71,7 @@
     <string name="phonebook_empty_headline">Noch kein einziger Name.</string>
     <string name="phonebook_no_match">Keine passenden Kontakte.</string>
     <string name="phonebook_no_match_headline">Überall gesucht.</string>
+    <string name="list_no_match">Hier passt nichts zu „%1$s“.</string>
     <string name="phonebook_none_enabled">Keine Telefonbücher eingeschaltet. Du kannst sie in den Einstellungen einschalten.</string>
     <string name="device_contacts_question_title">Kontakte dieses Telefons einbeziehen?</string>
     <string name="device_contacts_question_text">Pickelhaube kann zusätzlich zu den Telefonbüchern der FRITZ!\u2060Box auch die auf diesem Telefon gespeicherten Kontakte anzeigen. Dafür fragt Android nach dem Zugriff auf deine Kontakte – sie verlassen das Telefon nie. Du kannst das später in den Einstellungen ändern.</string>

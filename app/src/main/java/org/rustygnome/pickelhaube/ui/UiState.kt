@@ -181,7 +181,10 @@ data class UiState(
     /** The call deflection the quick settings tile switches for the box in use, as chosen (null: not chosen). */
     val tileDeflection: Int? = null,
     val pickerTab: PickerTab = PickerTab.RECENT,
-    /** What the phone books' search starts with when the lists are opened: the number being typed, if any. */
+    /**
+     * What filtered the list a number was just taken from ([listFilter] then): back on the list, it is
+     * there again (see [PickerPart.reopen]).
+     */
     val pickerSearch: String = "",
     /** Choosing the number for a speed dial in the phone books tab. */
     val assigningSpeedDial: SpeedDialAssignment? = null,
@@ -298,6 +301,13 @@ fun UiState.withoutBoxData(keepPhones: Boolean = false): UiState = copy(
 /** The FritzBox in use, if any. */
 val UiState.activeProfile: BoxProfile?
     get() = profiles.firstOrNull { it.id == activeProfileId }
+
+/**
+ * What filters the list of the tab shown: what is typed into the number field – digits or letters –,
+ * not a number taken from a list, a suggestion or a speed dial (that is no search).
+ */
+val UiState.listFilter: String
+    get() = if (number.isNotEmpty() && number == typedNumber) number else ""
 
 /** This phone's speed dials, if switched on. */
 val UiState.usablePhoneSpeedDials: List<SpeedDial>

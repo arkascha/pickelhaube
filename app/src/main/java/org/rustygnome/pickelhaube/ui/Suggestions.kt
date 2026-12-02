@@ -12,6 +12,9 @@ data class Suggestion(val name: String?, val number: String)
 /** Typed less than this, nothing is suggested: too many would match. */
 internal const val SUGGEST_MIN_LENGTH = 3
 
+/** Letters typed: fewer than this, nothing is suggested. */
+internal const val SUGGEST_MIN_LETTERS = 2
+
 /** At most this many suggestions. */
 internal const val SUGGEST_MAX = 8
 
@@ -91,6 +94,7 @@ internal class SuggestionIndex(
      * [checkCancelled] is called now and then on the way: it may throw to break off a search no longer wanted.
      */
     fun suggest(typed: String, checkCancelled: () -> Unit = {}): List<Suggestion> {
+        if (typed.any(Char::isLetter)) return byName(typed, checkCancelled)
         val wanted = FritzDialer.sanitizeNumber(typed)
         if (wanted.length < SUGGEST_MIN_LENGTH) return emptyList()
         val byName = wanted.all { it in '2'..'9' }
@@ -115,8 +119,37 @@ internal class SuggestionIndex(
             .map { it.second.suggestion }
     }
 
+    /**
+     * Letters typed – a name searched for in a list's search, then the keypad opened: the names containing
+     * them, those with a word starting with them first; within each, numbers called recently first.
+     */
+    private fun byName(typed: String, checkCancelled: () -> Unit): List<Suggestion> {
+        val wanted = typed.trim()
+        if (wanted.length < SUGGEST_MIN_LETTERS) return emptyList()
+        val found = ArrayList<Pair<Int, Entry>>()
+        entries.forEachIndexed { i, e ->
+            if (i % CANCEL_CHECK_EVERY == 0) checkCancelled()
+            val name = e.suggestion.name ?: return@forEachIndexed
+            val rank = when {
+                name.split(WORD_GAP).any { it.startsWith(wanted, ignoreCase = true) } -> 0
+                name.contains(wanted, ignoreCase = true) -> 1
+                else -> return@forEachIndexed
+            }
+            found += rank to e
+        }
+        return found
+            .sortedWith(
+                compareBy<Pair<Int, Entry>> { it.first }
+                    .thenByDescending { it.second.lastCall ?: Long.MIN_VALUE }
+                    .thenBy { it.second.suggestion.name?.lowercase() },
+            )
+            .take(SUGGEST_MAX)
+            .map { it.second.suggestion }
+    }
+
     private companion object {
         const val CANCEL_CHECK_EVERY = 512
+        val WORD_GAP = Regex("[^\\p{L}\\p{N}]+")
     }
 }
 

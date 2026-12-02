@@ -37,8 +37,6 @@ internal class PickerPart(
             it.opening(Page.PICKER).copy(
                 pickerTab = tab,
                 recentsMissedOnly = missedOnly,
-                // Digits typed on the keypad go along into the phone books' search ("2662" finds "Anna").
-                pickerSearch = it.number.takeIf { n -> n.isNotEmpty() && n == it.typedNumber }.orEmpty(),
                 // Opened anew: at the top of its lists, without the search of the last time.
                 pickerSession = it.pickerSession + 1,
                 backToPicker = false,
@@ -56,8 +54,16 @@ internal class PickerPart(
         if (state.value.deviceContacts == null) loadDeviceContacts()
     }
 
-    /** "Back" in the dialer after a number was picked: the picker again, as it was left – nothing read anew. */
-    fun reopen() = state.update { it.opening(Page.PICKER).copy(backToPicker = false) }
+    /**
+     * "Back" in the dialer after a number was picked: the picker again, as it was left – nothing read anew,
+     * and filtered as it was: what was typed is back in the number field, in place of the number taken.
+     */
+    fun reopen() = state.update {
+        val search = it.pickerSearch
+        it.opening(Page.PICKER).copy(backToPicker = false).let { s ->
+            if (search.isEmpty()) s else s.copy(number = search, typedNumber = search, numberLabel = null, fieldCursor = FieldCursor(search, search.length))
+        }
+    }
 
     /** The app was left (not just turned): coming back, "back" no longer leads to the picker left before. */
     fun onLeftApp() = state.update { it.copy(backToPicker = false) }
@@ -90,7 +96,7 @@ internal class PickerPart(
     /** A number was tapped in the picker (recent calls or phone books): put it into the dialer and go back. */
     fun pickNumber(number: String) {
         if (state.value.addingToWidget) return widget.add(nameFor(number).orEmpty(), number)
-        state.update { it.closing(Page.PICKER).copy(number = number, numberLabel = null, backToPicker = true) }
+        state.update { it.closing(Page.PICKER).copy(number = number, numberLabel = null, backToPicker = true, pickerSearch = it.listFilter) }
     }
 
     /** A contact's number was tapped in the phone books: for the dialer, or for the speed dial being set up. */

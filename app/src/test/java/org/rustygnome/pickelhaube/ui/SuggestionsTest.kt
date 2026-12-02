@@ -108,4 +108,15 @@ class SuggestionsTest {
         assertEquals(stop, thrown)
         assertEquals(2, checks)
     }
+
+    @Test
+    fun `letters find names, a word starting with them first`() {
+        assertEquals(listOf(Suggestion("Anna Muster", "030 1234567")), suggest("ann"))
+        assertEquals(listOf(Suggestion("Bernd Krause", "+49 171 2345678")), suggest("kra"))
+        // Inside a word, too.
+        assertEquals(listOf(Suggestion("Anna Muster", "030 1234567")), suggest("uste"))
+        // "Müller" starts with it, "Muster" has no "mül" at all.
+        assertEquals(listOf(Suggestion("Jörg Müller", "0221 998877")), suggest("mül"))
+        assertEquals(emptyList<Suggestion>(), suggest("a"))
+    }
 }

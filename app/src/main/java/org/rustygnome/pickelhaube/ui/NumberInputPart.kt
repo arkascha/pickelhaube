@@ -60,9 +60,13 @@ internal class NumberInputPart(private val host: DialerHost, private val widget:
             state.update { it.copy(fieldCursor = FieldCursor(it.number, start, end)) }
             return
         }
-        val kept = text.filter { it.isDigit() || it in DIALLABLE }
+        // With a list shown the field is its search, typed on the keyboard: letters too. On the keypad
+        // only what can be dialled.
+        val search = shown.page == Page.PICKER
+        val keep = { c: Char -> if (search) c != '\n' else c.isDigit() || c in DIALLABLE }
+        val kept = text.filter(keep)
         // Where the cursor was, counted in what is kept.
-        val at = text.take(end.coerceIn(0, text.length)).count { it.isDigit() || it in DIALLABLE }
+        val at = text.take(end.coerceIn(0, text.length)).count(keep)
         state.update {
             it.copy(number = kept, typedNumber = kept, fieldCursor = FieldCursor(kept, at), numberLabel = null, backToPicker = false)
         }
@@ -71,7 +75,7 @@ internal class NumberInputPart(private val host: DialerHost, private val widget:
     /** A phone of the box was tapped in the picker: its internal number into the dialer, with its name as the field's label. */
     fun pickInternalPhone(number: String, label: String) {
         if (state.value.addingToWidget) return widget.add(label, number)
-        state.update { it.closing(Page.PICKER).copy(number = number, numberLabel = UiText.Raw(label), backToPicker = true) }
+        state.update { it.closing(Page.PICKER).copy(number = number, numberLabel = UiText.Raw(label), backToPicker = true, pickerSearch = it.listFilter) }
     }
 
     /** A suggestion was tapped: its number into the dialer, with whose it is as the field's label. */
@@ -200,6 +204,7 @@ internal class NumberInputPart(private val host: DialerHost, private val widget:
             numberLabel = uiText(R.string.dialer_speed_dial_label, speedDial.slot, speedDial.name),
             // Taken in the picker's speed dial tab: "back" leads there again; a long press in the dialer has none behind it.
             backToPicker = it.isOpen(Page.PICKER),
+            pickerSearch = if (it.isOpen(Page.PICKER)) it.listFilter else it.pickerSearch,
         )
     }
 }

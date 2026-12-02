@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.runtime.remember
 import org.rustygnome.pickelhaube.R
 import org.rustygnome.pickelhaube.tr064.FritzDialer
 import org.rustygnome.pickelhaube.tr064.InternalPhone
@@ -26,6 +27,8 @@ import org.rustygnome.pickelhaube.tr064.InternalPhone
  */
 @Composable
 fun InternalPhonesTab(
+    /** What is typed into the number field: only the phones matching it (see [entryMatches]). */
+    filter: String = "",
     phones: List<InternalPhone>,
     busy: Boolean,
     onPick: (number: String, name: String) -> Unit,
@@ -41,8 +44,16 @@ fun InternalPhonesTab(
         else Message(stringResource(R.string.internal_none), MascotPose.PUZZLED)
         return
     }
+    val allPhones = stringResource(R.string.internal_all_phones)
+    val shown = remember(phones, filter) {
+        phones.filter { entryMatches(filter, it.name.ifEmpty { allPhones }, listOf(it.number), key = { n -> n }) }
+    }
+    if (shown.isEmpty()) {
+        Message(stringResource(R.string.list_no_match, filter.trim()), MascotPose.SEARCHING, stringResource(R.string.phonebook_no_match_headline))
+        return
+    }
     LazyColumn(Modifier.fillMaxSize(), state = rememberLazyListState()) {
-        items(phones, key = { it.number }) { phone ->
+        items(shown, key = { it.number }) { phone ->
             val name = phone.name.ifEmpty { stringResource(R.string.internal_all_phones) }
             val kind = stringResource(
                 when (phone.kind) {

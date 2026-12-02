@@ -4,6 +4,7 @@ import org.rustygnome.pickelhaube.ui.onlineCopies
 import org.rustygnome.pickelhaube.ui.boxesToAsk
 import org.rustygnome.pickelhaube.ui.Page
 import org.rustygnome.pickelhaube.ui.PickerTab
+import org.rustygnome.pickelhaube.ui.listFilter
 import androidx.compose.runtime.Composable
 import org.rustygnome.pickelhaube.ui.LocalNameHues
 import org.rustygnome.pickelhaube.ui.nameHues
@@ -304,12 +305,16 @@ class MainActivity : ComponentActivity() {
                                 val session = shown.pickerSession
                                 // Opened anew: what was kept of the last time is let go.
                                 LaunchedEffect(session) { if (session > 1) PickerTab.entries.forEach { pickerStates.removeState("picker-${session - 1}-${it.name}") } }
+                                // What is typed into the number field filters the list shown; picking for a widget there is
+                                // no number field – the phone books then have a search of their own.
+                                val listFilter = if (shown.addingToWidget) null else shown.listFilter
                                 val lists: @Composable (PickerTab) -> Unit = { tab ->
                                     // Each list its own: two are shown at once while sliding from one to the other.
                                     pickerStates.SaveableStateProvider("picker-$session-${tab.name}") {
                                         when (tab) {
                                             PickerTab.RECENT -> {
                                                 RecentsTab(
+                                                    filter = listFilter.orEmpty(),
                                                     boxCalls = shown.boxCalls,
                                                     boxCallsLoaded = shown.boxCallsLoaded,
                                                     newSince = shown.newCallsSince,
@@ -343,7 +348,7 @@ class MainActivity : ComponentActivity() {
                                             }
                                             PickerTab.PHONEBOOKS -> {
                                                 PhonebookTab(
-                                                    initialQuery = shown.pickerSearch,
+                                                    filter = listFilter,
                                                     // Possibly read only for the box' speed dials: then not shown here.
                                                     routerBooks = if (routerBooksEnabled) shown.phonebooks else emptyList(),
                                                     routerBooksEnabled = routerBooksEnabled,
@@ -374,6 +379,7 @@ class MainActivity : ComponentActivity() {
                                             }
                                             PickerTab.SPEED_DIALS -> {
                                                 SpeedDialTab(
+                                                    filter = listFilter.orEmpty(),
                                                     phoneSpeedDials = shown.phoneSpeedDials.takeIf { shown.phoneSpeedDialsEnabled },
                                                     boxSpeedDials = boxSpeedDials.takeIf { boxSpeedDialsEnabled },
                                                     boxName = shown.activeProfile?.name,
@@ -393,6 +399,7 @@ class MainActivity : ComponentActivity() {
                                             }
                                             PickerTab.INTERNAL -> {
                                                 InternalPhonesTab(
+                                                    filter = listFilter.orEmpty(),
                                                     phones = shown.internalPhones,
                                                     busy = shown.busy,
                                                     onPick = viewModel.numberInput::pickInternalPhone,

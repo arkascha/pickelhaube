@@ -53,8 +53,8 @@ abstract class FlowTest {
 
     protected fun awaitText(@StringRes id: Int) = awaitText(text(id))
 
-    /** The search field of the list shown – not the number field above it, which stays. */
-    protected fun searchField(): SemanticsMatcher = hasSetTextAction() and !hasTestTag(NUMBER_FIELD_TAG)
+    /** The search of the list shown: the number field above it, typed into on the keyboard there. */
+    protected fun searchField(): SemanticsMatcher = hasSetTextAction() and hasTestTag(NUMBER_FIELD_TAG)
 
     /** A row of the list shown with [text] – not the number field or the suggestion with the same number. */
     protected fun listRow(text: String): SemanticsMatcher =

@@ -79,6 +79,7 @@
     <string name="phonebook_empty_headline">Not a single name yet.</string>
     <string name="phonebook_no_match">No matching contacts.</string>
     <string name="phonebook_no_match_headline">Searched high and low.</string>
+    <string name="list_no_match">Nothing here matches “%1$s”.</string>
     <string name="phonebook_none_enabled">No phone books are switched on. You can switch them on in the settings.</string>
     <string name="device_contacts_question_title">Include this phone’s contacts?</string>
     <string name="device_contacts_question_text">Pickelhaube can also show the contacts stored on this phone next to the FRITZ!\u2060Box phone books. For that, Android asks for access to your contacts – they never leave the phone. You can change this later in the settings.</string>

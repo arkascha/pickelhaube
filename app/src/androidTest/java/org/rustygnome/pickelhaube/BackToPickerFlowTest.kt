@@ -3,6 +3,7 @@ package org.rustygnome.pickelhaube
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextClearance
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Test
@@ -34,14 +35,15 @@ class BackToPickerFlowTest : FlowTest() {
         compose.onNode(searchField() and hasText(SEARCH)).assertExists()
         compose.onNode(listRow(shown(NUMBER))).assertExists()
 
-        // Back from there: the dialer, with the number picked.
+        // Back from there: the dialer – with the search typed, not the number given up on.
         back()
-        awaitText(GROUPED)
+        awaitTab(R.string.tab_keypad)
+        compose.onNode(searchField() and hasText(SEARCH)).assertExists()
 
-        // Picked once more, then changed by hand: "back" leaves the app.
+        // Picked once more, then changed by hand: "back" leaves the app. (With the search still typed, the
+        // suggestions stand where the tabs are: cleared first.)
+        compose.onNode(searchField()).performTextClearance()
         openPicker(R.string.phone_books)
-        // Opened anew: without the search of the last time.
-        compose.onNode(searchField() and hasText(SEARCH)).assertDoesNotExist()
         compose.onNode(searchField()).performTextInput(SEARCH)
         awaitText(shown(NUMBER))
         compose.onNode(listRow(shown(NUMBER))).performClick()

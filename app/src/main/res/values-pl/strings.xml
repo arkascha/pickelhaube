@@ -71,6 +71,7 @@
     <string name="phonebook_empty_headline">Jeszcze żadnego kontaktu.</string>
     <string name="phonebook_no_match">Brak pasujących kontaktów.</string>
     <string name="phonebook_no_match_headline">Szukano wszędzie.</string>
+    <string name="list_no_match">Nic tu nie pasuje do „%1$s”.</string>
     <string name="phonebook_none_enabled">Żadna książka telefoniczna nie jest włączona. Możesz je włączyć w ustawieniach.</string>
     <string name="device_contacts_question_title">Uwzględnić kontakty z tego telefonu?</string>
     <string name="device_contacts_question_text">Pickelhaube może też pokazywać kontakty zapisane na tym telefonie obok książek telefonicznych FRITZ!\u2060Box. W tym celu Android poprosi o dostęp do Twoich kontaktów – nigdy nie opuszczają telefonu. Możesz to później zmienić w ustawieniach.</string>

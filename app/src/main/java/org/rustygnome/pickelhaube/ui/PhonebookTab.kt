@@ -128,10 +128,14 @@ fun PhonebookTab(
     /** Ask now whether to include the phone's contacts (feature off, not declined for good). */
     askForDeviceContacts: Boolean,
     onDeviceContactsAnswer: (DeviceContactsAnswer) -> Unit,
-    /** What the search starts with: the number typed on the keypad before the lists were opened. */
-    initialQuery: String = "",
+    /**
+     * What is typed into the dialer's number field, which filters this list; null: there is none (picking
+     * for a widget) – then the list has a search field of its own.
+     */
+    filter: String? = null,
 ) {
-    var query by rememberSaveable { mutableStateOf(initialQuery) }
+    var ownQuery by rememberSaveable { mutableStateOf("") }
+    val query = filter ?: ownQuery
     // The phone book shown alone, by name; null: all of them.
     var shownBook by rememberSaveable { mutableStateOf<String?>(null) }
     // Name and number long-pressed to become a speed dial: choosing its slot.
@@ -220,7 +224,7 @@ fun PhonebookTab(
         // FRITZ!Box books come first, so their entries win over duplicates from "This phone".
         val visible = phonebooks.filter { onlyBook == null || it.name == onlyBook }.flatMap { it.contacts }
         dedupeNumbers(visible, key)
-            .filter { it.matches(query, key) }
+            .filter { c -> entryMatches(query, c.name, c.numbers.map { it.number }, key) }
             // Locale-aware: "Ärzte" sorts with A, not after Z.
             .sortedWith(compareBy(Collator.getInstance()) { it.name })
     }
@@ -229,9 +233,9 @@ fun PhonebookTab(
     val letters = remember(filtered) { filtered.map { indexLetter(it.name) } }
 
     Column(Modifier.fillMaxSize()) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
+        if (filter == null) OutlinedTextField(
+            value = ownQuery,
+            onValueChange = { ownQuery = it },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -240,8 +244,8 @@ fun PhonebookTab(
             placeholder = { Text(stringResource(R.string.phonebook_search), color = TextRoles.placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             trailingIcon = {
-                if (query.isNotEmpty()) {
-                    IconButton(onClick = { query = "" }) {
+                if (ownQuery.isNotEmpty()) {
+                    IconButton(onClick = { ownQuery = "" }) {
                         Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.phonebook_clear_search))
                     }
                 }
@@ -666,12 +670,3 @@ private fun numberTypeLabel(type: String): String = when (type.lowercase()) {
     else -> type.replaceFirstChar { it.uppercase() }
 }
 
-/** Case-insensitive name match; number match ignores spaces, dashes and the like. */
-private fun PhonebookContact.matches(query: String, key: (String) -> String): Boolean {
-    val q = query.trim()
-    if (q.isEmpty()) return true
-    if (name.contains(q, ignoreCase = true)) return true
-    // Digits as typed on the keypad: also the names whose letters are on those keys ("2662" → "Anna").
-    if (q.all { it in '2'..'9' } && nameMatches(name, q)) return true
-    return numbers.any { numberMatches(it.number, q, key) }
-}

@@ -5,6 +5,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import org.rustygnome.pickelhaube.R
+import org.rustygnome.pickelhaube.data.NumberText
 import org.rustygnome.pickelhaube.data.BoxProfile
 import org.rustygnome.pickelhaube.data.SettingsRepository
 import org.rustygnome.pickelhaube.data.SpeedDial
@@ -378,6 +379,8 @@ class DialerViewModel(application: Application) : AndroidViewModel(application) 
      */
     fun dial(withhold: Boolean = false, from: OwnNumber? = null) {
         if (_state.value.noBoxReachable) return
+        // A name searched for in the lists ("anna"): nothing to dial.
+        if (!NumberText.isDialable(_state.value.number)) return
         // Nothing entered: the number dialled last into the field, as on a phone – dialled with the next tap.
         if (_state.value.number.isEmpty()) {
             val last = _state.value.redialNumber

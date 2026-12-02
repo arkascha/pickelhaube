@@ -8,6 +8,12 @@ import org.rustygnome.pickelhaube.tr064.FritzDialer
  */
 object NumberText {
 
+    /**
+     * Whether [text] in the number field is a number to dial, not a search: no letters but the pause
+     * letters a number may hold (p, w, x).
+     */
+    fun isDialable(text: String): Boolean = text.none { it.isLetter() && it.lowercaseChar() !in "pwx" }
+
     /** Digits with the separators used in numbers, on one line; an international "+" or "(" may lead. */
     private val CANDIDATE = Regex("""(?<![\w+])(?:\+|\()?\d[\d  ()./\-–]*\d""")
 

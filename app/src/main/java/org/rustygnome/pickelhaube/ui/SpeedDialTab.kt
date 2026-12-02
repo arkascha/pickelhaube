@@ -59,6 +59,8 @@ import org.rustygnome.pickelhaube.data.SpeedDials
  */
 @Composable
 fun SpeedDialTab(
+    /** What is typed into the number field: only the speed dials matching it (see [entryMatches]). */
+    filter: String = "",
     /** This phone's speed dials; null when switched off in the settings. */
     phoneSpeedDials: List<SpeedDial>?,
     /** The speed dials of the box in use; null when switched off for it. */
@@ -89,9 +91,55 @@ fun SpeedDialTab(
         Message(stringResource(R.string.speed_dial_none_enabled), MascotPose.CLIPBOARD)
         return
     }
+    // Searching: just the speed dials that match – no free slots, nothing to set up.
+    val context = LocalContext.current
+    val countryIso = remember { deviceCountryIso(context) }
+    val searching = filter.isNotBlank()
+    val matching = { dials: List<SpeedDial>? ->
+        dials?.filter { entryMatches(filter, it.name, listOf(it.number), key = { n -> numberKey(n, countryIso, null) }) }
+    }
+    val phoneFound = if (searching) matching(phoneSpeedDials) else phoneSpeedDials
+    val boxFound = if (searching) matching(boxSpeedDials) else boxSpeedDials
+    if (searching && phoneFound.isNullOrEmpty() && boxFound.isNullOrEmpty()) {
+        Message(stringResource(R.string.list_no_match, filter.trim()), MascotPose.SEARCHING, stringResource(R.string.phonebook_no_match_headline))
+        return
+    }
     // This phone's free slots shown one by one (to set one up), or folded into one row.
     var showFree by rememberSaveable { mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxSize(), state = rememberLazyListState()) {
+        if (searching) {
+            listOf(phoneFound to R.string.this_phone, boxFound to null).forEach { (found, title) ->
+                if (found.isNullOrEmpty()) return@forEach
+                item { SectionTitle(title?.let { context.getString(it) } ?: boxName ?: context.getString(R.string.fritzbox), emptyList()) }
+                items(found, key = { "${if (title != null) "phone" else "box"}-${it.slot}" }) { speedDial ->
+                    if (title != null) {
+                        PhoneSlotRow(
+                            slot = speedDial.slot,
+                            speedDial = speedDial,
+                            onPick = onPick,
+                            onCall = onCall,
+                            callEnabled = callEnabled,
+                            onAssign = { onAssign(speedDial.slot) },
+                            onRemove = { onRemove(speedDial.slot) },
+                        )
+                    } else {
+                        val copy = onlineCopies.firstOrNull { c -> c.entry.numbers.any { it.speedDial == speedDial.slot } }
+                        BoxSlotRow(
+                            speedDial = speedDial,
+                            editable = boxEditable,
+                            onPick = onPick,
+                            onCall = onCall,
+                            callEnabled = callEnabled,
+                            onChange = { onAssignBox(speedDial.slot) },
+                            onRemove = { onRemoveBox(speedDial.slot) },
+                            onDeleteCopy = copy?.let { { onDeleteCopy(it) } },
+                        )
+                    }
+                    HorizontalDivider()
+                }
+            }
+            return@LazyColumn
+        }
         if (phoneSpeedDials != null) {
             item {
                 SectionTitle(

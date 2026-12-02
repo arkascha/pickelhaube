@@ -88,6 +88,8 @@ import java.util.Locale
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun RecentsTab(
+    /** What is typed into the number field: only the calls matching it (see [entryMatches]). */
+    filter: String = "",
     boxCalls: List<RecentCall>,
     boxCallsLoaded: Boolean,
     /** The box' missed calls after this time (ms) are marked as new; null: none. */
@@ -208,7 +210,7 @@ fun RecentsTab(
 
         // All calls, or just the missed ones: at the right, above the arrows that say how each call went –
         // on the line of the day's header at the top.
-        val filter = @Composable { modifier: Modifier ->
+        val missedFilter = @Composable { modifier: Modifier ->
             Box(modifier.height(DAY_HEADER_HEIGHT).padding(end = MISSED_FILTER_END), contentAlignment = Alignment.Center) {
                 FilledIconToggleButton(
                     checked = missedOnly,
@@ -224,8 +226,10 @@ fun RecentsTab(
                 }
             }
         }
-        val shown = remember(calls, missedOnly) {
-            if (missedOnly) calls.filter { it.direction == RecentCall.Direction.MISSED } else calls
+        val shown = remember(calls, missedOnly, filter) {
+            val key = { number: String -> numberKey(number, countryIso, dialingCodes) }
+            (if (missedOnly) calls.filter { it.direction == RecentCall.Direction.MISSED } else calls)
+                .filter { entryMatches(filter, it.name, listOf(it.number), key) }
         }
 
         when {
@@ -234,9 +238,13 @@ fun RecentsTab(
             calls.isEmpty() && boxCallsEnabled && !boxCallsLoaded ->
                 Message(stringResource(R.string.recents_load_failed), MascotPose.PUZZLED)
             calls.isEmpty() -> Message(stringResource(R.string.recents_empty), MascotPose.LISTENING, stringResource(R.string.recents_empty_headline))
+            shown.isEmpty() && filter.isNotBlank() -> {
+                missedFilter(Modifier.align(Alignment.End))
+                Message(stringResource(R.string.list_no_match, filter.trim()), MascotPose.SEARCHING, stringResource(R.string.phonebook_no_match_headline))
+            }
             shown.isEmpty() -> {
                 // Still there, to show all calls again.
-                filter(Modifier.align(Alignment.End))
+                missedFilter(Modifier.align(Alignment.End))
                 Message(stringResource(R.string.recents_no_missed), MascotPose.LISTENING, stringResource(R.string.recents_empty_headline))
             }
             else -> {
@@ -295,7 +303,7 @@ fun RecentsTab(
                         }
                     }
                     // Over the list, on the line of the header that stays at the top.
-                    filter(Modifier.align(Alignment.TopEnd))
+                    missedFilter(Modifier.align(Alignment.TopEnd))
                 }
             }
         }

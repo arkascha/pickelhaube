@@ -71,6 +71,7 @@
     <string name="phonebook_empty_headline">Pas encore un seul nom.</string>
     <string name="phonebook_no_match">Aucun contact correspondant.</string>
     <string name="phonebook_no_match_headline">Cherché partout.</string>
+    <string name="list_no_match">Rien ici ne correspond à « %1$s ».</string>
     <string name="phonebook_none_enabled">Aucun répertoire n’est activé. Vous pouvez les activer dans les paramètres.</string>
     <string name="device_contacts_question_title">Inclure les contacts de ce téléphone ?</string>
     <string name="device_contacts_question_text">Pickelhaube peut aussi afficher les contacts enregistrés sur ce téléphone à côté des répertoires de la FRITZ!\u2060Box. Pour cela, Android demande l’accès à vos contacts – ils ne quittent jamais le téléphone. Vous pourrez modifier ce choix plus tard dans les paramètres.</string>

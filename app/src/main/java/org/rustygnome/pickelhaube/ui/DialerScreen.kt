@@ -55,6 +55,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import org.rustygnome.pickelhaube.data.NumberText
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.focus.focusProperties
@@ -318,26 +324,38 @@ fun DialerScreen(
                 val codes = state.activeProfile?.dialingCodes
                 val grouping = remember(codes) { NumberGrouping(phoneNumberFormat(deviceCountryIso(fieldContext), codes)) }
                 val cursor = state.cursor
-                // A list opened while the cursor was in the field: let go of it.
+                // Another tab: the cursor (and the keyboard of a list's search) let go of.
                 val focus = LocalFocusManager.current
-                LaunchedEffect(tab != null) { if (tab != null) focus.clearFocus() }
-                InterceptPlatformTextInput(interceptor = { _, _ -> awaitCancellation() }) {
+                LaunchedEffect(tab) { focus.clearFocus() }
+                // On the keypad its keys type into the field, so no keyboard comes up; with a list shown the
+                // field is that list's search, typed on the keyboard.
+                val searching by rememberUpdatedState(tab != null)
+                InterceptPlatformTextInput(interceptor = { request, next -> if (searching) next.startInputMethod(request) else awaitCancellation() }) {
                     OutlinedTextField(
                         value = TextFieldValue(state.number, TextRange(cursor.first, cursor.last)),
                         onValueChange = { onFieldChange(it.text, it.selection.min, it.selection.max) },
                         // Told apart from a list's search field below it in the tests.
                         modifier = Modifier
                             .fillMaxWidth()
-                            .testTag(NUMBER_FIELD_TAG)
-                            // With a list shown there are no keys to type at a cursor: the field takes none.
-                            .focusProperties { canFocus = tab == null },
+                            .testTag(NUMBER_FIELD_TAG),
                         singleLine = true,
                         visualTransformation = grouping,
                         // Never on two lines (long translation, large font): rather cut off with "…".
                         // After a speed dial it says which one, and whose number it is.
+                        // With a list shown: what the field is for there.
+                        leadingIcon = if (tab != null) {
+                            { Icon(Icons.Default.Search, contentDescription = null) }
+                        } else null,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
                         label = {
                             Text(
-                                state.numberLabel?.asString() ?: state.matchedName ?: stringResource(R.string.dialer_number_label),
+                                // With a list shown, empty or typed into: its search.
+                                if (tab != null && (state.number.isEmpty() || state.number == state.typedNumber)) {
+                                    stringResource(R.string.phonebook_search)
+                                } else {
+                                    state.numberLabel?.asString() ?: state.matchedName ?: stringResource(R.string.dialer_number_label)
+                                },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -495,6 +513,8 @@ fun DialerScreen(
                             enabled = !state.busy && !state.noBoxReachable && (
                                 redial ||
                                     FritzDialer.sanitizeNumber(state.number).isNotEmpty() &&
+                                    // A name searched for ("anna") is nothing to dial.
+                                    NumberText.isDialable(state.number) &&
                                     FritzDialer.splitExtension(state.number).number != state.callUnderway
                                 ),
                             color = CallGreen,
