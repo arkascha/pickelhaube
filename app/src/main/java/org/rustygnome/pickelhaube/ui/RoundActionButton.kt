@@ -25,6 +25,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -38,6 +39,8 @@ internal fun RoundActionButton(
     enabled: Boolean,
     color: Color,
     menu: List<Pair<String, () -> Unit>> = emptyList(),
+    /** Smaller where room is short (a phone turned). */
+    size: Dp = 68.dp,
     icon: @Composable () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -48,7 +51,7 @@ internal fun RoundActionButton(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(68.dp)
+                .size(size)
                 .clip(CircleShape)
                 .background(container)
                 .combinedClickable(

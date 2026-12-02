@@ -40,7 +40,15 @@ internal val PICKER_MAX_WIDTH = 720.dp
  * the keypad). The box' missed calls not looked at yet are counted on "Recent", where they are.
  */
 @Composable
-internal fun MainTabs(selected: PickerTab?, onSelect: (PickerTab?) -> Unit, showInternal: Boolean, newMissedCalls: Int) {
+internal fun MainTabs(
+    selected: PickerTab?,
+    onSelect: (PickerTab?) -> Unit,
+    showInternal: Boolean,
+    newMissedCalls: Int,
+    /** Where height is short (a phone turned): each title on one line, smaller if it must be. */
+    oneLine: Boolean = false,
+) {
+    val lines = if (oneLine) 1 else 2
     // The keypad first (index 0), then the lists in their order.
     val index = when (selected) {
         null -> 0
@@ -50,19 +58,19 @@ internal fun MainTabs(selected: PickerTab?, onSelect: (PickerTab?) -> Unit, show
         PickerTab.INTERNAL -> if (showInternal) 4 else 0
     }
     PrimaryTabRow(selectedTabIndex = index) {
-        PickerTabItem(selected == null, R.string.tab_keypad, DialpadIcon, { onSelect(null) })
-        PickerTabItem(selected == PickerTab.RECENT, R.string.picker_tab_recent, HistoryIcon, { onSelect(PickerTab.RECENT) }, newMissedCalls)
-        PickerTabItem(selected == PickerTab.SPEED_DIALS, R.string.speed_dial, Icons.Default.Star, { onSelect(PickerTab.SPEED_DIALS) })
-        PickerTabItem(selected == PickerTab.PHONEBOOKS, R.string.phone_books, ContactsIcon, { onSelect(PickerTab.PHONEBOOKS) })
+        PickerTabItem(selected == null, R.string.tab_keypad, DialpadIcon, { onSelect(null) }, lines = lines)
+        PickerTabItem(selected == PickerTab.RECENT, R.string.picker_tab_recent, HistoryIcon, { onSelect(PickerTab.RECENT) }, newMissedCalls, lines)
+        PickerTabItem(selected == PickerTab.SPEED_DIALS, R.string.speed_dial, Icons.Default.Star, { onSelect(PickerTab.SPEED_DIALS) }, lines = lines)
+        PickerTabItem(selected == PickerTab.PHONEBOOKS, R.string.phone_books, ContactsIcon, { onSelect(PickerTab.PHONEBOOKS) }, lines = lines)
         if (showInternal) {
-            PickerTabItem(selected == PickerTab.INTERNAL, R.string.picker_tab_internal, Icons.Default.Home, { onSelect(PickerTab.INTERNAL) })
+            PickerTabItem(selected == PickerTab.INTERNAL, R.string.picker_tab_internal, Icons.Default.Home, { onSelect(PickerTab.INTERNAL) }, lines = lines)
         }
     }
 }
 
 /**
- * One tab: icon and title – [badge] a count on the icon. The title is never cut off: it wraps onto a
- * second line and, if a word still does not fit (long translation, large font), gets smaller.
+ * One tab: icon and title – [badge] a count on the icon. The title is never cut off: it wraps onto up to
+ * [lines] lines and, if it still does not fit (long translation, large font), gets smaller.
  */
 @Composable
 internal fun PickerTabItem(
@@ -71,6 +79,7 @@ internal fun PickerTabItem(
     icon: ImageVector,
     onClick: () -> Unit,
     badge: Int = 0,
+    lines: Int = 2,
 ) {
     // At least the height a finger needs, with the small titles too.
     Tab(selected = selected, onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -85,7 +94,9 @@ internal fun PickerTabItem(
             BasicText(
                 stringResource(title),
                 style = style.copy(color = LocalContentColor.current, textAlign = TextAlign.Center),
-                maxLines = 2,
+                maxLines = lines,
+                // On one line the whole title, smaller – not just its first word.
+                softWrap = lines > 1,
                 autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize),
                 modifier = Modifier.padding(top = 2.dp),
             )

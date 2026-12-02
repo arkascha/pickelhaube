@@ -55,6 +55,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -168,8 +171,9 @@ fun DialerScreen(
         modifier = Modifier.pullToRefresh(pull, pullDistance, pullScope, pullHaptics, onPullRefresh),
         topBar = {
             TopAppBar(
-                // A little lower than usual: more room for the keypad, the number field closer to it.
-                expandedHeight = 56.dp,
+                // A little lower than usual: more room for the keypad, the number field closer to it – lower
+                // still on a phone turned, where height is shortest.
+                expandedHeight = if (LocalConfiguration.current.screenHeightDp < LOW_SCREEN_HEIGHT) 48.dp else 56.dp,
                 title = {
                     // The helmet and the FritzBox in use – the helmet stands for the app's name.
                     // The helmet rocks while the app talks to the box; a long press on the title spins it (just for fun).
@@ -301,7 +305,8 @@ fun DialerScreen(
             // The demo box in use: its contacts are made up and its calls ring nowhere – say so all along.
             if (state.activeProfile?.isDemo == true) DemoStrip()
 
-            val numberField: @Composable () -> Unit = {
+            // [compact]: a phone turned – a smaller number, so the left side fits without scrolling.
+            val numberField: @Composable (compact: Boolean) -> Unit = { compact ->
                 // Input comes from the dial pad, at the cursor: a tap in the field sets it (to fix a typo
                 // in the middle), but no keyboard comes up – the field's requests for one are held back.
                 val onSurface = MaterialTheme.colorScheme.onSurface
@@ -313,12 +318,19 @@ fun DialerScreen(
                 val codes = state.activeProfile?.dialingCodes
                 val grouping = remember(codes) { NumberGrouping(phoneNumberFormat(deviceCountryIso(fieldContext), codes)) }
                 val cursor = state.cursor
+                // A list opened while the cursor was in the field: let go of it.
+                val focus = LocalFocusManager.current
+                LaunchedEffect(tab != null) { if (tab != null) focus.clearFocus() }
                 InterceptPlatformTextInput(interceptor = { _, _ -> awaitCancellation() }) {
                     OutlinedTextField(
                         value = TextFieldValue(state.number, TextRange(cursor.first, cursor.last)),
                         onValueChange = { onFieldChange(it.text, it.selection.min, it.selection.max) },
                         // Told apart from a list's search field below it in the tests.
-                        modifier = Modifier.fillMaxWidth().testTag(NUMBER_FIELD_TAG),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(NUMBER_FIELD_TAG)
+                            // With a list shown there are no keys to type at a cursor: the field takes none.
+                            .focusProperties { canFocus = tab == null },
                         singleLine = true,
                         visualTransformation = grouping,
                         // Never on two lines (long translation, large font): rather cut off with "…".
@@ -330,7 +342,7 @@ fun DialerScreen(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         },
-                        textStyle = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
+                        textStyle = (if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall).copy(textAlign = TextAlign.Center),
                         colors = OutlinedTextFieldDefaults.colors(
                             unfocusedTextColor = onSurface,
                             unfocusedLabelColor = onSurfaceVariant,
@@ -361,8 +373,8 @@ fun DialerScreen(
                 }
             }
             // Below the number field: the keypad and the lists a number is taken from.
-            val tabs: @Composable () -> Unit = {
-                MainTabs(tab, onSelectTab, showInternal, state.newMissedCalls)
+            val tabs: @Composable (oneLine: Boolean) -> Unit = { oneLine ->
+                MainTabs(tab, onSelectTab, showInternal, state.newMissedCalls, oneLine)
             }
             // A list, in the keypad's place – on a wide screen no wider than this, in the middle: a name and
             // its time stay within one glance.
@@ -386,6 +398,7 @@ fun DialerScreen(
                 contentAlignment = Alignment.TopCenter,
             ) {
                 val wide = maxWidth - SIDE_PADDING * 2 >= WIDE_MIN_WIDTH && maxWidth - SIDE_PADDING * 2 > maxHeight - 8.dp
+                // What is left inside the side-by-side row's padding (8 dp below).
                 val paneHeight = maxHeight - 8.dp
                 val low = paneHeight < LOW_MAX_HEIGHT
                 // Side by side: two panes of the same width, together in the middle.
@@ -402,7 +415,8 @@ fun DialerScreen(
                     OneOfTwo(
                         showFirst = typing,
                         first = { SuggestionRow(state.suggestions, onSuggestion) },
-                        second = tabs,
+                        // A phone turned: the titles on one line, so the left side fits its height.
+                        second = { tabs(wide && low) },
                     )
                 }
 
@@ -430,7 +444,8 @@ fun DialerScreen(
                     // Numbers not registered are warned about even without it.
                     val linesDown = state.linesDown
                     if (state.callStatusEnabled || linesDown.isNotEmpty() || state.quietError != null) {
-                        Spacer(Modifier.height(8.dp))
+                        // A phone turned: closer, so it fits below the phone to ring without scrolling.
+                        Spacer(Modifier.height(if (wide && low) 2.dp else 8.dp))
                         CallStatusLine(
                             state.callProgress,
                             FritzDialer.splitExtension(state.number),
@@ -453,12 +468,13 @@ fun DialerScreen(
                 }
                 val actionButtons: @Composable () -> Unit = {
                     val redial = state.number.isEmpty() && state.redialNumber != null
-                    // Side by side – or, beside the keys of a phone turned, one above the other.
-                    val stacked = wide && low
+                    // Side by side – beside the phone to ring of a phone turned, closer together and smaller.
+                    val buttonSize = if (wide && low) 56.dp else 68.dp
+                    val iconSize = if (wide && low) 26.dp else 30.dp
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(32.dp),
+                        horizontalArrangement = Arrangement.spacedBy(if (wide && low) 12.dp else 32.dp),
                         verticalArrangement = Arrangement.spacedBy(24.dp),
-                        maxItemsInEachRow = if (stacked) 1 else 2,
+                        maxItemsInEachRow = 2,
                     ) {
                         RoundActionButton(
                             onClick = onDial,
@@ -482,81 +498,88 @@ fun DialerScreen(
                                     FritzDialer.splitExtension(state.number).number != state.callUnderway
                                 ),
                             color = CallGreen,
+                            size = buttonSize,
                         ) {
                             Icon(
                                 Icons.Default.Call,
                                 contentDescription = stringResource(if (redial) R.string.dialer_redial else R.string.dialer_dial),
-                                modifier = Modifier.size(30.dp),
+                                modifier = Modifier.size(iconSize),
                             )
                         }
-                        RoundActionButton(onClick = onHangup, enabled = state.dialActive && !state.busy, color = HangupRed) {
-                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.dialer_hang_up), modifier = Modifier.size(30.dp))
+                        RoundActionButton(onClick = onHangup, enabled = state.dialActive && !state.busy, color = HangupRed, size = buttonSize) {
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.dialer_hang_up), modifier = Modifier.size(iconSize))
                         }
                     }
                 }
 
-                if (wide && tab != null) {
-                    // Wide: the list below the number field and the tabs, the whole width.
-                    Column(Modifier.fillMaxSize().then(swipe), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Column(
-                            Modifier
-                                .widthIn(max = PANE_MAX_WIDTH)
-                                .padding(horizontal = SIDE_PADDING),
-                        ) {
-                            numberField()
-                            Spacer(Modifier.height(FIELD_GAP))
-                            tabs()
-                        }
-                        listPane(tab)
+                // The keypad or a list, sliding in from the side of its tab; swiping goes from tab to tab.
+                val tabContent: @Composable (Modifier, @Composable (Modifier) -> Unit) -> Unit = { modifier, keys ->
+                    AnimatedContent(
+                        targetState = tab,
+                        modifier = modifier.then(swipe),
+                        contentAlignment = Alignment.TopCenter,
+                        transitionSpec = {
+                            // From the side the new tab is on – to the right of the old one, from the right.
+                            val forward = tabOrder.indexOf(targetState) > tabOrder.indexOf(initialState)
+                            val sign = (if (forward) 1 else -1) * (if (rtl) -1 else 1)
+                            slideInHorizontally { it * sign } togetherWith slideOutHorizontally { -it * sign }
+                        },
+                        label = "tab",
+                    ) { shownTab ->
+                        if (shownTab != null) listPane(shownTab) else keys(Modifier.fillMaxSize())
                     }
-                } else if (wide) {
+                }
+
+                if (wide) {
+                    // Side by side: on the left all that stays – the number, the tabs, the phone to ring, the
+                    // buttons –, beside it the keypad or a list. Swiping changes that side only.
                     Row(
                         Modifier
                             .fillMaxSize()
-                            .padding(start = SIDE_PADDING, end = SIDE_PADDING, bottom = 8.dp)
-                            .then(swipe),
-                        horizontalArrangement = Arrangement.spacedBy(PANE_GAP, Alignment.CenterHorizontally),
+                            // No room above: the number field's label has its own, as in one column.
+                            .padding(start = SIDE_PADDING, end = SIDE_PADDING, bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(if (low) LOW_PANE_GAP else PANE_GAP, Alignment.CenterHorizontally),
                     ) {
                         Column(
                             Modifier
-                                .width(paneWidth)
-                                .verticalScroll(rememberScrollState())
-                                .heightIn(min = paneHeight),
-                            verticalArrangement = Arrangement.Center,
+                                // A phone turned: the left side no wider than it needs, the room for the lists.
+                                .width(if (low) min(paneWidth, LOW_LEFT_WIDTH) else paneWidth)
+                                // Only if it must (a very large font): scrolls rather than cut off.
+                                .verticalScroll(rememberScrollState()),
+                            // From the top, level with the keys beside it – not in the middle, far below the top bar.
+                            verticalArrangement = Arrangement.Top,
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            numberField()
+                            numberField(low)
                             suggestionsOrTabs()
-                            Spacer(Modifier.height(12.dp))
-                            phoneSelector()
-                            statusLine()
-                            if (!low) {
+                            Spacer(Modifier.height(if (low) 4.dp else 12.dp))
+                            if (low) {
+                                // A phone turned: too low for the buttons below the phone to ring – beside it.
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.weight(1f)) { phoneSelector() }
+                                    Spacer(Modifier.width(12.dp))
+                                    actionButtons()
+                                }
+                                statusLine()
+                            } else {
+                                phoneSelector()
+                                statusLine()
                                 Spacer(Modifier.height(12.dp))
                                 actionButtons()
                             }
                         }
                         if (low) {
-                            // Too low for all of it in one pane (a phone turned): the call buttons beside the keys.
-                            Row(
+                            tabContent(
                                 Modifier
-                                    .width(paneWidth)
+                                    .weight(1f)
                                     .fillMaxHeight(),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                keypad(
-                                    Modifier
-                                        .weight(1f)
-                                        .fillMaxHeight(),
-                                )
-                                Spacer(Modifier.width(16.dp))
-                                actionButtons()
-                            }
+                            ) { keypad(it) }
                         } else {
-                            keypad(
+                            tabContent(
                                 Modifier
                                     .width(paneWidth)
                                     .fillMaxHeight(),
-                            )
+                            ) { keypad(it) }
                         }
                     }
                 } else {
@@ -567,48 +590,35 @@ fun DialerScreen(
                                 .widthIn(max = PANE_MAX_WIDTH + SIDE_PADDING * 2)
                                 .padding(horizontal = SIDE_PADDING),
                         ) {
-                            numberField()
+                            numberField(false)
                             suggestionsOrTabs()
                         }
-                        AnimatedContent(
-                            targetState = tab,
-                            modifier = Modifier
+                        // In one column the keypad comes with the phone to ring and the buttons below it.
+                        tabContent(
+                            Modifier
                                 .weight(1f)
-                                .fillMaxWidth()
-                                .then(swipe),
-                            contentAlignment = Alignment.TopCenter,
-                            transitionSpec = {
-                                // From the side the new tab is on – to the right of the old one, from the right.
-                                val forward = tabOrder.indexOf(targetState) > tabOrder.indexOf(initialState)
-                                val sign = (if (forward) 1 else -1) * (if (rtl) -1 else 1)
-                                slideInHorizontally { it * sign } togetherWith slideOutHorizontally { -it * sign }
-                            },
-                            label = "tab",
-                        ) { shownTab ->
-                            if (shownTab != null) {
-                                listPane(shownTab)
-                            } else {
-                                Column(
+                                .fillMaxWidth(),
+                        ) { _ ->
+                            Column(
+                                Modifier
+                                    .widthIn(max = PANE_MAX_WIDTH + SIDE_PADDING * 2)
+                                    .fillMaxHeight()
+                                    .padding(start = SIDE_PADDING, end = SIDE_PADDING, bottom = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                // The keys a little apart from the tabs' line (or the suggestions).
+                                Spacer(Modifier.height(8.dp))
+                                // Takes all remaining height; keys shrink on small screens.
+                                keypad(
                                     Modifier
-                                        .widthIn(max = PANE_MAX_WIDTH + SIDE_PADDING * 2)
-                                        .fillMaxHeight()
-                                        .padding(start = SIDE_PADDING, end = SIDE_PADDING, bottom = 8.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                ) {
-                                    // The keys a little apart from the tabs' line (or the suggestions).
-                                    Spacer(Modifier.height(8.dp))
-                                    // Takes all remaining height; keys shrink on small screens.
-                                    keypad(
-                                        Modifier
-                                            .weight(1f)
-                                            .fillMaxWidth(),
-                                    )
-                                    Spacer(Modifier.height(8.dp))
-                                    phoneSelector()
-                                    statusLine()
-                                    Spacer(Modifier.height(8.dp))
-                                    actionButtons()
-                                }
+                                        .weight(1f)
+                                        .fillMaxWidth(),
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                phoneSelector()
+                                statusLine()
+                                Spacer(Modifier.height(8.dp))
+                                actionButtons()
                             }
                         }
                     }
@@ -685,8 +695,17 @@ private val PANE_MAX_WIDTH = 480.dp
 /** Between the two panes. */
 private val PANE_GAP = 32.dp
 
+/** A phone turned: between the left side and the keypad (or a list) – less, to leave the lists more room. */
+private val LOW_PANE_GAP = 20.dp
+
+/** A phone turned: the left side at most this wide – the number, the tabs, the phone to ring and the buttons fit. */
+private val LOW_LEFT_WIDTH = 360.dp
+
 /** Side by side and lower than this, the call buttons go beside the keys. */
 private val LOW_MAX_HEIGHT = 420.dp
+
+/** A screen less high than this (dp; a phone turned): the top bar lower still. */
+private const val LOW_SCREEN_HEIGHT = 480
 
 /** How long after the last ⌫ the paste button, in its place once the field is empty, ignores taps. */
 private const val PASTE_AFTER_DELETION_MILLIS = 1000L
