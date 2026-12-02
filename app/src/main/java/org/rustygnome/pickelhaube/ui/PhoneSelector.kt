@@ -76,12 +76,14 @@ internal fun PhoneSelector(
         val base = LocalTextStyle.current
         val density = LocalDensity.current
         val room = with(density) { (maxWidth - FIELD_PADDING - TRAILING_ICONS).toPx() }
-        val textStyle = remember(shown, room, base) {
+        // With a large system font smaller than that if it must be, down to text about 10 dp high.
+        val floor = minOf(MIN_FONT_SP, MIN_FONT_DP / density.fontScale)
+        val textStyle = remember(shown, room, base, floor) {
             generateSequence(base.fontSize.value) { it - 1f }
-                .takeWhile { it >= MIN_FONT_SP }
+                .takeWhile { it >= floor }
                 .map { base.copy(fontSize = it.sp) }
                 .firstOrNull { measurer.measure(shown, it, maxLines = 1).size.width <= room }
-                ?: base.copy(fontSize = MIN_FONT_SP.sp)
+                ?: base.copy(fontSize = floor.sp)
         }
         ExposedDropdownMenuBox(
             expanded = expanded && canOpen,
@@ -186,6 +188,9 @@ private val TRAILING_ICONS = 48.dp + 24.dp + 8.dp + 16.dp
 
 /** The name gets no smaller than this; past it, it is cut short. */
 private const val MIN_FONT_SP = 11f
+
+/** …and with a large system font no smaller than text this high on the screen (dp). */
+private const val MIN_FONT_DP = 10f
 
 /**
  * Shows that what [scroll] scrolls goes on: its edges fade where there is more beyond them, and a slim

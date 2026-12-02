@@ -99,12 +99,16 @@ fun NumberPickerScreen(
                     .widthIn(max = PICKER_MAX_WIDTH)
                     .fillMaxSize()
             ) {
-                PrimaryTabRow(selectedTabIndex = shown.ordinal) {
-                    PickerTabItem(shown == PickerTab.RECENT, R.string.picker_tab_recent, HistoryIcon, { onTabChange(PickerTab.RECENT) })
-                    PickerTabItem(shown == PickerTab.SPEED_DIALS, R.string.speed_dial, Icons.Default.Star, { onTabChange(PickerTab.SPEED_DIALS) })
-                    PickerTabItem(shown == PickerTab.PHONEBOOKS, R.string.phone_books, ContactsIcon, { onTabChange(PickerTab.PHONEBOOKS) })
+                val titles = listOfNotNull(
+                    R.string.picker_tab_recent, R.string.speed_dial, R.string.phone_books,
+                    R.string.picker_tab_internal.takeIf { showInternal },
+                )
+                TitledTabRow(shown.ordinal, titles, lines = 2) { size ->
+                    PickerTabItem(shown == PickerTab.RECENT, R.string.picker_tab_recent, HistoryIcon, { onTabChange(PickerTab.RECENT) }, fontSize = size)
+                    PickerTabItem(shown == PickerTab.SPEED_DIALS, R.string.speed_dial, Icons.Default.Star, { onTabChange(PickerTab.SPEED_DIALS) }, fontSize = size)
+                    PickerTabItem(shown == PickerTab.PHONEBOOKS, R.string.phone_books, ContactsIcon, { onTabChange(PickerTab.PHONEBOOKS) }, fontSize = size)
                     if (showInternal) {
-                        PickerTabItem(shown == PickerTab.INTERNAL, R.string.picker_tab_internal, Icons.Default.Home, { onTabChange(PickerTab.INTERNAL) })
+                        PickerTabItem(shown == PickerTab.INTERNAL, R.string.picker_tab_internal, Icons.Default.Home, { onTabChange(PickerTab.INTERNAL) }, fontSize = size)
                     }
                 }
                 Box(

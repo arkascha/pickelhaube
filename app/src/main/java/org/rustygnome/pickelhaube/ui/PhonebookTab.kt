@@ -232,7 +232,8 @@ fun PhonebookTab(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             singleLine = true,
-            placeholder = { Text(stringResource(R.string.phonebook_search), color = TextRoles.placeholder) },
+            // One line, cut short with "…" where it is narrow or the font large – never wrapped onto a second.
+            placeholder = { Text(stringResource(R.string.phonebook_search), color = TextRoles.placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             trailingIcon = {
                 if (query.isNotEmpty()) {

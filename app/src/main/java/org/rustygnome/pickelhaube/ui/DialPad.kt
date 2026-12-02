@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.TextUnit
 import org.rustygnome.pickelhaube.R
 import org.rustygnome.pickelhaube.data.SpeedDial
 
@@ -177,8 +179,8 @@ private fun DialKey(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 key.main.toString(),
-                fontSize = (size.value * 0.36f).sp,
-                lineHeight = (size.value * 0.42f).sp,
+                fontSize = keyText(size * 0.36f),
+                lineHeight = keyText(size * 0.42f),
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
@@ -186,8 +188,8 @@ private fun DialKey(
             if (key.sub.isNotEmpty() && size >= 52.dp) {
                 Text(
                     key.sub,
-                    fontSize = (size.value * 0.13f).sp,
-                    lineHeight = (size.value * 0.15f).sp,
+                    fontSize = keyText(size * 0.13f),
+                    lineHeight = keyText(size * 0.15f),
                     color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f),
                 )
             }
@@ -221,3 +223,10 @@ private fun rememberKeyBounce(interaction: InteractionSource): Animatable<Float,
 
 /** How long a tap's dip takes, when the key had hardly given way. */
 private const val KEY_DIP_MILLIS = 50
+
+/**
+ * A key's text, [height] high on the screen whatever the system font size: the key itself does not grow
+ * with it, so its digit and letters must not either – they would no longer fit inside.
+ */
+@Composable
+private fun keyText(height: Dp): TextUnit = with(LocalDensity.current) { height.toSp() }
