@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.TextUnit
 import org.rustygnome.pickelhaube.ui.theme.TextRoles
 import org.rustygnome.pickelhaube.data.HostCheck
 import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.background
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.size
@@ -524,7 +523,17 @@ internal fun UserField(
                 // (and bring up the keyboard just for choosing); tapping the field still lets you type.
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = false),
         )
-        ExposedDropdownMenu(expanded = expanded && canOpen, onDismissRequest = { expanded = false }) {
+        val scroll = rememberScrollState()
+        ExposedDropdownMenu(
+            expanded = expanded && canOpen,
+            onDismissRequest = { expanded = false },
+            scrollState = scroll,
+            shape = ChoiceMenuShape,
+            containerColor = choiceMenuColor(),
+            shadowElevation = CHOICE_MENU_SHADOW,
+            border = choiceMenuBorder(),
+            modifier = Modifier.choiceMenuScrollHints(scroll),
+        ) {
             users.forEach { candidate ->
                 // The one in the field is marked, and why a user is there is said below its name.
                 val current = candidate.name == value.trim()
@@ -547,7 +556,7 @@ internal fun UserField(
                     trailingIcon = if (current) {
                         { Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.connection_user_current)) }
                     } else null,
-                    modifier = if (current) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier,
+                    modifier = Modifier.menuEntry(highlighted = current),
                     onClick = {
                         expanded = false
                         onValueChange(candidate.name)

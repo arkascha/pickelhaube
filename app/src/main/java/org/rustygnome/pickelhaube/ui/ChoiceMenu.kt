@@ -15,6 +15,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -32,8 +35,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /*
- * The app's choice lists – which phone rings, which phone book is shown: on the app's own surface,
- * rounded and edged like its cards (not the plain grey of a bare menu), the current choice marked.
+ * The app's menus and choice lists – which phone rings, which phone book is shown, what to do with a
+ * number, the suggestions: on the app's own surface, rounded and edged like its cards (not the plain
+ * grey of a bare menu), each entry on a rounded pill, the current choice marked.
  */
 
 /** A choice list's shape. */
@@ -54,6 +58,44 @@ internal fun choiceMenuBorder(): BorderStroke = BorderStroke(1.dp, MaterialTheme
 @Composable
 internal fun Modifier.choiceMenuScrollHints(scroll: ScrollState): Modifier =
     scrollHints(scroll, fade = choiceMenuColor(), bar = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
+
+/** A menu in the app's style (see above), with hints where it scrolls. */
+@Composable
+internal fun AppDropdownMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val scroll = rememberScrollState()
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismissRequest,
+        scrollState = scroll,
+        shape = ChoiceMenuShape,
+        containerColor = choiceMenuColor(),
+        shadowElevation = CHOICE_MENU_SHADOW,
+        border = choiceMenuBorder(),
+        modifier = Modifier.choiceMenuScrollHints(scroll),
+        content = content,
+    )
+}
+
+/** An entry's pill inside the menu's edge – tinted while [highlighted] (the current choice). */
+@Composable
+internal fun Modifier.menuEntry(highlighted: Boolean = false): Modifier = this
+    .padding(horizontal = 6.dp)
+    .clip(RoundedCornerShape(12.dp))
+    .then(if (highlighted) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
+
+/** One entry of an [AppDropdownMenu]: [text], with an optional [leadingIcon]. */
+@Composable
+internal fun MenuEntry(
+    text: @Composable () -> Unit,
+    onClick: () -> Unit,
+    leadingIcon: (@Composable () -> Unit)? = null,
+) {
+    DropdownMenuItem(text = text, onClick = onClick, leadingIcon = leadingIcon, modifier = Modifier.menuEntry())
+}
 
 /**
  * One entry of a choice list: [icon] and [text]; the current one ([chosen]) with a check instead, in
@@ -81,9 +123,7 @@ internal fun ChoiceMenuItem(text: String, chosen: Boolean, icon: ImageVector, on
         ),
         modifier = Modifier
             .then(if (compact) Modifier.height(COMPACT_ITEM_HEIGHT) else Modifier)
-            .padding(horizontal = 6.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .then(if (chosen) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
+            .menuEntry(highlighted = chosen)
             .semantics { selected = chosen },
         onClick = onClick,
     )

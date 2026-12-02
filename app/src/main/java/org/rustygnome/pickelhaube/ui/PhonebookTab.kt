@@ -1,9 +1,6 @@
 package org.rustygnome.pickelhaube.ui
 
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material.icons.filled.ArrowDropDown
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -62,7 +59,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.IconButtonDefaults
@@ -392,17 +388,7 @@ private fun PhonebookChoice(books: List<Phonebook>, shown: String?, onChoose: (S
                     modifier = Modifier.size(20.dp),
                 )
             }
-            val scroll = rememberScrollState()
-            DropdownMenu(
-                expanded = open,
-                onDismissRequest = { open = false },
-                scrollState = scroll,
-                shape = ChoiceMenuShape,
-                containerColor = choiceMenuColor(),
-                shadowElevation = CHOICE_MENU_SHADOW,
-                border = choiceMenuBorder(),
-                modifier = Modifier.choiceMenuScrollHints(scroll),
-            ) {
+            AppDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 ChoiceMenuItem(all, chosen = shown == null, icon = ContactsIcon, onClick = { open = false; onChoose(null) })
                 books.forEach { book ->
                     ChoiceMenuItem(

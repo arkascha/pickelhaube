@@ -14,8 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -354,21 +352,21 @@ private fun SlotMenu(
     number: String,
 ) {
     val context = LocalContext.current
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        DropdownMenuItem(
+    AppDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        MenuEntry(
             text = { Text(stringResource(R.string.number_copy)) },
             onClick = { onDismiss(); copyNumber(context, number) },
         )
-        DropdownMenuItem(
+        MenuEntry(
             text = { Text(stringResource(R.string.speed_dial_replace)) },
             onClick = { onDismiss(); onChange() },
         )
-        DropdownMenuItem(
+        MenuEntry(
             text = { Text(stringResource(R.string.speed_dial_remove), color = MaterialTheme.colorScheme.error) },
             onClick = { onDismiss(); onRemove() },
         )
         onDeleteCopy?.let {
-            DropdownMenuItem(
+            MenuEntry(
                 text = { Text(stringResource(R.string.copy_delete), color = MaterialTheme.colorScheme.error) },
                 onClick = { onDismiss(); it() },
             )

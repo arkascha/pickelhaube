@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -43,9 +41,9 @@ data class NumberAction(val label: String, val onClick: () -> Unit)
 /** The menu of a long-pressed number; nothing while [expanded] is false. */
 @Composable
 fun NumberActionsMenu(expanded: Boolean, actions: List<NumberAction>, onDismiss: () -> Unit) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    AppDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         actions.forEach { action ->
-            DropdownMenuItem(
+            MenuEntry(
                 text = { Text(action.label) },
                 onClick = {
                     onDismiss()

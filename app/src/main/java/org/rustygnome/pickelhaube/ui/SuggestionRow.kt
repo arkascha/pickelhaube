@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.res.pluralStringResource
@@ -103,9 +101,11 @@ internal fun SuggestionRow(suggestions: List<Suggestion>, onSuggestion: (Suggest
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
-                    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    AppDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                         suggestions.forEach { suggestion ->
-                            DropdownMenuItem(
+                            // Whose it is at a glance, as in the lists.
+                            MenuEntry(
+                                leadingIcon = { InitialsCircle(suggestion.name, size = 32.dp) },
                                 text = {
                                     Column {
                                         suggestion.name?.let { Text(it, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
