@@ -37,6 +37,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.Alignment
 import org.rustygnome.pickelhaube.R
 import org.rustygnome.pickelhaube.data.SpeedDial
 import org.rustygnome.pickelhaube.data.SpeedDials
@@ -141,7 +150,7 @@ fun SpeedDialTab(
             if (boxEditable) {
                 item(key = "box-new") {
                     ListItem(
-                        leadingContent = { Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.width(32.dp)) },
+                        leadingContent = { ActionColumn { Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary) } },
                         headlineContent = { Text(stringResource(R.string.speed_dial_box_add)) },
                         modifier = Modifier.clickable { onAssignBox(null) },
                     )
@@ -165,14 +174,58 @@ private fun SectionTitle(title: String, help: List<String>) {
 /** The slot number in front of a speed dial, in a fixed width so the names line up. */
 @Composable
 private fun SlotLabel(slot: String) {
+    // At the row's right end, where the other lists say when or from which book: the key to hold.
     Text(
         slot,
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Medium,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
         textAlign = TextAlign.Center,
-        modifier = Modifier.width(32.dp),
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(8.dp))
+            .widthIn(min = 32.dp)
+            .padding(horizontal = 6.dp, vertical = 2.dp),
     )
+}
+
+/** The column at a row's start for its action – a call button's width, so the "+" of other rows stands in line. */
+@Composable
+private fun ActionColumn(content: @Composable () -> Unit) {
+    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { content() }
+}
+
+/**
+ * The start of a speed dial's row, as in the other lists: what a tap there does – call ([call]), or set a
+ * free slot up ([setUp]) – in a column of its own (empty while neither: picking for a widget), then whose
+ * it is ([name]; null: a free slot, an empty dashed circle).
+ */
+@Composable
+private fun SlotLeading(name: String?, call: (@Composable () -> Unit)?, setUp: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        ActionColumn {
+            when {
+                call != null -> call()
+                setUp -> Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
+        }
+        if (name != null) {
+            InitialsCircle(name)
+        } else {
+            val outline = MaterialTheme.colorScheme.outline
+            Box(
+                Modifier
+                    .size(INITIALS_CIRCLE_SIZE)
+                    .drawBehind {
+                        val stroke = 1.5.dp.toPx()
+                        drawCircle(
+                            outline,
+                            radius = (size.minDimension - stroke) / 2,
+                            style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+                        )
+                    },
+            )
+        }
+    }
 }
 
 /**
@@ -184,7 +237,7 @@ private fun FreeSlotsRow(count: Int, expanded: Boolean, onToggle: () -> Unit) {
     val text = if (expanded) stringResource(R.string.speed_dial_hide_free)
     else pluralStringResource(R.plurals.speed_dial_free_slots, count, count)
     ListItem(
-        leadingContent = { Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.width(32.dp)) },
+        leadingContent = { ActionColumn { Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary) } },
         headlineContent = { Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         trailingContent = {
             Icon(if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, contentDescription = null)
@@ -214,13 +267,16 @@ private fun BoxSlotRow(
     val haptics = LocalHapticFeedback.current
     Box {
         ListItem(
-            leadingContent = { SlotLabel(speedDial.slot) },
+            leadingContent = {
+                SlotLeading(
+                    speedDial.name,
+                    call = onCall?.let { call -> { CallButton(speedDial.number, speedDial.name, enabled = callEnabled) { call(speedDial) } } },
+                    setUp = false,
+                )
+            },
             headlineContent = { Text(speedDial.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             supportingContent = { Text(LocalNumberDisplay.current(speedDial.number), maxLines = 1) },
-            // At the right, where a free slot of this phone has its "+".
-            trailingContent = onCall?.let { call ->
-                { CallButton(speedDial.number, speedDial.name, enabled = callEnabled, modifier = AtRowEnd) { call(speedDial) } }
-            },
+            trailingContent = { SlotLabel(speedDial.slot) },
             modifier = Modifier.combinedClickable(
                 onClick = { onPick(speedDial) },
                 onLongClickLabel = stringResource(R.string.speed_dial_replace_or_remove).takeIf { editable },
@@ -286,7 +342,15 @@ private fun PhoneSlotRow(
     val haptics = LocalHapticFeedback.current
     Box {
         ListItem(
-            leadingContent = { SlotLabel(slot) },
+            leadingContent = {
+                SlotLeading(
+                    speedDial?.name,
+                    call = if (speedDial != null && onCall != null) {
+                        { CallButton(speedDial.number, speedDial.name, enabled = callEnabled) { onCall(speedDial) } }
+                    } else null,
+                    setUp = speedDial == null,
+                )
+            },
             headlineContent = {
                 if (speedDial != null) {
                     Text(speedDial.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -295,11 +359,7 @@ private fun PhoneSlotRow(
                 }
             },
             supportingContent = speedDial?.let { { Text(LocalNumberDisplay.current(it.number), maxLines = 1) } },
-            trailingContent = when {
-                speedDial == null -> { { Icon(Icons.Default.Add, contentDescription = null) } }
-                onCall != null -> { { CallButton(speedDial.number, speedDial.name, enabled = callEnabled, modifier = AtRowEnd) { onCall(speedDial) } } }
-                else -> null
-            },
+            trailingContent = { SlotLabel(slot) },
             modifier = if (speedDial != null) {
                 Modifier.combinedClickable(
                     onClick = { onPick(speedDial) },

@@ -1,6 +1,5 @@
 package org.rustygnome.pickelhaube.ui
 
-import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material3.Icon
@@ -40,8 +39,3 @@ internal fun CallButton(
     }
 }
 
-/**
- * Moves a [CallButton] at the end of a list item by its own margin, so its symbol stands where the
- * row's other symbols at the end do (the "+" of a free speed dial slot).
- */
-internal val AtRowEnd = Modifier.offset(x = 12.dp)
