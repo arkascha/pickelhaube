@@ -63,6 +63,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.graphics.vector.ImageVector
 import org.rustygnome.pickelhaube.R
 import org.rustygnome.pickelhaube.shortcut.LauncherShortcuts
 import org.rustygnome.pickelhaube.ui.theme.TextRoles
@@ -293,7 +294,9 @@ fun PhonebookTab(
                         ContactRow(
                             contact,
                             // Which book: only while all of them are shown, not with one chosen.
-                            showBook = phonebooks.size > 1 && onlyBook == null,
+                            book = if (phonebooks.size > 1 && onlyBook == null) {
+                                phonebooks.firstOrNull { it.name == contact.book }?.let(::bookIcon) ?: RouterIcon
+                            } else null,
                             onCall = onCall?.let { call -> { n: PhonebookNumber -> call(contact.name, n.number) } },
                             callEnabled = callEnabled,
                             onPick = { n ->
@@ -366,7 +369,7 @@ private fun PhonebookChoice(books: List<Phonebook>, shown: String?, onChoose: (S
                 ChoiceMenuItem(
                     stringResource(R.string.phonebook_chip, bookLabel(book.name), book.contacts.size),
                     chosen = book.name == shown,
-                    icon = ContactsIcon,
+                    icon = bookIcon(book),
                     onClick = { open = false; onChoose(book.name) },
                 )
             }
@@ -482,7 +485,8 @@ private fun AssigningCard(assignment: SpeedDialAssignment, onCancel: () -> Unit)
 @Composable
 private fun ContactRow(
     contact: PhonebookContact,
-    showBook: Boolean,
+    /** Which kind of book the contact is from ([bookIcon]), shown with the book's name; null: no book shown. */
+    book: ImageVector?,
     /** Calls the number right away; null: no call button, just the phone symbol. */
     onCall: ((PhonebookNumber) -> Unit)?,
     callEnabled: Boolean,
@@ -508,14 +512,24 @@ private fun ContactRow(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Medium,
                 )
-                if (showBook) {
-                    Text(
-                        bookLabel(contact.book),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                if (book != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        // A little lighter than the name beside it: a hint, not a second label.
+                        Icon(
+                            book,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            bookLabel(contact.book),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }
@@ -622,6 +636,13 @@ private fun jumpIndex(letters: List<Char>, letter: Char): Int {
     val wanted = INDEX_LETTERS.indexOf(letter)
     val i = letters.indexOfFirst { INDEX_LETTERS.indexOf(it) >= wanted }
     return if (i >= 0) i else letters.lastIndex
+}
+
+/** What kind of book [book] is: one stored on the box, an online one the box syncs, or this phone's contacts. */
+private fun bookIcon(book: Phonebook): ImageVector = when {
+    book.name == DeviceContacts.BOOK_NAME -> SmartphoneIcon
+    book.online -> CloudIcon
+    else -> RouterIcon
 }
 
 /** Display name of a phone book: the phone's own contacts in the app's language, the box' as they are. */
