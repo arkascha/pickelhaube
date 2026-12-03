@@ -1,0 +1,4 @@
+• Tastenfeld, Kürzlich, Kurzwahl und Telefonbücher sind Reiter direkt unter der Nummer – wisch von einem zum nächsten
+• Eine Suche: Bei einer Liste findest du über das Nummernfeld Name oder Nummer – auch per Tastenfeld, wo 2662 „Anna“ findet
+• Die Listen sehen gleich aus, die Telefonbücher zeigen ihre Art, und alle Menüs tragen den Stil der App
+• Quer gehalten bleiben Nummer und Knöpfe links, Tastenfeld oder Liste stehen rechts

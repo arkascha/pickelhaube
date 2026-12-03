@@ -663,4 +663,10 @@
         <item>La box demo non viene più usata da sola quando la tua FRITZ!\u2060Box non è raggiungibile; mentre la usi, una striscia nel tastierino lo segnala.</item>
         <item>Il casco nel titolo mostra come stanno le cose: si guarda intorno mentre si cerca la tua box, e fa un’aria perplessa quando qualcosa è andato storto.</item>
     </string-array>
+    <string-array name="whats_new_21">
+        <item>Tastiera, Recenti, Selezione rapida e Rubriche ora sono schede subito sotto il numero: toccane una o scorri di lato da una scheda all’altra.</item>
+        <item>Un solo campo per tutto: su una lista, ciò che scrivi nel campo del numero la filtra – un nome o un numero, con la tastiera del telefono o con quella dell’app, dove 2662 trova «Anna». Sulla tastiera, i suggerimenti trovano anche i nomi.</item>
+        <item>Le liste si somigliano: prima il pulsante di chiamata, poi le iniziali e il nome. Le rubriche mostrano di che tipo sono – sulla FRITZ!\u2060Box, sincronizzata online o i contatti del telefono – e tutti i menu hanno lo stile dell’app.</item>
+        <item>Con il telefono girato, il numero, le schede e i pulsanti restano a sinistra, la tastiera o una lista a destra.</item>
+    </string-array>
 </resources>

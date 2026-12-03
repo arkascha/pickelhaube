@@ -677,4 +677,10 @@
         <item>Router demonstracyjny nie jest już używany sam z siebie, gdy twój FRITZ!\u2060Box jest poza zasięgiem; gdy go używasz, mówi o tym pasek w wybieraniu.</item>
         <item>Hełm w tytule pokazuje, jak stoją sprawy: rozgląda się, gdy szukany jest twój router, i robi zdziwioną minę, gdy coś poszło nie tak.</item>
     </string-array>
+    <string-array name="whats_new_21">
+        <item>Klawiatura, Ostatnie, Szybkie wybieranie i Książki telefoniczne to teraz karty tuż pod numerem: stuknij jedną albo przesuń w bok od karty do karty.</item>
+        <item>Jedno pole do wszystkiego: na liście to, co wpiszesz w pole numeru, przeszukuje ją – po nazwie lub numerze, na klawiaturze telefonu albo na klawiaturze aplikacji, gdzie 2662 znajduje „Anna”. Na klawiaturze podpowiedzi znajdują teraz także nazwy.</item>
+        <item>Listy wyglądają podobnie: najpierw przycisk połączenia, potem inicjały i nazwa. Książki telefoniczne pokazują, jakiego są rodzaju – na FRITZ!\u2060Box, synchronizowana online albo kontakty telefonu – a wszystkie menu mają styl aplikacji.</item>
+        <item>Po obróceniu telefonu numer, karty i przyciski zostają po lewej, klawiatura lub lista jest po prawej.</item>
+    </string-array>
 </resources>

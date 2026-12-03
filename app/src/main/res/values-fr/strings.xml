@@ -663,4 +663,10 @@
         <item>La box de démonstration n’est plus utilisée d’elle-même quand votre FRITZ!\u2060Box est hors de portée ; quand vous l’utilisez, un bandeau dans le clavier l’indique.</item>
         <item>Le casque du titre montre où en sont les choses : il regarde autour de lui pendant la recherche de votre box, et prend un air perplexe quand quelque chose a échoué.</item>
     </string-array>
+    <string-array name="whats_new_21">
+        <item>Clavier, Récents, Numéros abrégés et Répertoires sont maintenant des onglets juste sous le numéro : touchez-en un ou balayez de côté d’un onglet à l’autre.</item>
+        <item>Un seul champ pour tout : sur une liste, ce que vous tapez dans le champ du numéro la filtre – un nom ou un numéro, au clavier du téléphone ou sur le clavier de l’appli, où 2662 trouve « Anna ». Sur le clavier, les suggestions trouvent aussi les noms.</item>
+        <item>Les listes se ressemblent : d’abord le bouton d’appel, puis les initiales et le nom. Les répertoires montrent de quel type ils sont – sur la FRITZ!\u2060Box, synchronisé en ligne ou les contacts du téléphone – et tous les menus ont le style de l’appli.</item>
+        <item>Téléphone tourné, le numéro, les onglets et les boutons restent à gauche, le clavier ou une liste est à droite.</item>
+    </string-array>
 </resources>

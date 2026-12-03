@@ -655,4 +655,10 @@
         <item>Die Demo-Box springt nicht mehr von selbst ein, wenn deine FRITZ!\u2060Box nicht erreichbar ist; nutzt du sie, sagt es ein Streifen im Wählfeld.</item>
         <item>Der Helm im Titel zeigt, wie es steht: Er schaut sich um, während deine Box gesucht wird, und guckt verdutzt, wenn etwas schiefging.</item>
     </string-array>
+    <string-array name="whats_new_21">
+        <item>Tastenfeld, Kürzlich, Kurzwahl und Telefonbücher sind jetzt Reiter direkt unter der Nummer: Tippe einen an oder wische seitwärts von Reiter zu Reiter.</item>
+        <item>Ein Feld für alles: Bei einer Liste durchsucht das Nummernfeld sie – nach Name oder Nummer, auf der Tastatur oder dem Tastenfeld, wo 2662 „Anna“ findet. Auf dem Tastenfeld finden die Vorschläge jetzt auch Namen.</item>
+        <item>Die Listen sehen gleich aus: zuerst der Anruf-Knopf, dann Initialen und Name. Die Telefonbücher zeigen, was für ein Buch es ist – auf der FRITZ!\u2060Box, online abgeglichen oder die Kontakte deines Telefons –, und alle Menüs tragen den Stil der App.</item>
+        <item>Quer gehalten bleiben Nummer, Reiter und Knöpfe links, das Tastenfeld oder eine Liste steht rechts.</item>
+    </string-array>
 </resources>

@@ -2,15 +2,15 @@ Pickelhaube ist eine Wählhilfe für deine FRITZ!Box. Such die Nummer bequem auf
 
 NUMMER AUSWÄHLEN
 • Letzte Anrufe der FRITZ!Box – gewählt, angenommen und verpasst, nach Tagen, die verpassten auf einen Tipp
-• Die Telefonbücher der FRITZ!Box, mit Suche, A–Z-Leiste und Filter nach Telefonbuch
+• Die Telefonbücher der FRITZ!Box, mit A–Z-Leiste und Filter nach Telefonbuch
 • Auf Wunsch die Kontakte deines Smartphones gleich daneben
 • Auf Wunsch „Über FRITZ!Box anrufen“ in deiner Kontakte-App
-• Ein Anrufknopf an jeder Nummer
+• Alles in Reitern unter der Nummer: wischen, tippen zum Suchen, Anrufknopf an jeder Nummer
 • Kurzwahlen 1–9 auf dem Smartphone, gültig mit jeder Box, dazu die Kurzwahlen 00–99 der FRITZ!Box
-• Vorschläge beim Tippen: passende Nummern und Namen aus Telefonbüchern und letzten Anrufen, auch über die Buchstaben der Tasten – samt Name zur fertigen Nummer
-• Einen Text an Pickelhaube teilen oder einfügen – die Telefonnummer darin wird herausgesucht
+• Vorschläge beim Tippen: Nummern und Namen aus Telefonbüchern und letzten Anrufen, auch über die Buchstaben der Tasten
+• Text an Pickelhaube teilen oder einfügen – die Telefonnummer darin wird herausgesucht
 • Neue verpasste Anrufe der FRITZ!Box werden gezählt und markiert
-• Wähle, welches Telefon klingelt: ein einzelnes Telefon oder alle
+• Wähle, welches Telefon klingelt: ein einzelnes oder alle
 
 WÄHLEN
 • Tippfehler direkt korrigieren: in die Nummer tippen, Tasten und ⌫ wirken dort
@@ -34,7 +34,7 @@ SCHNELLER ZUGRIFF
 • Langer Druck aufs App-Symbol: Wahlwiederholung, Rufumleitung, Nummer auswählen, FRITZ!Box suchen
 • Widgets für den Startbildschirm, jedes mit eigener Nummernliste
 • Nach unten ziehen liest alles neu von der FRITZ!Box
-• Quer oder auf dem Tablet: Tasten neben dem Rest
+• Quer oder auf dem Tablet: zwei Bereiche nebeneinander
 
 MEHRERE FRITZ!BOXEN
 • Zuhause, Büro, Ferienwohnung: richte beliebig viele Boxen ein

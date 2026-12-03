@@ -665,4 +665,10 @@
         <item>The demo box is no longer used on its own when your FRITZ!\u2060Box is out of reach; while you use it, a strip in the dialer says so.</item>
         <item>The helmet in the title shows how things stand: it looks around while your box is being searched for, and looks puzzled when something went wrong.</item>
     </string-array>
+    <string-array name="whats_new_21">
+        <item>Keypad, Recent, Speed dial and Phone books are now tabs right below the number: tap one, or swipe sideways from tab to tab.</item>
+        <item>One field for everything: on a list, what you type into the number field searches it – a name or a number, on the keyboard or on the keypad, where 2662 finds “Anna”. On the keypad the suggestions find names too.</item>
+        <item>The lists look alike: the call button first, then the initials and the name. The phone books show what kind of book each is – on the FRITZ!\u2060Box, synced from online, or your phone’s contacts – and all menus wear the app’s style.</item>
+        <item>Turned sideways, the number, the tabs and the buttons stay on the left, the keypad or a list is on the right.</item>
+    </string-array>
 </resources>

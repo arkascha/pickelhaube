@@ -663,4 +663,10 @@
         <item>El router de demostración ya no se usa por sí solo cuando tu FRITZ!\u2060Box no está al alcance; mientras lo usas, una franja en el marcador lo indica.</item>
         <item>El casco del título muestra cómo van las cosas: mira a su alrededor mientras se busca tu router y pone cara de extrañeza cuando algo ha fallado.</item>
     </string-array>
+    <string-array name="whats_new_21">
+        <item>Teclado, Recientes, Marcación rápida y Agendas son ahora pestañas justo debajo del número: toca una o desliza de lado de una pestaña a otra.</item>
+        <item>Un campo para todo: en una lista, lo que escribes en el campo del número la busca, por nombre o por número, con el teclado o con el teclado de marcación, donde 2662 encuentra a «Anna». En el teclado de marcación, las sugerencias también encuentran nombres.</item>
+        <item>Las listas se parecen: primero el botón de llamar, luego las iniciales y el nombre. Las agendas muestran de qué tipo es cada una –en la FRITZ!\u2060Box, sincronizada en línea o los contactos del teléfono– y todos los menús llevan el estilo de la app.</item>
+        <item>Con el teléfono en horizontal, el número, las pestañas y los botones quedan a la izquierda, y el teclado o una lista a la derecha.</item>
+    </string-array>
 </resources>

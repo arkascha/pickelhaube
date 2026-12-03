@@ -653,4 +653,10 @@
         <item>De demobox wordt niet meer vanzelf gebruikt als je FRITZ!\u2060Box niet bereikbaar is; terwijl je hem gebruikt, meldt een strook in het kiesscherm dat.</item>
         <item>De helm in de titel laat zien hoe het ervoor staat: hij kijkt rond terwijl je box wordt gezocht, en kijkt verbaasd als er iets misging.</item>
     </string-array>
+    <string-array name="whats_new_21">
+        <item>Toetsen, Recent, Snelkiezen en Telefoonboeken zijn nu tabbladen direct onder het nummer: tik er een aan of veeg opzij van tabblad naar tabblad.</item>
+        <item>Eén veld voor alles: bij een lijst doorzoekt het nummerveld die lijst – op naam of nummer, met het toetsenbord of met de toetsen van de app, waar 2662 „Anna” vindt. Op de toetsen vinden de suggesties nu ook namen.</item>
+        <item>De lijsten lijken op elkaar: eerst de belknop, dan de initialen en de naam. De telefoonboeken laten zien wat voor boek het is – op de FRITZ!\u2060Box, online gesynchroniseerd of de contacten van je telefoon – en alle menu’s hebben de stijl van de app.</item>
+        <item>Met de telefoon gedraaid blijven het nummer, de tabbladen en de knoppen links, de toetsen of een lijst staan rechts.</item>
+    </string-array>
 </resources>

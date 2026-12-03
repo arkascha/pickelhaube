@@ -50,12 +50,15 @@ Without them, release builds are not signed; with only some of them, Gradle warn
 
 ### Wide screens
 
-Turned sideways – a phone or a tablet, wider than 560 dp and wider than high – the dialer shows the
-keypad beside the rest: number field, suggestions, phone selector, call status and the call buttons
-on the left, the keys on the right, two panes of the same width (at most 480 dp each) in the middle.
-On a phone turned, lower than 420 dp, the call buttons stand beside the keys instead, one above the
-other. Upright, the dialer is one column, at most 480 dp wide; on a tablet (smallest width 600 dp and
-more) the keys grow to 96 dp instead of 80. The number picker is at most 720 dp wide, in the middle.
+Turned sideways – a phone or a tablet, wider than 560 dp and wider than high – the dialer is two
+panes: on the left all that stays – number field, tabs (or the suggestions in their place), phone
+selector, call status and the call buttons –, on the right the keypad or the list of the tab chosen,
+which alone slides when swiping. The panes have the same width (at most 480 dp each), in the middle.
+On a phone turned, lower than 420 dp, the left pane is 360 dp wide, the call buttons are smaller and
+stand beside the phone selector, the tab titles take one line and the spacing is tighter, so nothing
+there has to scroll; on a screen lower than 480 dp the top bar is 48 dp high. Upright, the dialer is
+one column, at most 480 dp wide; on a tablet (smallest width 600 dp and more) the keys grow to 96 dp
+instead of 80. The lists are at most 720 dp wide, in the middle.
 
 ### Welcome tour
 
@@ -75,7 +78,7 @@ again; from there, its connect step adds another box. The mascot bobs and sways,
 with each new pose, waves now and then on the first page, hops when something worked and tilts its
 head when it did not; pages slide – all of it only while Android's animations are on.
 
-The mascot also turns up elsewhere: with a short cheerful line when a list in the number picker or the
+The mascot also turns up elsewhere: with a short cheerful line when a list in the dialer or the
 call forwarding page is empty (*All quiet on the line.*), searching while something loads, puzzled when
 it failed. In the dialer it stands in the title for the app's name, beside the box in use (which is the
 title now, or in its place a note about the network; screen readers hear the helmet as "Pickelhaube"): it blinks now and then, rocks
@@ -134,10 +137,13 @@ on the device and not exported.
    With the field empty, the green button brings back the number dialled last, with its name; the next
    tap dials it.
    A tap in the number field sets the cursor there – to fix a typo in the middle: ⌫ deletes the digit
-   before the cursor, a key puts its digit at the cursor, and the digits after it stay. No keyboard comes
-   up (the field's requests for one are held back, `InterceptPlatformTextInput`); a hardware keyboard or
-   *Paste* in the field's menu work as well, keeping only what can be dialled. Taken from a list, a link
-   or a shared text, a number has the cursor at its end again.
+   before the cursor, a key puts its digit at the cursor, and the digits after it stay. On the keypad no
+   keyboard comes up (the field's requests for one are held back, `InterceptPlatformTextInput`); a
+   hardware keyboard or *Paste* in the field's menu work as well, keeping only what can be dialled.
+   Taken from a list, a link or a shared text, a number has the cursor at its end again. With a list
+   shown, the field is that list's search instead (see *Choosing a number* below): the keyboard comes up,
+   letters are kept, and a name in the field is never dialled – the green button stays off until only
+   a number is there (`NumberText.isDialable`; the pause letters `p`, `w`, `x` count as a number's).
    The red button cancels a dial-help call that is still being set up. While a call is under way, the green
    button is off for its number – dialling it again would only ring the phone again; another number can be dialled.
    A **long press on the green button** offers *Hide my number*: your own number is withheld
@@ -158,8 +164,8 @@ missing telephony permission, router not found or not reachable, wrong port / HT
 temporarily blocking logins). Errors during normal use appear in the same dialog on top of the dialer,
 with **Retry** and, when the cause is likely in the settings, **Open settings** – except those likely to
 pass by themselves (the box not answering, not found, busy – right after a network change, say): in the
-dialer and the number picker these are only a quiet note, a red line above the call buttons or a bar at
-the bottom of the picker, with *try again*; should trying again fail the same way, the full dialog
+dialer and its lists these are only a quiet note, a red line above the call buttons or a bar at
+the bottom of a list, with *try again*; should trying again fail the same way, the full dialog
 follows, with what to check (`BoxError.passing`, `UiState.quietError`). When a request to
 the box failed, **Technical details** unfolds which one it was – TR-064 service and action, its
 arguments (long ones shortened), the HTTP status and the box' error code, and the box' address –
@@ -200,8 +206,8 @@ request to it failed; a network change clears the latter until the next request.
 boxes is reachable (e.g. on mobile data without VPN) does an empty circle appear in front of the boxes,
 to choose one by hand. If not even the box in use answers at its configured host, none is marked as in
 use (they all look alike), and the dialer says that none of your boxes is reachable, loads nothing on
-its own and disables the dial button (a number can still be entered); the picker then shows only the
-phone's own contacts and calls, while its reload button still tries the box.
+its own and disables the dial button (a number can still be entered); the lists then show only the
+phone's own contacts and calls, while their reload button still tries the box.
 
 That note in the dialer's title names the kind of network the phone is in (`data/NetworkKind.kt`, from
 the default network's transports – a VPN counts before the network beneath it): *No network*, *On mobile
@@ -246,12 +252,16 @@ number differs. With HTTPS, the pinned certificate protects in addition.
 
 ### Suggestions while typing
 
-From the third key on, the row under the number field offers the numbers of the phone books and
+On the keypad, from the third key on, a row under the number field offers the numbers of the phone books and
 recent calls that what is typed may be heading for: numbers starting with it – also written the
 other way, `030 1…` finds `+49 30 1…` and the other way round –, then names whose letters are on the
 keys typed, from the start of a word (`2766` finds *Arno*, `26626` *Anna M…*, umlauts as their
-letter), then numbers containing it elsewhere. Numbers called recently come first. A tap takes the
-best one into the field, with its name above; **3 more ▾** opens all of them (up to eight). For this, the
+letter), then numbers containing it elsewhere. Letters in the field (a search typed on a list, then
+back to the keypad) find names from the second letter on. Numbers called recently come first. The row
+stands in the tabs' place, in their room, and only while a number typed by hand has suggestions –
+until then, and for a number taken from elsewhere, the tabs stay. A tap takes the
+best one into the field, with its name above; **3 more ▾** opens all of them (up to eight), each with
+its initials. For this, the
 box' phone books are read when the app comes up, as long as they are switched on for the box.
 Typing never waits for them: the phone books and calls are made ready to be searched in the background
 whenever they change (`SuggestionIndex` in `ui/Suggestions.kt`), a key press then only compares strings,
@@ -259,24 +269,53 @@ off the main thread, and a search still running when the next key comes is broke
 
 ### Choosing a number: recent calls, speed dials and phone books
 
-The address-book button at the left of the number field opens **Choose number** with the tabs
-**Recent**, **Speed dial** and **Phone books** (and **Internal**, see below); tapping a number in any
-of them puts it into the dialer. The reload button at the top refreshes them.
-The green call button of each number (at its start in **Recent**, **Phone books** and **Internal**, at the
-end of a set speed dial in **Speed dial**) calls it right away instead: the dialer opens with the number and follows the call, as after the dialer's green button. It is
-greyed out while no box is reachable, and left out while a number is picked for a widget or a speed dial.
-**Back** in the dialer right after that leads to the picker again, as it was left – the same tab, scroll
-position, search and filter, nothing read anew – and from there back to the dialer. Once the number is
-changed by hand, or the dialer is reached another way (widget, shortcut, link, tile), or the app is left
-(not just turned), back leaves the app as usual. Opened with its button, the picker starts afresh.
+Below the number field are the tabs **Keypad**, **Recent**, **Speed dial** and **Phone books** (and
+**Internal**, see below), all titles in one size – the largest at which each fits its tab without a
+word broken, smaller with a large system font (`TitledTabRow` in `ui/MainTabs.kt`). A tap on a tab,
+or swiping sideways across the keypad or a list, goes from tab to tab; the content slides in from the
+side of its tab. The number field, the phone selector and the call buttons stay. Tapping a number in
+a list puts it into the field and shows the keypad; while a list is shown, the reload button at the
+top reads it anew, and **Back** leads to the keypad. Opened from the keypad, the lists start afresh
+(each keeps its own scroll position while tabs are switched).
+
+**One search.** With a list shown, the number field is its search, typed on the keyboard: what is in
+it filters the list of the tab shown – **Recent**, **Speed dial**, **Phone books** and **Internal** alike
+(`entryMatches` in `ui/ListFilter.kt`): a name containing the text, a number containing its digits
+(however either is written), or – digits only – a name whose letters are on those keys (`2662` →
+*Anna*). Digits typed on the keypad filter the lists just as well, so a number begun there is looked
+up with one tap on a tab. A number taken from a list, a suggestion or a speed dial is no search and
+filters nothing. While searching, **Speed dial** shows only the matching speed dials, without free
+slots; a list with no match says so.
+
+The rows of all lists are built alike: the green call button at the start, then the initials and the
+name, the number below. The call button calls the number right away: the dialer opens with the number
+and follows the call, as after the dialer's green button. It is greyed out while no box is reachable,
+and left out while a number is picked for a widget or a speed dial (a free speed dial slot has a **+**
+in its place).
+**Back** in the dialer right after a number was taken leads to that list again, as it was left – the
+same tab, scroll position and filter, the search back in the field, nothing read anew – and from there
+to the keypad. Once the number is changed by hand, or the dialer is reached another way (widget,
+shortcut, link, tile), or the app is left (not just turned), back leaves the app as usual.
+
+The app's menus and choice lists – the phone to ring, the phone book, the suggestions, a number's and
+a speed dial's long-press menu, the green button's menu, the user on the connection page – share one
+style (`ui/ChoiceMenu.kt`): rounded, lightly raised, the current choice marked, with a hint at the
+edge while there is more to scroll to.
 
 ### Phone books
 
 The **Phone books** tab shows the phone books stored on the
 FRITZ!Box (TR-064 `X_AVM-DE_OnTel`: `GetPhonebookList`, `GetPhonebook`, then the XML export).
 Online phone books configured on the box (e.g. CardDAV) are synced into it and should appear as well.
-Search by name or number, choose above the list whether all phone books are shown or just one of
-them, and tap a number to put it into the dialer.
+Search by name or number in the number field (see above), and tap a number to put it into the
+dialer. A line at the top, like a day's header in **Recent**, says which books are shown – *All phone
+books* or the one chosen –; the filter button at its right opens the choice, and is filled, with that
+book's symbol, while one book is chosen. Each book has a symbol for its kind: the box for one of the
+box' own books, a cloud for an online book the box syncs, a phone for **This phone** (below). While all
+books are shown, the book stands below each contact's name, after its symbol, lighter; with one chosen
+it is left out. A contact's numbers start below the initials, each with its type right-aligned (at most
+a third of the line). Only where there is no number field – picking a number for a widget – has the
+tab a search field of its own.
 The books are loaded when the app starts and again whenever it comes back to the foreground (they may
 have been changed on the box meanwhile); the reload button at the top fetches them again. A change of
 the box' entries – a speed dial set or removed, a copy deleted, a contact handed over – that the box refuses
@@ -353,8 +392,8 @@ filter at the top right of the list, on the line of the day's header there and a
 calls (a funnel with the missed-call arrow,
 *Missed calls* for screen readers; filled while on) shows just the numbers whose latest call was missed (a call back
 settles one, as for the count of new missed calls below); the dialer's line about new missed calls
-opens **Recent** with it switched on, the address-book button always with all calls. The list is read
-anew every time the picker is opened (or with the reload button), from two sources:
+opens **Recent** with it switched on, the tab always with all calls. The list is read
+anew every time a list is opened from the keypad (or with the reload button), from two sources:
 
 - **FRITZ!Box** (router icon with the box' name from the settings) – the dialled, received and missed calls in the box' call list (TR-064 `X_AVM-DE_OnTel` `GetCallList`),
   i.e. Pickelhaube's dial-help calls as well as the calls of the phones themselves. The FRITZ!Box user
@@ -379,7 +418,7 @@ call list, by its name on the box if it has one (**Telephony › Own Numbers**).
 list in the background (no service, no polling) and counts its missed calls since **Recent** was
 last looked at – those still the latest call with their number: a call back, from the landline or
 the mobile, or another call from that number settles one. The dialer then shows the count as a
-badge on the picker button and, while no call is being followed, a red line *1 new missed call at
+badge on the **Recent** tab and, while no call is being followed, a red line *1 new missed call at
 <connection> – show* (its display name) that opens **Recent**; there those calls are marked *New missed call*. Shown
 in **Recent**, they count as seen. The first time for a box, its list as it is counts as seen. The
 phone's own missed calls are left to Android, which reports them itself (`data/MissedCalls.kt`).
@@ -387,7 +426,7 @@ phone's own missed calls are left to Android, which reports them itself (`data/M
 ### Internal calls
 
 Switched on per FRITZ!Box on its connection page (**Settings › FRITZ!Box connections › <box> ›
-Internal calls**, off by default, as it is only of use with several phones), the picker's tab
+Internal calls**, off by default, as it is only of use with several phones), the dialer's tab
 **Internal** lists the phones of the box with their internal numbers, for a free call from one phone
 of the box to another: analogue phones by their socket (`FON1` → `**1`), DECT
 handsets (TR-064 `X_AVM-DE_Dect` `GetGenericDectEntry`), IP phones and FRITZ!App Fon (`X_VoIP`
@@ -425,7 +464,7 @@ Speed dials come from two sources that never collide, each of which can be switc
 
 - **This phone** – speed dials **1 to 9**, stored on the phone and valid with every FRITZ!Box (name
   and number are kept as a copy). Long-press the digit in the dialer to use one; digits with a speed
-  dial have a small dot. Set them up in the picker's **Speed dial** tab (tap a free slot, then the
+  dial have a small dot. Set them up in the **Speed dial** tab (tap a free slot, then the
   number in the phone books; long-press a set one to replace or remove it), or long-press a number in
   the **Phone books** tab and choose **Make speed dial**. Switch: **Settings › Speed dial › This phone's speed dials** (on by default).
 - **FRITZ!Box** – the two-digit speed dials (**00 to 99**) set up in the phone books of the box in use
@@ -449,16 +488,18 @@ Speed dials come from two sources that never collide, each of which can be switc
   with all of its numbers. Other entries of the box cannot be deleted from the app.
 
 Removing a speed dial (either kind) or deleting such a copy happens right away, without a question
-before: a note at the bottom of the picker says what was removed, with **Undo** for a few seconds
+before: a note at the bottom of the list says what was removed, with **Undo** for a few seconds
 (`UndoOffer`, `SpeedDialsPart`). Undo sets the speed dial again – on the box for the number that had
 it – or puts the copy back as a new entry with its name, numbers and speed dials into its phone book,
-looked for by its name (the box' phone book ids are their places in its list). Leaving the picker ends
+looked for by its name (the box' phone book ids are their places in its list). Leaving the lists for the keypad ends
 the offer.
 
 After a speed dial the number field's label says which one it is and whose number. The **Speed
 dial** tab lists both kinds, so you can pick one without knowing its number. This phone's free slots
 are folded into one row (*3 free slots – set one up*), so the speed dials in use – the box' ones as
 well – come first; a tap shows the free slots one by one, and the same row folds them again.
+Each speed dial has its initials (a free slot a dashed circle), name and number, and its slot on a tag
+at the end of the row.
 
 ### Call forwarding
 
@@ -614,7 +655,7 @@ shortcuts; each can also be dragged onto the home screen on its own):
    message says how it went, or why it could not switch (no box reachable, none set up, not readable).
    The entry is always there; it says whether the forwarding is on and where it forwards to, as last
    read by the app or the tile – the box itself is asked before switching.
-3. **Dial number** – the number picker.
+3. **Dial number** – the dialer with its **Recent** tab.
 4. **The FRITZ!Box reachable from here** (e.g. *FRITZ!Box 7530 AX reachable*, or *No FRITZ!Box
    reachable*), as the app, a tile or a shortcut last found. A tap looks again, without opening the app,
    and says what it found.
@@ -689,8 +730,11 @@ report.
 | `ui/Suggestions.kt` | The suggestions while typing: `SuggestionIndex` makes the phone books and calls ready to be searched, once per change, and finds the name of a number typed in full |
 | `ui/NumberGrouping.kt` | The number field's display grouped as numbers are written (Android's formatting, by the box' country) – only separators put in |
 | `ui/PullToRefresh.kt` | Pulling the dialer down to read the box anew, started only past 32 dp so a key tapped with a slide stays a tap |
-| `ui/CallButton.kt` | The green call button of a number in the picker |
+| `ui/CallButton.kt` | The green call button of a number in the lists |
 | `ui/RecentsTab.kt` | "Recent": calls by day, the filter for the missed ones |
+| `ui/MainTabs.kt` | The dialer's tabs (Keypad, Recent, Speed dial, Phone books, Internal), all titles in one size |
+| `ui/ListFilter.kt` | What the number field filters a list by: name, number, or a name spelled on the keys |
+| `ui/ChoiceMenu.kt` | The app's style for menus and choice lists, with scroll hints |
 | `shortcut/LauncherShortcuts.kt` | The entries of the app icon's long-press menu |
 | `shortcut/ShortcutActivities.kt` | Invisible activities behind the "Call forwarding" and FRITZ!Box entries |
 | `tile/Tiles.kt` | Quick settings tiles "Pickelhaube", "Redial" and "Call forwarding" |
@@ -713,7 +757,7 @@ report.
 | `ui/theme/TextRoles.kt` | How hints (grey italic) and findings about a box (accent colour) look, on every page |
 | `res/values*/strings.xml` | All UI texts: English (`values/`) and the translations (`values-de/`, …) |
 
-Unit tests (`./gradlew test`) cover digest computation, the suggestions while typing (also broken off when no longer wanted) and the name of a number typed in full, the number field's grouping, the calls by day, envelope building, number sanitising, withholding the own number, picking numbers out of text, the new missed calls,
+Unit tests (`./gradlew test`) cover digest computation, the suggestions while typing (also by letters, and broken off when no longer wanted), the lists' search and the name of a number typed in full, the number field's grouping, the calls by day, envelope building, number sanitising, withholding the own number, picking numbers out of text, the new missed calls,
 the call list's date format, the device details, the user list (and the users made by the box), the user's permissions, the comparison of numbers, merging of the recent numbers, certificate pinning, the settings file, the widget's lists, which box answers at a connection's host, the call monitor's lines, the box' VoIP numbers and their state, recognising the dialled number in them, following a call on the call monitor, how a saved connection merges what the box told, which box counts as the one of the network, editing a widget's list, an import without Android's permissions and the demo box.
 
 Instrumented tests (`app/src/androidTest`) run flows in the real app on an emulator, with the demo box –
@@ -728,7 +772,7 @@ phone books), the call forwardings switched on and off and the one for the tile 
 numbers added, moved, removed and saved, the keypad's tones switched on, fast typing with real touches
 (also taps that slide a little on a key), the number field (name, grouping, the last number, no paste
 after a ⌫ too many), the box' speed dial removed and put back with Undo, "Recent" with just the missed
-calls, "back" from a picked number to the picker as it was left, and the call buttons in the phone
+calls, "back" from a picked number to the list as it was left (with its search), and the call buttons in the phone
 books and the speed dials. Each test starts like a fresh install (Android Test Orchestrator with
 `clearPackageData`), and animations are off for them. Run them with `scripts/instrumented-tests.sh`,
 on one emulator: a connected test run installs the app, clears its data and uninstalls it at the end –
