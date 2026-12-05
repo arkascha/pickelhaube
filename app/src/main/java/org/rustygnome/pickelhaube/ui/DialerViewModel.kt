@@ -378,10 +378,10 @@ class DialerViewModel(application: Application) : AndroidViewModel(application) 
      * box, by its code (see [OwnNumber.dialling]), instead of the one set up for the dial-help phone.
      */
     fun dial(withhold: Boolean = false, from: OwnNumber? = null) {
-        if (_state.value.noBoxReachable) return
         // A name searched for in the lists ("anna"): nothing to dial.
         if (!NumberText.isDialable(_state.value.number)) return
-        // Nothing entered: the number dialled last into the field, as on a phone – dialled with the next tap.
+        // Nothing entered: the number dialled last into the field, as on a phone – dialled with the next tap
+        // (with no box reachable, via the mobile network instead).
         if (_state.value.number.isEmpty()) {
             val last = _state.value.redialNumber
             if (last != null) {
@@ -389,6 +389,7 @@ class DialerViewModel(application: Application) : AndroidViewModel(application) 
                 return
             }
         }
+        if (_state.value.noBoxReachable) return
         // A box speed dial entered as on a handset (**712): dial – and show – the number it stands for.
         SpeedDials.forCode(FritzDialer.sanitizeNumber(_state.value.number), _state.value.usableBoxSpeedDials)
             ?.let(numberInput::useSpeedDial)

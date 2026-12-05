@@ -278,8 +278,8 @@
     <string name="error_connection_https_port">%1$s – port %2$d wymaga HTTPS.</string>
     <string name="error_cert_rejected_title">Certyfikat niezaufany</string>
     <string name="error_cert_rejected">Połączenie zostało odrzucone, ponieważ nie zaufałeś certyfikatowi routera.</string>
-    <string name="dialer_dial_hidden">Ukryj numer</string>
-    <string name="dialer_dial_from">Z numeru %1$s</string>
+    <string name="dialer_dial_hidden">Zadzwoń, ale ukryj mój numer</string>
+    <string name="dialer_dial_from">Zadzwoń z numeru %1$s</string>
     <string name="dialer_paste">Wklej numer</string>
     <string name="number_choice_title">Który numer?</string>
     <string name="error_no_number_found_title">Brak numeru telefonu</string>
@@ -341,6 +341,7 @@
     <string name="not_at_home_mobile">Telefon korzysta z danych komórkowych. W domu włącz Wi-Fi; poza domem połącz VPN z siecią domową.</string>
     <string name="not_at_home_other_network">Ta sieć nie jest siecią żadnego z twoich FRITZ!\u2060Boxów. Poza domem połącz VPN z siecią domową.</string>
     <string name="not_at_home_vpn">VPN jest włączony, ale żaden FRITZ!\u2060Box nie odpowiedział przez niego. Sprawdź, czy prowadzi do twojej sieci domowej i czy połączenie z boxem używa adresu osiągalnego przez niego, np. 192.168.178.1.</string>
+    <string name="not_at_home_mobile_call">Albo zadzwoń przez sieć komórkową: po wpisaniu numeru zrobi to zamiast tego zielony przycisk – połączenie wykona wtedy aplikacja telefonu, z twojego numeru komórkowego i według jego taryfy.</string>
     <string name="not_at_home_search_again">Szukaj ponownie</string>
     <string name="not_at_home_vpn_settings">Ustawienia VPN</string>
     <string name="not_at_home_network_settings">Ustawienia sieci</string>
@@ -533,6 +534,12 @@
     <string name="call_ended">Połączenie zakończone · %1$s</string>
     <string name="call_not_answered">Nie odebrano lub zajęte</string>
     <string name="call_try_again">Ponów</string>
+    <string name="call_via_mobile_network">Zadzwoń przez sieć komórkową</string>
+    <string name="call_via_mobile_network_none">Nie znaleziono aplikacji do dzwonienia</string>
+    <string name="dialer_mobile_instead_title">Nie przez twój FRITZ!\u2060Box</string>
+    <string name="dialer_mobile_instead">Zielony przycisk dzwoni zamiast tego przez sieć komórkową</string>
+    <string name="dialer_dial_mobile_instead">Zadzwoń zamiast tego przez sieć komórkową</string>
+    <string name="picker_call_mobile_instead">Zadzwoń do: %1$s zamiast tego przez sieć komórkową</string>
     <string name="call_not_picked_up">Telefon nie został odebrany</string>
 
     <!-- launcher shortcuts (long press on the app icon) -->

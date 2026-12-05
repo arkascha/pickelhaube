@@ -32,6 +32,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import org.rustygnome.pickelhaube.ui.phoneNumberFormat
 import org.rustygnome.pickelhaube.ui.LocalNumberDisplay
+import org.rustygnome.pickelhaube.ui.LocalDialingCodes
+import org.rustygnome.pickelhaube.ui.LocalNoBoxReachable
 import org.rustygnome.pickelhaube.ui.NumberDisplay
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -121,7 +123,12 @@ class MainActivity : ComponentActivity() {
                             (state.boxCalls + state.phoneCalls.orEmpty()).mapNotNull { it.name },
                     )
                 }
-                CompositionLocalProvider(LocalNumberDisplay provides numberDisplay, LocalNameHues provides nameHues) {
+                CompositionLocalProvider(
+                    LocalNumberDisplay provides numberDisplay,
+                    LocalNameHues provides nameHues,
+                    LocalDialingCodes provides dialingCodes,
+                    LocalNoBoxReachable provides state.noBoxReachable,
+                ) {
                     // Which page shows is decided in one place (UiState.page); the others stay open underneath.
                     // Each page drawn with its own state; "back" on the pages opened over others follows the gesture.
                     AnimatedPages(state, back = ::backStep) { shown ->

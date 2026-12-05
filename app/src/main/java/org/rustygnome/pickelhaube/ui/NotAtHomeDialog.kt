@@ -54,6 +54,8 @@ internal fun NotAtHomeDialog(kind: NetworkKind?, onSearchAgain: () -> Unit, onDi
                         },
                     ),
                 )
+                // Until then: the mobile network, if the device has one ("Call via mobile network").
+                if (rememberMobileNetworkCall() != null) Text(stringResource(R.string.not_at_home_mobile_call))
                 // In a network where none of the boxes answers – maybe at home, with another cause.
                 if (kind == NetworkKind.LOCAL || kind == NetworkKind.VPN || kind == null) {
                     WebHelpLink(stringResource(R.string.web_help_connection), WebPages.FAQ_NO_CONNECTION)

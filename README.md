@@ -146,10 +146,10 @@ on the device and not exported.
    a number is there (`NumberText.isDialable`; the pause letters `p`, `w`, `x` count as a number's).
    The red button cancels a dial-help call that is still being set up. While a call is under way, the green
    button is off for its number – dialling it again would only ring the phone again; another number can be dialled.
-   A **long press on the green button** offers *Hide my number*: your own number is withheld
+   A **long press on the green button** offers *Dial, but hide my number*: your own number is withheld
    for that call (the box' code `*31#` before the number; not for internal numbers and service codes).
-   With several internet numbers on the box, it also offers *From <number>* for each (see
-   *Own numbers* below).
+   With several internet numbers on the box, it also offers *Dial from <number>* for each (see
+   *Own numbers* below), and *Call via mobile network* (see *Several FRITZ!Boxes* below).
 
 **Save & connect** tests the settings first: they are only saved once the router accepts them.
 Before logging in, it asks the box at the host who it is (its public device description, no login):
@@ -208,6 +208,26 @@ to choose one by hand. If not even the box in use answers at its configured host
 use (they all look alike), and the dialer says that none of your boxes is reachable, loads nothing on
 its own and disables the dial button (a number can still be entered); the lists then show only the
 phone's own contacts and calls, while their reload button still tries the box.
+
+**Call via mobile network.** While no box is reachable, a number can still be called – through the phone's own
+phone app instead: the green button, otherwise off then, calls via the mobile network, with the signal bars in the
+free upper corner of its handset (as Android marks Wi-Fi calling; `CallIcon` in `ui/MobileNetworkCall.kt`), and the
+in place of the call status line stands a tinted card (`ui/MobileInsteadCard.kt`) with the puzzled mascot,
+*Not through your FRITZ!Box – the green button calls via the mobile network instead*; a tap on it opens
+**Not at home?**, as the title's note does. The call
+buttons of the lists do the same, with the same bars (`LocalNoBoxReachable`). With the field empty, the green button
+still brings back the number dialled last first. Its long press offers nothing then: hiding the number and the own
+numbers are the box' codes. The phone app opens with the number ready to call (`ACTION_DIAL`, no
+permission – pressing call there is still the user's), from the mobile number and at its rates, as the
+**Not at home?** dialog says. It goes to the default phone app by name (`TelecomManager.defaultDialerPackage`), since
+Pickelhaube takes `tel:` links itself; without one, a choice that leaves Pickelhaube out. The number is the one in
+the field without separators, digits to type once connected after a `,` (the phone app sends them itself); a local
+number – five digits and more, not starting with 1, as service and emergency numbers do – gets the box' area code,
+as the box would dial it in its area (`data/MobileNetwork.kt`). Internal numbers and the box' codes (`**610`, `*31#…`)
+are not offered: for them the buttons stay off. **Call via mobile network** is also in the menu of a long-pressed number
+(Recent, phone books) or speed dial, and – with a box at hand, e.g. while its numbers are not registered – of the
+long-pressed green button; not while a number is picked for a widget or a speed dial, and nowhere on a device without
+telephony.
 
 That note in the dialer's title names the kind of network the phone is in (`data/NetworkKind.kt`, from
 the default network's transports – a VPN counts before the network beneath it): *No network*, *On mobile

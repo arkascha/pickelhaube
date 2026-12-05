@@ -276,8 +276,8 @@
     <string name="error_connection_https_port">%1$s – Port %2$d erwartet HTTPS.</string>
     <string name="error_cert_rejected_title">Zertifikat nicht vertraut</string>
     <string name="error_cert_rejected">Die Verbindung wurde abgelehnt, weil du dem Zertifikat des Routers nicht vertraut hast.</string>
-    <string name="dialer_dial_hidden">Anonym wählen</string>
-    <string name="dialer_dial_from">Von %1$s</string>
+    <string name="dialer_dial_hidden">Wählen, aber meine Nummer unterdrücken</string>
+    <string name="dialer_dial_from">Wählen von %1$s</string>
     <string name="dialer_paste">Nummer einfügen</string>
     <string name="number_choice_title">Welche Nummer?</string>
     <string name="error_no_number_found_title">Keine Telefonnummer</string>
@@ -331,6 +331,7 @@
     <string name="not_at_home_mobile">Das Telefon nutzt mobile Daten. Zu Hause schalte das WLAN ein; unterwegs verbinde ein VPN in dein Heimnetz.</string>
     <string name="not_at_home_other_network">Dieses Netzwerk ist nicht das einer deiner FRITZ!\u2060Boxen. Unterwegs verbinde ein VPN in dein Heimnetz.</string>
     <string name="not_at_home_vpn">Ein VPN ist an, aber keine FRITZ!\u2060Box hat darüber geantwortet. Prüfe, ob es in dein Heimnetz führt und ob die Verbindung zur Box eine darüber erreichbare Adresse nutzt, etwa 192.168.178.1.</string>
+    <string name="not_at_home_mobile_call">Oder über Mobilfunk anrufen: Mit einer eingegebenen Nummer tut das stattdessen der grüne Knopf – den Anruf führt dann deine Telefon-App, mit deiner Mobilfunknummer und zu deinem Mobilfunktarif.</string>
     <string name="not_at_home_search_again">Erneut suchen</string>
     <string name="not_at_home_vpn_settings">VPN-Einstellungen</string>
     <string name="not_at_home_network_settings">Netzwerkeinstellungen</string>
@@ -513,6 +514,12 @@
     <string name="call_ended">Gespräch beendet · %1$s</string>
     <string name="call_not_answered">Nicht angenommen oder besetzt</string>
     <string name="call_try_again">Nochmal</string>
+    <string name="call_via_mobile_network">Über Mobilfunk anrufen</string>
+    <string name="call_via_mobile_network_none">Keine Telefon-App zum Anrufen gefunden</string>
+    <string name="dialer_mobile_instead_title">Nicht über deine FRITZ!\u2060Box</string>
+    <string name="dialer_mobile_instead">Der grüne Knopf ruft stattdessen über Mobilfunk an</string>
+    <string name="dialer_dial_mobile_instead">Stattdessen über Mobilfunk anrufen</string>
+    <string name="picker_call_mobile_instead">%1$s stattdessen über Mobilfunk anrufen</string>
     <string name="call_not_picked_up">Das Telefon wurde nicht abgehoben</string>
 
     <!-- launcher shortcuts (long press on the app icon) -->

@@ -284,8 +284,8 @@
     <string name="error_connection_https_port" tools:ignore="PluralsCandidate">%1$s – port %2$d expects HTTPS.</string>
     <string name="error_cert_rejected_title">Certificate not trusted</string>
     <string name="error_cert_rejected">The connection was refused because you did not trust the router’s certificate.</string>
-    <string name="dialer_dial_hidden">Hide my number</string>
-    <string name="dialer_dial_from">From %1$s</string>
+    <string name="dialer_dial_hidden">Dial, but hide my number</string>
+    <string name="dialer_dial_from">Dial from %1$s</string>
     <string name="dialer_paste">Paste number</string>
     <string name="number_choice_title">Which number?</string>
     <string name="error_no_number_found_title">No phone number</string>
@@ -339,6 +339,7 @@
     <string name="not_at_home_mobile">The phone is on mobile data. At home, switch on Wi-Fi; away from home, connect a VPN into your home network.</string>
     <string name="not_at_home_other_network">This network is not the one of any of your FRITZ!\u2060Boxes. Away from home, connect a VPN into your home network.</string>
     <string name="not_at_home_vpn">A VPN is on, but no FRITZ!\u2060Box answered through it. Check that it leads into your home network, and that the box’ connection uses an address reachable through it, such as 192.168.178.1.</string>
+    <string name="not_at_home_mobile_call">Or call via the mobile network: with a number entered, the green button does that instead – your phone app then places the call, from your mobile number and at its rates.</string>
     <string name="not_at_home_search_again">Search again</string>
     <string name="not_at_home_vpn_settings">VPN settings</string>
     <string name="not_at_home_network_settings">Network settings</string>
@@ -521,6 +522,12 @@
     <string name="call_ended">Call ended · %1$s</string>
     <string name="call_not_answered">Not answered, or busy</string>
     <string name="call_try_again">Try again</string>
+    <string name="call_via_mobile_network">Call via mobile network</string>
+    <string name="call_via_mobile_network_none">No phone app found to call with</string>
+    <string name="dialer_mobile_instead_title">Not through your FRITZ!\u2060Box</string>
+    <string name="dialer_mobile_instead">The green button calls via the mobile network instead</string>
+    <string name="dialer_dial_mobile_instead">Call via mobile network instead</string>
+    <string name="picker_call_mobile_instead">Call %1$s via mobile network instead</string>
     <string name="call_not_picked_up">The phone was not picked up</string>
 
     <!-- launcher shortcuts (long press on the app icon) -->

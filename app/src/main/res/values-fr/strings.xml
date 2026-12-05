@@ -276,8 +276,8 @@
     <string name="error_connection_https_port">%1$s – le port %2$d attend HTTPS.</string>
     <string name="error_cert_rejected_title">Certificat non approuvé</string>
     <string name="error_cert_rejected">La connexion a été refusée, car vous n’avez pas fait confiance au certificat du routeur.</string>
-    <string name="dialer_dial_hidden">Numéro masqué</string>
-    <string name="dialer_dial_from">Depuis %1$s</string>
+    <string name="dialer_dial_hidden">Appeler, mais masquer mon numéro</string>
+    <string name="dialer_dial_from">Appeler depuis %1$s</string>
     <string name="dialer_paste">Coller le numéro</string>
     <string name="number_choice_title">Quel numéro ?</string>
     <string name="error_no_number_found_title">Aucun numéro de téléphone</string>
@@ -335,6 +335,7 @@
     <string name="not_at_home_mobile">Le téléphone utilise les données mobiles. À la maison, activez le Wi-Fi ; ailleurs, connectez un VPN vers votre réseau domestique.</string>
     <string name="not_at_home_other_network">Ce réseau n’est celui d’aucune de vos FRITZ!\u2060Box. Hors de chez vous, connectez un VPN vers votre réseau domestique.</string>
     <string name="not_at_home_vpn">Un VPN est actif, mais aucune FRITZ!\u2060Box n’a répondu à travers lui. Vérifiez qu’il mène à votre réseau domestique et que la connexion de la box utilise une adresse accessible par lui, comme 192.168.178.1.</string>
+    <string name="not_at_home_mobile_call">Ou appelez via le réseau mobile : dès qu’un numéro est saisi, le bouton vert le fait à la place – votre application Téléphone passe alors l’appel, depuis votre numéro mobile et à ses tarifs.</string>
     <string name="not_at_home_search_again">Rechercher à nouveau</string>
     <string name="not_at_home_vpn_settings">Paramètres VPN</string>
     <string name="not_at_home_network_settings">Paramètres réseau</string>
@@ -521,6 +522,12 @@
     <string name="call_ended">Appel terminé · %1$s</string>
     <string name="call_not_answered">Pas de réponse, ou occupé</string>
     <string name="call_try_again">Réessayer</string>
+    <string name="call_via_mobile_network">Appeler via le réseau mobile</string>
+    <string name="call_via_mobile_network_none">Aucune application Téléphone trouvée pour appeler</string>
+    <string name="dialer_mobile_instead_title">Pas via votre FRITZ!\u2060Box</string>
+    <string name="dialer_mobile_instead">Le bouton vert appelle plutôt via le réseau mobile</string>
+    <string name="dialer_dial_mobile_instead">Appeler plutôt via le réseau mobile</string>
+    <string name="picker_call_mobile_instead">Appeler %1$s plutôt via le réseau mobile</string>
     <string name="call_not_picked_up">Le téléphone n’a pas été décroché</string>
 
     <!-- launcher shortcuts (long press on the app icon) -->

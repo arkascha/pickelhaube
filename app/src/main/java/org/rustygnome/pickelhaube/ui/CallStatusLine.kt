@@ -67,9 +67,17 @@ internal fun CallStatusLine(
     onRetry: () -> Unit,
     /** Calls the number again after it was busy or not answered; null: not offered (the number was changed since). */
     onTryAgain: (() -> Unit)?,
+    /** No box to call through: the green button calls via the mobile network instead – said here. */
+    mobileInstead: Boolean = false,
+    /** That note was tapped: why no box answers, and what helps. */
+    onExplainNoBox: () -> Unit = {},
 ) {
     // Numbers grouped as they are written, as in the number field.
     val show = LocalNumberDisplay.current
+    if (progress == null && mobileInstead) {
+        MobileInsteadCard(onExplainNoBox)
+        return
+    }
     if (progress == null && quietError != null) {
         Text(
             stringResource(R.string.dialer_quiet_error, quietError.title.asString()),

@@ -169,6 +169,12 @@ fun DialerScreen(
     val pullDistance = with(LocalDensity.current) { PULL_DISTANCE_DP.dp.toPx() }
     val refreshLabel = stringResource(R.string.dialer_refresh)
     state.numberChoice?.let { NumberChoiceDialog(it, onChooseNumber, onDismissNumberChoice) }
+    // While no box is reachable, a tap on the title's note (or on the one above the call buttons) says why
+    // and what helps (Wi-Fi at home, a VPN).
+    var explainNoBox by rememberSaveable { mutableStateOf(false) }
+    if (explainNoBox && state.noBoxReachable) {
+        NotAtHomeDialog(state.networkKind, onSearchAgain = onPullRefresh, onDismiss = { explainNoBox = false })
+    }
     val snackbars = remember { SnackbarHostState() }
     ListSnackbars(snackbars, undoOffer, onUndo, onUndoGone, state.quietError.takeIf { tab != null }, onRetry, onQuietErrorGone)
     Scaffold(
@@ -211,15 +217,10 @@ fun DialerScreen(
                         val notice = state.networkNotice?.asString()
                             ?: if (state.noBoxReachable) noBoxNotice(state.networkKind) else null
                         if (notice != null) {
-                            // While no box is reachable, a tap says why and what helps (Wi-Fi at home, a VPN).
-                            var explain by rememberSaveable { mutableStateOf(false) }
-                            if (explain && state.noBoxReachable) {
-                                NotAtHomeDialog(state.networkKind, onSearchAgain = onPullRefresh, onDismiss = { explain = false })
-                            }
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = if (state.noBoxReachable) {
-                                    Modifier.clickable(onClickLabel = stringResource(R.string.not_at_home_what_now)) { explain = true }
+                                    Modifier.clickable(onClickLabel = stringResource(R.string.not_at_home_what_now)) { explainNoBox = true }
                                 } else {
                                     Modifier
                                 },
@@ -457,11 +458,16 @@ fun DialerScreen(
                         onRefresh = onRefresh,
                     )
                 }
+                val mobileCall = rememberMobileNetworkCall()
+                // No box to call through (away from home): the green button hands the number to the phone's
+                // own dialer instead – with a badge on it, and a note in the status line.
+                val mobileInstead = state.noBoxReachable && state.callProgress == null &&
+                    mobileCall?.number(state.number) != null
                 val statusLine: @Composable () -> Unit = {
                     // Its room stays reserved while the feature is on, so the layout does not jump with each call.
                     // Numbers not registered are warned about even without it.
                     val linesDown = state.linesDown
-                    if (state.callStatusEnabled || linesDown.isNotEmpty() || state.quietError != null) {
+                    if (state.callStatusEnabled || linesDown.isNotEmpty() || state.quietError != null || mobileInstead) {
                         // A phone turned: closer, so it fits below the phone to ring without scrolling.
                         Spacer(Modifier.height(if (wide && low) 2.dp else 8.dp))
                         CallStatusLine(
@@ -481,6 +487,8 @@ fun DialerScreen(
                                 dialled != null && FritzDialer.splitExtension(state.number).number == dialled &&
                                     !state.busy && !state.noBoxReachable
                             },
+                            mobileInstead,
+                            { explainNoBox = true },
                         )
                     }
                 }
@@ -495,22 +503,30 @@ fun DialerScreen(
                         maxItemsInEachRow = 2,
                     ) {
                         RoundActionButton(
-                            onClick = onDial,
+                            onClick = if (mobileInstead) {
+                                { mobileCall?.call(state.number); Unit }
+                            } else onDial,
                             // A long press offers the call with the own number withheld.
                             // and, with several internet numbers on the box, the call from one of them.
                             // Not for an empty field, whose tap only brings the last number back.
-                            menu = if (redial) emptyList() else listOf(
+                            // Not via the mobile network either: the box' codes mean nothing there.
+                            menu = if (redial || state.noBoxReachable) emptyList() else listOf(
                                 stringResource(R.string.dialer_dial) to onDial,
                                 stringResource(R.string.dialer_dial_hidden) to onDialHidden,
                             ) + state.dialFromNumbers.map { own ->
                                 val label = if (own.name.isBlank()) own.number else "${own.name} (${own.number})"
                                 stringResource(R.string.dialer_dial_from, label) to { onDialFrom(own) }
-                            },
+                            } + listOfNotNull(
+                                // Also with a box at hand – its lines may be down, or the call cheaper that way.
+                                mobileCall?.takeIf { it.number(state.number) != null }?.let { it.label to { it.call(state.number) } },
+                            ),
                             // Only when there is something dialable (same check the dial action uses).
                             // No box to dial through: entering a number still works, dialling does not.
                             // Not for the number of the call under way: dialling it again would only ring the phone again.
                             // An empty field: it brings back the number dialled last (dialled with the next tap).
-                            enabled = !state.busy && !state.noBoxReachable && (
+                            // No box: the number via the mobile network instead – or, the field empty, the last one back.
+                            enabled = mobileInstead || state.noBoxReachable && redial ||
+                                !state.busy && !state.noBoxReachable && (
                                 redial ||
                                     FritzDialer.sanitizeNumber(state.number).isNotEmpty() &&
                                     // A name searched for ("anna") is nothing to dial.
@@ -520,9 +536,15 @@ fun DialerScreen(
                             color = CallGreen,
                             size = buttonSize,
                         ) {
-                            Icon(
-                                Icons.Default.Call,
-                                contentDescription = stringResource(if (redial) R.string.dialer_redial else R.string.dialer_dial),
+                            CallIcon(
+                                contentDescription = stringResource(
+                                    when {
+                                        mobileInstead -> R.string.dialer_dial_mobile_instead
+                                        redial -> R.string.dialer_redial
+                                        else -> R.string.dialer_dial
+                                    },
+                                ),
+                                viaMobile = mobileInstead,
                                 modifier = Modifier.size(iconSize),
                             )
                         }
