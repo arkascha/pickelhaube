@@ -738,4 +738,9 @@
         <item>The lists look alike: the call button first, then the initials and the name. The phone books show what kind of book each is – on the FRITZ!\u2060Box, synced from online, or your phone’s contacts – and all menus wear the app’s style.</item>
         <item>Turned sideways, the number, the tabs and the buttons stay on the left, the keypad or a list is on the right.</item>
     </string-array>
+    <string-array name="whats_new_22">
+        <item>Away from home, the green button calls via the mobile network instead: your phone app opens with the number – the list buttons too, marked with signal bars.</item>
+        <item>Live call status: whether your FRITZ!\u2060Box reports its calls is now shown – and changed – right in the settings, with one tap, no handset needed.</item>
+        <item>The settings fit on one screen: each part shows how it stands and opens a page of its own. Back up and transfer lists your backups and says when something changed since the last one.</item>
+    </string-array>
 </resources>

@@ -726,4 +726,9 @@
         <item>De lijsten lijken op elkaar: eerst de belknop, dan de initialen en de naam. De telefoonboeken laten zien wat voor boek het is – op de FRITZ!\u2060Box, online gesynchroniseerd of de contacten van je telefoon – en alle menu’s hebben de stijl van de app.</item>
         <item>Met de telefoon gedraaid blijven het nummer, de tabbladen en de knoppen links, de toetsen of een lijst staan rechts.</item>
     </string-array>
+    <string-array name="whats_new_22">
+        <item>Onderweg belt de groene knop in plaats daarvan via het mobiele netwerk: je telefoon-app opent met het nummer – ook de knoppen in de lijsten, met signaalbalkjes.</item>
+        <item>Gespreksstatus: of je FRITZ!\u2060Box zijn oproepen meldt, zie – en wijzig – je nu direct in de instellingen, met één tik, zonder handset.</item>
+        <item>De instellingen passen op één scherm: elk deel toont hoe het staat en opent een eigen pagina. Back-up en overzetten toont je back-ups en zegt wanneer er sinds de laatste iets veranderd is.</item>
+    </string-array>
 </resources>

@@ -15,13 +15,14 @@ CHOOSE A NUMBER
 DIALLING
 • Fix a typo where it is: tap in the number, and the keys and ⌫ work at the cursor
 • Hide your number for a single call
+• Away from home: the green button hands the number to your phone app, via the mobile network
 • Several own numbers: choose the one a call goes out from
 • Extensions, PINs and phone menus: the app tells you what to type once connected
 • Internal calls between the phones of your FRITZ!Box – the kitchen from the study, for free
 • A warning when an internet number of the box is not registered
 
 ON THE CALL
-• Live call status: pick up, calling, connected with a running timer, call ended
+• Live call status: pick up, calling, connected with a running timer, call ended – switched on for your box with one tap
 • Cancel a call that is still being set up
 • Busy or not answered? Try again with one tap
 
@@ -46,7 +47,7 @@ SECURE AND PRIVATE
 • Optional HTTPS with a pinned certificate, and support for confirming actions on the FRITZ!Box (two-factor)
 • Passwords are stored encrypted in the Android Keystore
 • Access to your contacts is optional, and they never leave the phone
-• Export and import all settings, passwords encrypted with a passphrase if you include them
+• Back up and restore all settings, passwords encrypted if you include them – with a list of your backups
 
 LANGUAGES
 English, German, Dutch, French, Italian, Spanish and Polish.
@@ -55,7 +56,6 @@ WHAT YOU NEED
 • A FRITZ!Box with a telephone connected to it
 • In the FRITZ!Box: "Allow access for applications" (Home Network › Network › Network Settings) and "Use dial help" (Telephony › Calls › Dial Help) switched on
 • A FRITZ!Box user with the permission for telephony
-• For the live call status: the call monitor of the box, switched on once in the app’s settings (or by dialling #96*5* on a connected phone)
 • The rest is shown by the welcome tour on first start, step by step – and a demo box lets you try the app without a FRITZ!Box
 
 Pickelhaube is an independent project and is not affiliated with FRITZ! GmbH (formerly AVM). FRITZ! and FRITZ!Box are trademarks of FRITZ! GmbH; they only name the routers the app works with.

@@ -78,6 +78,7 @@
     <li><strong>Zustand der Rufumleitung:</strong> ob eine Rufumleitung zuletzt eingeschaltet war und ihr Ziel, angezeigt in der Verknüpfung am App-Symbol.</li>
     <li><strong>Widgets auf dem Startbildschirm:</strong> für jedes Widget „Nummern zum Wählen“, das du platzierst, sein Titel und die Namen und Nummern, die du hineingelegt hast, als Kopie gespeichert und auf deinem Startbildschirm angezeigt.</li>
     <li><strong>Gesehene verpasste Anrufe:</strong> für jede FRITZ!Box der Zeitpunkt, bis zu dem du ihre verpassten Anrufe unter „Kürzlich“ angesehen hast, um die neuen zu zählen. Anrufe werden nicht gespeichert.</li>
+    <li><strong>Erstellte Sicherungen:</strong> für die letzten fünf Einstellungsdateien, die du von diesem Telefon exportiert hast, ihr Name, wann du sie geschrieben hast, ob sie die Kennwörter enthalten, die Erlaubnis von Android, sie wieder zu lesen, und ein Fingerabdruck (ein Hashwert) der Einstellungen darin – um sie aufzulisten und zu erkennen, ob sich deine Einstellungen seitdem geändert haben. Nicht der Inhalt der Dateien.</li>
   </ul>
   <p>Die App gibt die zuletzt gewählte Nummer und ihren Namen als Verknüpfung an den Android-Launcher weiter, damit er sie im Menü des App-Symbols zeigen kann. Wenn du eine Nummer zum Startbildschirm hinzufügst, erhält der Launcher diese Nummer und ihren Namen (und fragt dich vorher); er behält sie für das Symbol, bis du es entfernst. Beides bleibt auf deinem Gerät.</p>
   <p>Diese Daten verlassen dein Gerät nur, wenn du sie selbst exportierst (siehe Abschnitt 4).</p>
@@ -91,7 +92,7 @@
         <li>Starten und Abbrechen von Anrufen und Ändern, welches Telefon für die Wählhilfe klingelt,</li>
         <li>Lesen von Telefonbüchern, der Anrufliste, Kurzwahlen, Rufumleitungen, der eigenen Nummern der Box und ob ihre Internetrufnummern beim Anbieter registriert sind, ihrer Telefone (auch DECT-Mobilteile und IP-Telefone, für interne Gespräche), der Orts- und Landesvorwahl der Box, ihres Modells, ihrer FRITZ!OS-Version, Seriennummer und der Berechtigungen des eingerichteten Benutzers,</li>
         <li>Verfolgen des Status eines Anrufs, den du gestartet hast,</li>
-        <li>Ausführen von Änderungen, die du auslöst: eine Rufumleitung ein- oder ausschalten, einen Kontakt in eines der Telefonbücher der Box aufnehmen, dort eine Kurzwahl anlegen, ändern oder entfernen oder eine Kopie löschen, die die App angelegt hat.</li>
+        <li>Ausführen von Änderungen, die du auslöst: eine Rufumleitung ein- oder ausschalten, einen Kontakt in eines der Telefonbücher der Box aufnehmen, dort eine Kurzwahl anlegen, ändern oder entfernen oder eine Kopie löschen, die die App angelegt hat, oder den Anrufmonitor der Box ein- oder ausschalten (die App sendet dazu den Code der Box, <code>#96*5*</code> oder <code>#96*4*</code>, über die Wählhilfe).</li>
       </ul>
     </li>
     <li><strong>Den Router des aktuellen Netzes</strong> (das Gateway des Netzes und die Adresse <code>fritz.box</code>), um die öffentliche Gerätebeschreibung zu lesen, die jede FRITZ!Box anbietet, und herauszufinden, ob es eine deiner eingerichteten Boxen ist. Diese Anfrage enthält keine personenbezogenen Daten und keine Zugangsdaten. Vor der Anmeldung kann die App eine Box außerdem ohne Zugangsdaten nach ihrem HTTPS-Port und nach ihrer Liste von Benutzernamen fragen, um sie in den Einstellungen anzubieten.</li>
@@ -104,6 +105,7 @@
   <ul>
     <li><strong>Export der Einstellungen:</strong> schreibt deine Verbindungen und Einstellungen in eine Datei an einem Ort deiner Wahl. Kennwörter sind nur dabei, wenn du das möchtest, und werden dann mit einer Passphrase deiner Wahl verschlüsselt. Was danach mit der Datei geschieht, liegt bei dir.</li>
     <li><strong>In die Kontakte übernehmen:</strong> öffnet die Kontakte-App deines Telefons mit eingetragenem Namen und Nummern; der Kontakt wird dort gespeichert, in dem Konto, das du dort wählst.</li>
+    <li><strong>Über Mobilfunk anrufen:</strong> gibt die Nummer an die Telefon-App deines Telefons, die sie zum Anrufen bereit anzeigt; der Anruf geht dann von deiner Mobilfunknummer aus, wie jeder Anruf aus dieser App.</li>
     <li><strong>Technische Details eines Fehlers:</strong> lassen sich in die Zwischenablage kopieren, zum Beispiel um sie jemandem zu schicken, der dir hilft. Sie enthalten die fehlgeschlagene Anfrage und können Telefonnummern enthalten, aber nie Zugangsdaten.</li>
   </ul>
 

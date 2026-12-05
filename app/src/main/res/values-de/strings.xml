@@ -112,7 +112,7 @@
     <string name="settings_connections">FRITZ!\u2060Box-Verbindungen</string>
     <string name="settings_connections_hint">Die FRITZ!\u2060Box des Netzwerks, in dem das Telefon ist, wird automatisch verwendet. Nur wenn dort keine davon gefunden wird, kannst du selbst eine wählen.</string>
     <string name="settings_box_here">Erreichbar</string>
-    <string name="settings_box_demo">In die App eingebaute Demo-Box – antwortet von überall, wird daher nie automatisch gewählt</string>
+    <string name="settings_box_demo">Eingebaute Demo-Box – antwortet überall, wird daher nie automatisch gewählt</string>
     <string name="settings_box_not_here">Nicht erreichbar</string>
     <string name="settings_box_never_recognised">Noch nicht erkannt – erst nach einer Verbindung zu ihr</string>
     <string name="settings_add_box">FRITZ!\u2060Box hinzufügen</string>
@@ -727,5 +727,10 @@
         <item>Ein Feld für alles: Bei einer Liste durchsucht das Nummernfeld sie – nach Name oder Nummer, auf der Tastatur oder dem Tastenfeld, wo 2662 „Anna“ findet. Auf dem Tastenfeld finden die Vorschläge jetzt auch Namen.</item>
         <item>Die Listen sehen gleich aus: zuerst der Anruf-Knopf, dann Initialen und Name. Die Telefonbücher zeigen, was für ein Buch es ist – auf der FRITZ!\u2060Box, online abgeglichen oder die Kontakte deines Telefons –, und alle Menüs tragen den Stil der App.</item>
         <item>Quer gehalten bleiben Nummer, Reiter und Knöpfe links, das Tastenfeld oder eine Liste steht rechts.</item>
+    </string-array>
+    <string-array name="whats_new_22">
+        <item>Unterwegs ruft der grüne Knopf stattdessen über Mobilfunk an: Deine Telefon-App öffnet sich mit der Nummer – auch die Knöpfe in den Listen, mit Signalbalken markiert.</item>
+        <item>Gesprächsstatus: Ob deine FRITZ!\u2060Box ihre Anrufe meldet, siehst – und änderst – du jetzt direkt in den Einstellungen, mit einem Tipp, ohne Telefonhörer.</item>
+        <item>Die Einstellungen passen auf einen Bildschirm: Jeder Teil zeigt, wie er steht, und öffnet eine eigene Seite. Sichern und übertragen listet deine Sicherungen und sagt, wenn sich seit der letzten etwas geändert hat.</item>
     </string-array>
 </resources>

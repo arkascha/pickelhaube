@@ -737,4 +737,9 @@
         <item>Les listes se ressemblent : d’abord le bouton d’appel, puis les initiales et le nom. Les répertoires montrent de quel type ils sont – sur la FRITZ!\u2060Box, synchronisé en ligne ou les contacts du téléphone – et tous les menus ont le style de l’appli.</item>
         <item>Téléphone tourné, le numéro, les onglets et les boutons restent à gauche, le clavier ou une liste est à droite.</item>
     </string-array>
+    <string-array name="whats_new_22">
+        <item>Hors de chez vous, le bouton vert appelle plutôt via le réseau mobile : votre application Téléphone s’ouvre avec le numéro – les boutons des listes aussi, marqués de barres de signal.</item>
+        <item>Suivi d’appel : si votre FRITZ!\u2060Box signale ses appels se voit – et se change – désormais directement dans les réglages, d’un appui, sans combiné.</item>
+        <item>Les réglages tiennent sur un écran : chaque partie montre son état et ouvre sa propre page. Sauvegarde et transfert liste vos sauvegardes et signale un changement depuis la dernière.</item>
+    </string-array>
 </resources>

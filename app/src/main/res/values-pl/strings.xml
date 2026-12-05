@@ -752,4 +752,9 @@
         <item>Listy wyglądają podobnie: najpierw przycisk połączenia, potem inicjały i nazwa. Książki telefoniczne pokazują, jakiego są rodzaju – na FRITZ!\u2060Box, synchronizowana online albo kontakty telefonu – a wszystkie menu mają styl aplikacji.</item>
         <item>Po obróceniu telefonu numer, karty i przyciski zostają po lewej, klawiatura lub lista jest po prawej.</item>
     </string-array>
+    <string-array name="whats_new_22">
+        <item>Poza domem zielony przycisk dzwoni zamiast tego przez sieć komórkową: otwiera się aplikacja telefonu z numerem – także przyciski na listach, oznaczone paskami sygnału.</item>
+        <item>Stan rozmowy: czy twój FRITZ!\u2060Box zgłasza połączenia, widać – i zmienia się – teraz bezpośrednio w ustawieniach, jednym dotknięciem, bez słuchawki.</item>
+        <item>Ustawienia mieszczą się na jednym ekranie: każda część pokazuje swój stan i otwiera własną stronę. Kopia i przeniesienie pokazuje twoje kopie i mówi, gdy coś zmieniło się od ostatniej.</item>
+    </string-array>
 </resources>

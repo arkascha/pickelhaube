@@ -78,6 +78,7 @@
     <li><strong>Call forwarding state:</strong> whether a call forwarding was last seen switched on and its destination, shown in the app shortcut.</li>
     <li><strong>Home screen widgets:</strong> for each “Numbers to dial” widget you place, its title and the names and numbers you put on it, stored as a copy and shown on your home screen.</li>
     <li><strong>Missed calls seen:</strong> for each FRITZ!Box, the time up to which you looked at its missed calls under “Recent”, to count the new ones. No calls are stored.</li>
+    <li><strong>Backups made:</strong> for the last five settings files you exported from this phone, their name, when you wrote them, whether they hold the passwords, Android’s permission to read them again, and a fingerprint (a hash) of the settings they hold – to list them and to tell whether your settings have changed since. Not the files’ contents.</li>
   </ul>
   <p>The app publishes the last dialled number and its name to the Android launcher as an app shortcut, so the launcher can show it in the menu of the app icon. When you add a number to the home screen, the launcher is given that number and its name (and asks you first); it keeps them for the icon until you remove it. Both stay on your device.</p>
   <p>This data leaves your device only if you export it yourself (see section 4).</p>
@@ -91,7 +92,7 @@
         <li>placing and cancelling calls, and changing which phone rings for dial help,</li>
         <li>reading phone books, the call list, speed dials, call forwardings, the box’s own numbers and whether its internet numbers are registered with their provider, its phones (also DECT handsets and IP phones, for internal calls), the box’s area and country code, its model, FRITZ!OS version, serial number, and the permissions of the configured user,</li>
         <li>following the status of a call you placed,</li>
-        <li>changes you trigger: switching a call forwarding on or off, adding a contact to one of the box’s phone books, creating, changing or removing a speed dial there, or deleting a copy the app made.</li>
+        <li>changes you trigger: switching a call forwarding on or off, adding a contact to one of the box’s phone books, creating, changing or removing a speed dial there, deleting a copy the app made, or switching the box’s call monitor on or off (the app sends the box’s own code, <code>#96*5*</code> or <code>#96*4*</code>, through the dial help).</li>
       </ul>
     </li>
     <li><strong>The router of the current network</strong> (the network’s gateway and the address <code>fritz.box</code>), to read the public device description every FRITZ!Box offers and find out whether it is one of your configured boxes. This request carries no personal data and no credentials. Before you log in, the app may also ask a box, without credentials, for its HTTPS port and for its list of user names, to offer them in the settings.</li>
@@ -104,6 +105,7 @@
   <ul>
     <li><strong>Export of the settings:</strong> writes your connections and preferences to a file at a location you choose. Passwords are included only if you ask for it, and then encrypted with a passphrase you choose. What happens to that file afterwards is up to you.</li>
     <li><strong>Add to this phone’s contacts:</strong> opens your phone’s contacts app with the name and numbers filled in; the contact is saved there, in the account you choose there.</li>
+    <li><strong>Call via mobile network:</strong> hands the number to your phone’s own phone app, which shows it ready to call; the call then goes out from your mobile number, like any call made with that app.</li>
     <li><strong>Technical details of an error:</strong> can be copied to the clipboard, for example to send them to someone helping you. They contain the request that failed and may contain phone numbers, but never credentials.</li>
   </ul>
 

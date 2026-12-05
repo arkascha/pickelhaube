@@ -737,4 +737,9 @@
         <item>Le liste si somigliano: prima il pulsante di chiamata, poi le iniziali e il nome. Le rubriche mostrano di che tipo sono – sulla FRITZ!\u2060Box, sincronizzata online o i contatti del telefono – e tutti i menu hanno lo stile dell’app.</item>
         <item>Con il telefono girato, il numero, le schede e i pulsanti restano a sinistra, la tastiera o una lista a destra.</item>
     </string-array>
+    <string-array name="whats_new_22">
+        <item>Fuori casa, il pulsante verde chiama invece tramite la rete mobile: si apre l’app Telefono con il numero – anche i pulsanti degli elenchi, segnati con le barre del segnale.</item>
+        <item>Stato della chiamata: se il tuo FRITZ!\u2060Box segnala le chiamate ora si vede – e si cambia – direttamente nelle impostazioni, con un tocco, senza cornetta.</item>
+        <item>Le impostazioni stanno in una schermata: ogni parte mostra com’è e apre una pagina propria. Backup e trasferimento elenca i tuoi backup e avvisa se qualcosa è cambiato dall’ultimo.</item>
+    </string-array>
 </resources>

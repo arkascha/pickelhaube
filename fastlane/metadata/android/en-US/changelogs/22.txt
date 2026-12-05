@@ -1,0 +1,4 @@
+• Away from home, the green button calls via the mobile network instead – your phone app opens with the number
+• Whether your FRITZ!Box reports its calls for the live status is shown and changed right in the settings
+• The settings fit on one screen; each part shows how it stands and opens a page of its own
+• Back up and transfer lists your backups and says when something changed since

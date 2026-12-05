@@ -737,4 +737,9 @@
         <item>Las listas se parecen: primero el botón de llamar, luego las iniciales y el nombre. Las agendas muestran de qué tipo es cada una –en la FRITZ!\u2060Box, sincronizada en línea o los contactos del teléfono– y todos los menús llevan el estilo de la app.</item>
         <item>Con el teléfono en horizontal, el número, las pestañas y los botones quedan a la izquierda, y el teclado o una lista a la derecha.</item>
     </string-array>
+    <string-array name="whats_new_22">
+        <item>Fuera de casa, el botón verde llama en su lugar por la red móvil: se abre tu app de teléfono con el número; también los botones de las listas, marcados con barras de señal.</item>
+        <item>Estado de la llamada: si tu FRITZ!\u2060Box avisa de sus llamadas ahora se ve – y se cambia – en los ajustes, con un toque, sin auricular.</item>
+        <item>Los ajustes caben en una pantalla: cada parte muestra cómo está y abre su propia página. Copia y transferencia lista tus copias y avisa si algo cambió desde la última.</item>
+    </string-array>
 </resources>
