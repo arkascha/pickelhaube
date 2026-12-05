@@ -3,6 +3,8 @@ package org.rustygnome.pickelhaube.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -125,7 +127,8 @@ fun WidgetSetupScreen(
             }
             OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.Add, contentDescription = null)
-                Text("  " + stringResource(R.string.widget_setup_add))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.widget_setup_add), modifier = Modifier.weight(1f, fill = false))
             }
             Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.widget_setup_save))

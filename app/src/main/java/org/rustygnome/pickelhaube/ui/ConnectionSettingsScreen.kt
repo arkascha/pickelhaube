@@ -435,7 +435,12 @@ fun ConnectionSettingsScreen(
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 OutlinedButton(onClick = { confirmDelete = true }, enabled = !busy) {
                     Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                    Text("  " + stringResource(R.string.connection_delete_box), color = MaterialTheme.colorScheme.error)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stringResource(R.string.connection_delete_box),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
                 }
             }
         }
