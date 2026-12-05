@@ -4,6 +4,8 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.Color
 import org.rustygnome.pickelhaube.ui.theme.TextRoles
@@ -65,9 +67,12 @@ internal fun TilesSetting() {
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp),
             )
+            // A fixed gap rather than leading blanks: wrapped lines then start where the first one does.
+            Spacer(Modifier.width(8.dp))
             Text(
-                "  " + stringResource(R.string.settings_tile_already_added, stringResource(tile.label)),
+                stringResource(R.string.settings_tile_already_added, stringResource(tile.label)),
                 style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
             )
         }
     }
@@ -83,7 +88,11 @@ internal fun TilesSetting() {
                 },
             ) {
                 Icon(painterResource(tile.icon), contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("  " + stringResource(R.string.settings_tile_add, stringResource(tile.label)))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    stringResource(R.string.settings_tile_add, stringResource(tile.label)),
+                    modifier = Modifier.weight(1f, fill = false),
+                )
             }
         }
     }
