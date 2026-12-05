@@ -216,6 +216,7 @@ private fun SectionTitle(title: String, help: List<String>) {
         help,
         Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp),
         style = MaterialTheme.typography.titleSmall.copy(color = MaterialTheme.colorScheme.primary),
+        atEnd = false,
     )
 }
 

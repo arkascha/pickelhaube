@@ -144,7 +144,7 @@ class DialerViewModel(application: Application) : AndroidViewModel(application) 
     fun closeSettings() {
         verifyingSettings = false
         _state.update {
-            it.closing(Page.SETTINGS, Page.CONNECTION, Page.LANGUAGE).copy(
+            it.closing(Page.SETTINGS, Page.CONNECTION, Page.LANGUAGE, Page.SETTINGS_SECTION).copy(
                 editingProfileId = null,
                 config = activeConfig(),
                 error = null,
@@ -256,6 +256,13 @@ class DialerViewModel(application: Application) : AndroidViewModel(application) 
     fun openLanguage() = _state.update { it.opening(Page.LANGUAGE) }
 
     fun closeLanguage() = _state.update { it.closing(Page.LANGUAGE) }
+
+    /** A part of the settings on its own page, over them (opening them first, e.g. from the dialer). */
+    fun openSettingsSection(section: SettingsSection) {
+        _state.update { it.opening(Page.SETTINGS, Page.SETTINGS_SECTION).copy(settingsSection = section) }
+    }
+
+    fun closeSettingsSection() = _state.update { it.closing(Page.SETTINGS_SECTION) }
 
     /** Switches the keypad's tones on or off. */
     fun setKeyTonesEnabled(enabled: Boolean) {
@@ -486,7 +493,7 @@ class DialerViewModel(application: Application) : AndroidViewModel(application) 
     private fun showDialer() {
         verifyingSettings = false
         _state.update {
-            it.closing(Page.SETTINGS, Page.CONNECTION, Page.LANGUAGE, Page.DEFLECTIONS, Page.PICKER).copy(
+            it.closing(Page.SETTINGS, Page.CONNECTION, Page.LANGUAGE, Page.SETTINGS_SECTION, Page.DEFLECTIONS, Page.PICKER).copy(
                 editingProfileId = null,
                 config = activeConfig(),
             )

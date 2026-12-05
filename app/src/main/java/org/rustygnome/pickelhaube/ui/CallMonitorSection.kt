@@ -96,7 +96,6 @@ internal fun CallStatusSetting(
             )
             Text(stringResource(R.string.settings_call_status_subtitle), style = TextRoles.hint)
         }
-        Spacer(Modifier.width(8.dp))
         Switch(checked = enabled, onCheckedChange = onChange, modifier = Modifier.labelled(title))
     }
     if (profiles.isEmpty()) return

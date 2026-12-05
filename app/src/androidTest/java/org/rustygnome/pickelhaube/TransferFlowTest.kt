@@ -50,6 +50,7 @@ class TransferFlowTest : FlowTest() {
 
         // Export, the passwords included.
         compose.onNode(labelled(text(R.string.settings))).performClick()
+        openSettingsSection(text(R.string.settings_transfer))
         compose.onNodeWithText(text(R.string.settings_export)).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.settings_export_passwords)).performClick()
         compose.onNodeWithText(text(R.string.settings_passphrase)).performTextInput(PASSPHRASE)
@@ -60,7 +61,7 @@ class TransferFlowTest : FlowTest() {
         assertTrue("the file holds the passwords", org.json.JSONObject(file.readText()).has("passwords"))
 
         // The only box deleted: the page for a new one, which offers restoring a backup.
-        compose.onNodeWithText(text(R.string.settings_export)).performScrollTo()
+        compose.onNode(labelled(text(R.string.back))).performClick()
         compose.onNode(hasText(DEMO_BOX) and hasClickAction()).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.connection_delete_box), substring = true).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.delete)).performClick()

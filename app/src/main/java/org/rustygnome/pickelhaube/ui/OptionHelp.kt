@@ -33,7 +33,9 @@ import org.rustygnome.pickelhaube.R
 
 /**
  * Title of an option with a small question mark behind it, which shows the explanation ([help], one
- * paragraph per entry) in a dialog – so the explanations do not take up room in the layout.
+ * paragraph per entry) in a dialog – so the explanations do not take up room in the layout. [atEnd]:
+ * the question mark at the end of the room given (before an option's switch), so those of all options
+ * line up; else right behind the title.
  */
 @Composable
 internal fun OptionTitle(
@@ -41,9 +43,10 @@ internal fun OptionTitle(
     help: List<String>,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.bodyLarge,
+    atEnd: Boolean = true,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = style, modifier = Modifier.weight(1f, fill = false))
+        Text(title, style = style, modifier = Modifier.weight(1f, fill = atEnd))
         HelpButton(title, help)
     }
 }

@@ -1,5 +1,6 @@
 package org.rustygnome.pickelhaube.ui
 
+import org.rustygnome.pickelhaube.data.BackupRecord
 import org.rustygnome.pickelhaube.data.BoxProfile
 import org.rustygnome.pickelhaube.data.HostCheck
 import org.rustygnome.pickelhaube.data.NetworkKind
@@ -99,8 +100,8 @@ data class UiState(
     val checkingCallMonitors: Boolean = false,
     /** A box' call monitor being switched from the settings, or how that went; null: none. */
     val monitorSwitch: MonitorSwitch? = null,
-    /** The settings open at "Live call status": the dialer's note about the monitor being off was tapped. */
-    val showCallStatusSettings: Boolean = false,
+    /** The part of the settings on a page of its own that is open, or was last (see [Page.SETTINGS_SECTION]). */
+    val settingsSection: SettingsSection = SettingsSection.CALL_STATUS,
     /** Connection in use – or, while the connection page is open, the one being edited. */
     val config: FritzConfig = FritzConfig(),
     /** All configured FritzBoxes; [activeProfileId] is the one in use. */
@@ -228,6 +229,12 @@ data class UiState(
     val importError: UiText? = null,
     /** A settings file is being written or read. */
     val transferBusy: Boolean = false,
+    /** The settings files this phone wrote, the newest first (see [BackupRecords]). */
+    val backups: List<BackupRecord> = emptyList(),
+    /** Of [backups], those whose file is no longer there (their uris). */
+    val backupsMissing: Set<String> = emptySet(),
+    /** The settings have changed since the newest of [backups] was written. */
+    val backupsChanged: Boolean = false,
 )
 
 /** The app's pages: the dialer, and those opened over it (see [UiState.openPages]). */
@@ -245,8 +252,13 @@ enum class Page {
     WIDGET_SETUP,
     /** The page of one box, new or existing – a sub-page of the settings. */
     CONNECTION,
+    /** A part of the settings on a page of its own ([UiState.settingsSection]) – a sub-page of the settings. */
+    SETTINGS_SECTION,
     SETTINGS,
 }
+
+/** The parts of the settings on a page of their own, each one entry with its state on the settings page. */
+enum class SettingsSection { CALL_STATUS, CONTACTS, SHORTCUTS, TRANSFER, ABOUT }
 
 /** Whether [page] is open – shown, or under another one. */
 fun UiState.isOpen(page: Page): Boolean = when (page) {
@@ -274,6 +286,7 @@ val UiState.page: Page
         isOpen(Page.WELCOME) -> Page.WELCOME
         isOpen(Page.DEFLECTIONS) -> Page.DEFLECTIONS
         isOpen(Page.SETTINGS) && isOpen(Page.LANGUAGE) -> Page.LANGUAGE
+        isOpen(Page.SETTINGS) && isOpen(Page.SETTINGS_SECTION) -> Page.SETTINGS_SECTION
         isOpen(Page.PICKER) && !isOpen(Page.SETTINGS) -> Page.PICKER
         isOpen(Page.WIDGET_SETUP) && profiles.isNotEmpty() -> Page.WIDGET_SETUP
         isOpen(Page.SETTINGS) && isOpen(Page.CONNECTION) -> Page.CONNECTION

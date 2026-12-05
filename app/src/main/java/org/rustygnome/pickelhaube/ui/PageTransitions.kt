@@ -22,7 +22,7 @@ private val Page.depth: Int
     get() = when (this) {
         Page.DIALER -> 0
         Page.PICKER, Page.DEFLECTIONS, Page.WIDGET_SETUP, Page.SETTINGS -> 1
-        Page.CONNECTION, Page.LANGUAGE -> 2
+        Page.CONNECTION, Page.LANGUAGE, Page.SETTINGS_SECTION -> 2
         Page.WELCOME -> 3
     }
 

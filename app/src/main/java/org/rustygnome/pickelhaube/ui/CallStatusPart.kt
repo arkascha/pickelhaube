@@ -209,15 +209,6 @@ internal class CallStatusPart(private val host: DialerHost) {
         }
     }
 
-    /** The settings, about to be opened, are to show "Live call status". */
-    fun showSettingsSection() {
-        state.update { it.copy(showCallStatusSettings = true) }
-    }
-
-    fun settingsShown() {
-        state.update { it.copy(showCallStatusSettings = false) }
-    }
-
     /** The outcome of switching the monitor was read. */
     fun dismissMonitorSwitch() {
         state.update { it.copy(monitorSwitch = null) }

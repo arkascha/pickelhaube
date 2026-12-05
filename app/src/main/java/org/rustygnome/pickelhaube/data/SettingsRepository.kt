@@ -222,6 +222,11 @@ class SettingsRepository(context: Context) {
         get() = prefs.getString(KEY_SHORTCUT_BOX, null)
         set(value) = prefs.edit { if (value != null) putString(KEY_SHORTCUT_BOX, value) else remove(KEY_SHORTCUT_BOX) }
 
+    /** The settings files this phone wrote, the newest first (see [BackupRecords]); not exported. */
+    var backupRecords: List<BackupRecord>
+        get() = BackupRecords.fromJson(prefs.getString(KEY_BACKUPS, null))
+        set(value) = prefs.edit { putString(KEY_BACKUPS, BackupRecords.toJson(value)) }
+
     /**
      * Whether a quick settings tile (by its key) is in the quick settings, as its service last
      * learned; Android offers no way to ask.
@@ -347,6 +352,7 @@ class SettingsRepository(context: Context) {
         const val KEY_MISSED_SEEN = "missed_seen_"
         const val KEY_LAST_DIALLED_NAME = "last_dialled_name"
         const val KEY_TILE_ADDED = "tile_added_"
+        const val KEY_BACKUPS = "backup_records"
         const val KEY_SHORTCUT_DEFLECTION = "shortcut_deflection"
         const val KEY_SHORTCUT_BOX = "shortcut_box"
         const val KEY_TILE_DEFLECTION = "tile_deflection_"

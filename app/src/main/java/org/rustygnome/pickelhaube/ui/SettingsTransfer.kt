@@ -1,6 +1,10 @@
 package org.rustygnome.pickelhaube.ui
 
 import android.net.Uri
+import android.text.format.DateUtils
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import org.rustygnome.pickelhaube.data.BackupRecord
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +54,14 @@ fun SettingsTransferSetting(
     onOpenImport: (Uri) -> Unit,
     onImport: (CharArray?) -> Unit,
     onCancelImport: () -> Unit,
+    /** The settings files this phone wrote, the newest first. */
+    backups: List<BackupRecord>,
+    /** Of [backups], those whose file is no longer there. */
+    missing: Set<String>,
+    /** The settings have changed since the newest of [backups]. */
+    changed: Boolean,
+    onRestore: (String) -> Unit,
+    onForget: (String) -> Unit,
 ) {
     var exporting by remember { mutableStateOf(false) }
     // The passphrase chosen in the export dialog, until the file to write to is chosen.
@@ -70,6 +82,34 @@ fun SettingsTransferSetting(
         OutlinedButton(onClick = import, enabled = !busy) { Text(stringResource(R.string.settings_import)) }
     }
     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+    if (changed) {
+        Text(stringResource(R.string.settings_backups_changed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+    }
+
+    Text(stringResource(R.string.settings_backups_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+    if (backups.isEmpty()) Text(stringResource(R.string.settings_backups_empty), style = TextRoles.hint)
+    backups.forEach { backup ->
+        val gone = backup.uri in missing
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(backup.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    listOfNotNull(
+                        backupTime(backup.time),
+                        stringResource(R.string.settings_backup_passwords).takeIf { backup.withPasswords },
+                        stringResource(R.string.settings_backup_missing).takeIf { gone },
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (gone) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (gone) {
+                TextButton(onClick = { onForget(backup.uri) }) { Text(stringResource(R.string.settings_backup_forget)) }
+            } else {
+                TextButton(onClick = { onRestore(backup.uri) }, enabled = !busy) { Text(stringResource(R.string.settings_backup_restore)) }
+            }
+        }
+    }
 
     if (exporting) {
         ExportDialog(
@@ -82,6 +122,20 @@ fun SettingsTransferSetting(
         )
     }
 }
+
+/** When a backup was written: its date and time, as written here. */
+@Composable
+internal fun backupTime(time: Long): String = DateUtils.formatDateTime(
+    LocalContext.current, time,
+    DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_TIME,
+)
+
+/** When a backup was written: its date, as written here. */
+@Composable
+internal fun backupDate(time: Long): String = DateUtils.formatDateTime(
+    LocalContext.current, time,
+    DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_ABBREV_MONTH,
+)
 
 /**
  * In the top bar of the connection page while no box is set up yet (e.g. right after installing):

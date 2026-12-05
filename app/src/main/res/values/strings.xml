@@ -120,7 +120,7 @@
     <string name="settings_connections">FRITZ!\u2060Box connections</string>
     <string name="settings_connections_hint">The FRITZ!\u2060Box of the network the phone is in is used automatically. Only if none of them is found there can you choose one by hand.</string>
     <string name="settings_box_here">Reachable</string>
-    <string name="settings_box_demo">Exists only in the app – never chosen automatically</string>
+    <string name="settings_box_demo">Demo box built into the app – answers from anywhere, so it’s never chosen automatically</string>
     <string name="settings_box_not_here">Not reachable</string>
     <string name="settings_box_never_recognised">Not recognised yet – once connected to it</string>
     <string name="settings_add_box">Add FRITZ!\u2060Box</string>
@@ -133,7 +133,7 @@
     <string name="settings_device_contacts">Include this phone’s contacts</string>
     <string name="settings_device_contacts_hint">Shows the contacts stored on this phone next to the FRITZ!\u2060Box phone books. Needs access to your contacts; they never leave the phone.</string>
     <string name="settings_device_contacts_denied">Android does not allow Pickelhaube to read your contacts. You can allow it in the app settings.</string>
-    <string name="settings_contact_actions">“Call via FRITZ!\u2060Box” in Contacts</string>
+    <string name="settings_contact_actions">Offer “Call via FRITZ!\u2060Box”</string>
     <string name="settings_contact_actions_hint">Adds a row “Call … via FRITZ!\u2060Box” beside each number in the phone’s contacts app; tapping it opens Pickelhaube with the number. For this, Pickelhaube writes these rows into your contacts, in an account of its own (“Pickelhaube” under Android’s accounts) – nothing leaves the phone. Switching it off removes them again.</string>
     <string name="settings_contact_actions_denied">Android does not allow Pickelhaube to change your contacts. You can allow it in the app settings.</string>
     <!-- The row beside a number in the phone's contacts app; %1$s the number. -->
@@ -404,7 +404,6 @@
     <string name="dialer_speed_dial_label">Speed dial %1$s: %2$s</string>
     <string name="settings_phone_speed_dials">This phone’s speed dials</string>
     <string name="settings_phone_speed_dials_hint">Speed dials 1 to 9, chosen from the phone books and stored on this phone, so they work with every FRITZ!\u2060Box. To use one, long-press its digit in the dialer.</string>
-    <string name="settings_keypad">Keypad</string>
     <string name="settings_key_tones">Key tones</string>
     <string name="settings_key_tones_hint">A short tone for each key, as on a phone’s dial pad. Played on this phone only, it does not go into the call. Silent while the phone is set to silent or vibrate.</string>
     <string name="connection_speed_dials">Speed dials</string>
@@ -423,6 +422,38 @@
     <string name="tile_deflection_none">None set up</string>
     <string name="settings_tiles">Quick settings tiles</string>
     <string name="settings_transfer">Back up and transfer</string>
+    <string name="settings_backup_none">No backup made yet</string>
+    <string name="settings_backup_last">Last backup: %1$s</string>
+    <string name="settings_backup_changed">Changed since the last backup (%1$s)</string>
+    <string name="settings_backups_changed">The settings have changed since the last backup.</string>
+    <string name="settings_backups_title">Backups from this phone</string>
+    <string name="settings_backups_empty">None yet – files exported from this phone are listed here.</string>
+    <string name="settings_backup_passwords">with passwords</string>
+    <string name="settings_backup_missing">file no longer there</string>
+    <string name="settings_backup_restore">Restore…</string>
+    <string name="settings_backup_forget">Remove</string>
+    <string name="settings_group_dialling">Dialling</string>
+    <string name="settings_group_more">More</string>
+    <string name="settings_call_status_off">Not shown</string>
+    <string name="settings_call_status_on">Shown</string>
+    <string name="settings_call_status_reporting">Shown · %1$s reports calls</string>
+    <string name="settings_call_status_not_reporting">%1$s doesn’t report calls</string>
+    <string name="settings_section_contacts">Phone’s contacts and calls</string>
+    <string name="settings_section_contacts_play">Phone’s contacts</string>
+    <string name="settings_contacts_uses_both">Uses this phone’s contacts and calls</string>
+    <string name="settings_contacts_uses_contacts">Uses this phone’s contacts</string>
+    <string name="settings_contacts_uses_calls">Uses this phone’s calls</string>
+    <string name="settings_contacts_box_only">Not used – only the FRITZ!\u2060Box’s books and calls</string>
+    <string name="settings_section_shortcuts">Quick access</string>
+    <plurals name="settings_shortcuts_tiles">
+        <item quantity="one">%1$d of %2$d tile added</item>
+        <item quantity="other">%1$d of %2$d tiles added</item>
+    </plurals>
+    <string name="settings_shortcuts_more">Home screen and app icon</string>
+    <string name="settings_shortcuts_widget">Widget “Numbers to dial”: add it from your home screen’s widget list; each one gets a list of numbers of its own.</string>
+    <string name="settings_shortcuts_icon">Long-press the app icon for Redial, Call forwarding, Dial number and the FRITZ!\u2060Box reachable from here – each can also be dragged onto the home screen.</string>
+    <string name="settings_section_about">Help and about</string>
+    <string name="settings_welcome_tour_start">Start the tour</string>
     <string name="settings_transfer_hint">Saves the connections and options to a file – e.g. to take them to another phone or to a new version of the app.</string>
     <string name="settings_export">Export…</string>
     <string name="settings_export_title">Export settings</string>
@@ -635,7 +666,7 @@
     <string name="welcome_tip_tiles">Quick settings tiles and a home screen widget get you here faster – see the settings.</string>
     <string name="welcome_start_dialling">Start dialling</string>
     <string name="settings_welcome_tour">Welcome tour</string>
-    <string name="settings_welcome_tour_hint">Step by step through the setup – adds another FRITZ!\u2060Box</string>
+    <string name="settings_welcome_tour_hint">Step by step through the setup – it also adds another FRITZ!\u2060Box. It starts by itself on the first launch.</string>
     <!-- The language of the web pages the app links to (WebPages.localized): "en" unless the pages exist in the language of these texts. -->
     <string name="web_language" tools:ignore="MissingTranslation">en</string>
     <string name="web_guide">Guide on the web</string>

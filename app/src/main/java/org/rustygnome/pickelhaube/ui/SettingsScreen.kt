@@ -1,11 +1,19 @@
 package org.rustygnome.pickelhaube.ui
 
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.relocation.BringIntoViewRequester
 import android.net.Uri
+import androidx.compose.runtime.LaunchedEffect
+import org.rustygnome.pickelhaube.data.BackupRecord
+import androidx.compose.foundation.ScrollState
+import androidx.compose.ui.res.pluralStringResource
+import org.rustygnome.pickelhaube.tile.isTileAdded
+import org.rustygnome.pickelhaube.tile.PickelhaubeTile
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -65,13 +73,21 @@ import org.rustygnome.pickelhaube.data.DeviceCallLog
 
 /**
  * Settings overview: the configured FritzBoxes (the one in use marked, each with whether it is in
- * this network; tap to edit), "Add FritzBox", the phone book and the recent numbers options. The
+ * this network; tap to edit), "Add FritzBox"; the dialling options – live call status as an entry with
+ * its state, speed dials and key tones as switches –; and the other parts as entries showing their state,
+ * each opening a page of its own ([section]). The
  * box in use follows the network; only when none of them is found here can one be chosen by hand
  * (tap its circle). The flag in the top bar opens the language screen.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    /** The part of the settings shown on a page of its own; null: the settings page itself. */
+    section: SettingsSection?,
+    onOpenSection: (SettingsSection) -> Unit,
+    onCloseSection: () -> Unit,
+    /** The settings page's scroll position, kept while a page opened from it is shown. */
+    scroll: ScrollState,
     profiles: List<BoxProfile>,
     activeProfileId: String?,
     /** Shown on the box in use: it was not found in this network, or the last request failed. */
@@ -115,9 +131,6 @@ fun SettingsScreen(
     callUnderway: Boolean,
     onSwitchCallMonitor: (Boolean) -> Unit,
     onMonitorSwitchSeen: () -> Unit,
-    /** Opened for "Live call status": scrolled there, once ([onCallStatusShown]). */
-    showCallStatus: Boolean,
-    onCallStatusShown: () -> Unit,
     transferBusy: Boolean,
     pendingImport: SettingsFileInfo?,
     importError: UiText?,
@@ -125,7 +138,77 @@ fun SettingsScreen(
     onOpenSettingsFile: (Uri) -> Unit,
     onImportSettings: (CharArray?) -> Unit,
     onCancelImport: () -> Unit,
+    backups: List<BackupRecord>,
+    backupsMissing: Set<String>,
+    backupsChanged: Boolean,
+    onRestoreBackup: (String) -> Unit,
+    onForgetBackup: (String) -> Unit,
+    /** Reads the backups anew: whether their files are there, whether the settings changed since. */
+    onRefreshBackups: () -> Unit,
 ) {
+    // On opening, and whenever a setting shown here changes.
+    LaunchedEffect(profiles, deviceContactsEnabled, callLogEnabled, phoneSpeedDialsEnabled, keyTonesEnabled, callStatusEnabled, section) {
+        onRefreshBackups()
+    }
+    if (section != null) {
+        SectionPage(section, onCloseSection) {
+            when (section) {
+                SettingsSection.CALL_STATUS -> CallStatusSetting(
+                    enabled = callStatusEnabled,
+                    onChange = onCallStatusChange,
+                    profiles = profiles,
+                    activeProfileId = activeProfileId,
+                    reachable = callMonitorBoxes,
+                    checking = checkingCallMonitors,
+                    onCheck = onCheckCallMonitors,
+                    switchable = monitorSwitchBox,
+                    switching = monitorSwitch,
+                    callUnderway = callUnderway,
+                    busy = busy,
+                    onSwitch = onSwitchCallMonitor,
+                    onSwitchSeen = onMonitorSwitchSeen,
+                )
+                SettingsSection.CONTACTS -> {
+                    SectionHeading(stringResource(R.string.phone_books))
+                    DeviceContactsSetting(enabled = deviceContactsEnabled, onChange = onDeviceContactsChange)
+                    ContactActionsSetting()
+                    // Only the phone's calls, which the Google Play build leaves out.
+                    if (DeviceCallLog.available) {
+                        SectionHeading(stringResource(R.string.settings_recents))
+                        CallLogSetting(
+                            enabled = callLogEnabled,
+                            problem = callLogProblem,
+                            onEnable = onEnableCallLog,
+                            onDisable = onDisableCallLog,
+                        )
+                    }
+                }
+                SettingsSection.SHORTCUTS -> {
+                    SectionHeading(stringResource(R.string.settings_tiles))
+                    TilesSetting()
+                    SectionHeading(stringResource(R.string.settings_shortcuts_more))
+                    Text(stringResource(R.string.settings_shortcuts_widget), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.settings_shortcuts_icon), style = MaterialTheme.typography.bodyMedium)
+                }
+                SettingsSection.TRANSFER -> SettingsTransferSetting(
+                    busy = transferBusy,
+                    pendingImport = pendingImport,
+                    importError = importError,
+                    onExport = onExportSettings,
+                    onOpenImport = onOpenSettingsFile,
+                    onImport = onImportSettings,
+                    onCancelImport = onCancelImport,
+                    backups = backups,
+                    missing = backupsMissing,
+                    changed = backupsChanged,
+                    onRestore = onRestoreBackup,
+                    onForget = onForgetBackup,
+                )
+                SettingsSection.ABOUT -> AboutSection(onStartWelcomeTour, onShowWhatsNew)
+            }
+        }
+        return
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -136,16 +219,14 @@ fun SettingsScreen(
                     }
                 },
                 actions = {
-                    // The national flag of the language chosen, as an emoji; a globe for "Auto".
+                    // The national flag of the language chosen, as an emoji (a globe for "Auto"), and what it is.
                     val context = LocalContext.current
                     val flag = if (AppLanguage.current(context) == null) AppLanguage.AUTO_SYMBOL
                     else AppLanguage.flag(LocalConfiguration.current.locales[0])
-                    val languageLabel = stringResource(R.string.settings_language)
-                    IconButton(
-                        onClick = onOpenLanguage,
-                        modifier = Modifier.semantics { contentDescription = languageLabel },
-                    ) {
-                        Text(flag, fontSize = 22.sp)
+                    TextButton(onClick = onOpenLanguage) {
+                        Text(flag, fontSize = 20.sp)
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.settings_language), maxLines = 1)
                     }
                 },
             )
@@ -155,7 +236,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scroll),
         ) {
             Text(
                 stringResource(R.string.settings_connections),
@@ -197,60 +278,30 @@ fun SettingsScreen(
                 leadingContent = { MarkSlot { Icon(Icons.Default.Add, contentDescription = null) } },
                 modifier = Modifier.clickable(onClick = onAddProfile),
             )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_welcome_tour)) },
-                supportingContent = { Text(stringResource(R.string.settings_welcome_tour_hint), style = TextRoles.hint) },
-                leadingContent = { MarkSlot { Icon(Icons.Default.Star, contentDescription = null) } },
-                modifier = Modifier.clickable(onClick = onStartWelcomeTour),
-            )
 
             HorizontalDivider()
+            GroupHeading(stringResource(R.string.settings_group_dialling))
+            val active = profiles.firstOrNull { it.id == activeProfileId }
+            SectionEntry(
+                stringResource(R.string.settings_call_status),
+                when {
+                    !callStatusEnabled -> stringResource(R.string.settings_call_status_off)
+                    active?.callMonitor == true -> stringResource(R.string.settings_call_status_reporting, active.name)
+                    active?.callMonitor == false -> stringResource(R.string.settings_call_status_not_reporting, active.name)
+                    else -> stringResource(R.string.settings_call_status_on)
+                },
+                alert = callStatusEnabled && active?.callMonitor == false,
+            ) { onOpenSection(SettingsSection.CALL_STATUS) }
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(stringResource(R.string.phone_books), style = MaterialTheme.typography.titleSmall)
-                DeviceContactsSetting(enabled = deviceContactsEnabled, onChange = onDeviceContactsChange)
-                ContactActionsSetting()
-            }
-
-            // The section holds only the phone's calls, which the Google Play build leaves out.
-            if (DeviceCallLog.available) {
-                HorizontalDivider()
-                Column(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(stringResource(R.string.settings_recents), style = MaterialTheme.typography.titleSmall)
-                    CallLogSetting(
-                        enabled = callLogEnabled,
-                        problem = callLogProblem,
-                        onEnable = onEnableCallLog,
-                        onDisable = onDisableCallLog,
-                    )
-                }
-            }
-
-            HorizontalDivider()
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(stringResource(R.string.speed_dial), style = MaterialTheme.typography.titleSmall)
                 BoxFeatureSetting(
                     title = stringResource(R.string.settings_phone_speed_dials),
                     hint = stringResource(R.string.settings_phone_speed_dials_hint),
                     enabled = phoneSpeedDialsEnabled,
                     onChange = onPhoneSpeedDialsChange,
                 )
-            }
-
-            HorizontalDivider()
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(stringResource(R.string.settings_keypad), style = MaterialTheme.typography.titleSmall)
                 BoxFeatureSetting(
                     title = stringResource(R.string.settings_key_tones),
                     hint = stringResource(R.string.settings_key_tones_hint),
@@ -260,72 +311,132 @@ fun SettingsScreen(
             }
 
             HorizontalDivider()
-            val callStatusSection = remember { BringIntoViewRequester() }
-            LaunchedEffect(showCallStatus) {
-                if (showCallStatus) {
-                    // Once laid out.
-                    withFrameNanos {}
-                    callStatusSection.bringIntoView()
-                    onCallStatusShown()
-                }
-            }
-            Column(
-                modifier = Modifier.bringIntoViewRequester(callStatusSection).padding(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(stringResource(R.string.settings_call_status), style = MaterialTheme.typography.titleSmall)
-                CallStatusSetting(
-                    enabled = callStatusEnabled,
-                    onChange = onCallStatusChange,
-                    profiles = profiles,
-                    activeProfileId = activeProfileId,
-                    reachable = callMonitorBoxes,
-                    checking = checkingCallMonitors,
-                    onCheck = onCheckCallMonitors,
-                    switchable = monitorSwitchBox,
-                    switching = monitorSwitch,
-                    callUnderway = callUnderway,
-                    busy = busy,
-                    onSwitch = onSwitchCallMonitor,
-                    onSwitchSeen = onMonitorSwitchSeen,
-                )
-            }
-
-            HorizontalDivider()
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(stringResource(R.string.settings_tiles), style = MaterialTheme.typography.titleSmall)
-                TilesSetting()
-            }
-
-            HorizontalDivider()
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(stringResource(R.string.settings_transfer), style = MaterialTheme.typography.titleSmall)
-                SettingsTransferSetting(
-                    busy = transferBusy,
-                    pendingImport = pendingImport,
-                    importError = importError,
-                    onExport = onExportSettings,
-                    onOpenImport = onOpenSettingsFile,
-                    onImport = onImportSettings,
-                    onCancelImport = onCancelImport,
-                )
-            }
-
-            HorizontalDivider()
-            VersionInfo(onShowWhatsNew)
-            Text(
-                stringResource(R.string.trademark_notice),
-                style = TextRoles.hint,
-                modifier = Modifier.padding(16.dp),
-            )
+            GroupHeading(stringResource(R.string.settings_group_more))
+            val calls = callLogEnabled && DeviceCallLog.available
+            SectionEntry(
+                stringResource(if (DeviceCallLog.available) R.string.settings_section_contacts else R.string.settings_section_contacts_play),
+                when {
+                    callLogProblem != null -> callLogProblem.asString()
+                    deviceContactsEnabled && calls -> stringResource(R.string.settings_contacts_uses_both)
+                    deviceContactsEnabled -> stringResource(R.string.settings_contacts_uses_contacts)
+                    calls -> stringResource(R.string.settings_contacts_uses_calls)
+                    else -> stringResource(R.string.settings_contacts_box_only)
+                },
+                alert = callLogProblem != null,
+            ) { onOpenSection(SettingsSection.CONTACTS) }
+            val context = LocalContext.current
+            val tiles = remember(section) { PickelhaubeTile.entries.count { isTileAdded(context, it) } }
+            SectionEntry(
+                stringResource(R.string.settings_section_shortcuts),
+                pluralStringResource(R.plurals.settings_shortcuts_tiles, PickelhaubeTile.entries.size, tiles, PickelhaubeTile.entries.size),
+            ) { onOpenSection(SettingsSection.SHORTCUTS) }
+            val latest = backups.firstOrNull()
+            SectionEntry(
+                stringResource(R.string.settings_transfer),
+                when {
+                    latest == null -> stringResource(R.string.settings_backup_none)
+                    backupsChanged -> stringResource(R.string.settings_backup_changed, backupDate(latest.time))
+                    else -> stringResource(R.string.settings_backup_last, backupDate(latest.time))
+                },
+                alert = backupsChanged,
+            ) { onOpenSection(SettingsSection.TRANSFER) }
+            SectionEntry(
+                stringResource(R.string.settings_section_about),
+                stringResource(R.string.settings_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+            ) { onOpenSection(SettingsSection.ABOUT) }
         }
     }
+}
+
+/** A part of the settings on a page of its own: its title, "back", and [content] in a scrolling column. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SectionPage(section: SettingsSection, onBack: () -> Unit, content: @Composable () -> Unit) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(section.title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) { content() }
+    }
+}
+
+private val SettingsSection.title: Int
+    get() = when (this) {
+        SettingsSection.CALL_STATUS -> R.string.settings_call_status
+        SettingsSection.CONTACTS -> if (DeviceCallLog.available) R.string.settings_section_contacts else R.string.settings_section_contacts_play
+        SettingsSection.SHORTCUTS -> R.string.settings_section_shortcuts
+        SettingsSection.TRANSFER -> R.string.settings_transfer
+        SettingsSection.ABOUT -> R.string.settings_section_about
+    }
+
+/** A group of entries on the settings page. */
+@Composable
+private fun GroupHeading(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp).semantics { heading() },
+    )
+}
+
+/** A heading within a part's own page. */
+@Composable
+private fun SectionHeading(text: String) {
+    Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp).semantics { heading() })
+}
+
+/**
+ * One part of the settings on a page of its own: its title and, below, its state as it is now – red
+ * when something is in the way ([alert]) – and a tap opens it.
+ */
+@Composable
+private fun SectionEntry(title: String, summary: String?, alert: Boolean = false, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = summary?.let {
+            {
+                Text(
+                    it,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    color = if (alert) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+        modifier = Modifier.clickable(onClick = onClick),
+    )
+}
+
+/** Help and about: the welcome tour again, what this version is, and where the guide and the source are. */
+@Composable
+private fun AboutSection(onStartWelcomeTour: () -> Unit, onShowWhatsNew: () -> Unit) {
+    Text(stringResource(R.string.settings_welcome_tour), style = MaterialTheme.typography.bodyLarge)
+    Text(stringResource(R.string.settings_welcome_tour_hint), style = TextRoles.hint)
+    OutlinedButton(onClick = onStartWelcomeTour) {
+        Icon(Icons.Default.Star, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.settings_welcome_tour_start))
+    }
+    HorizontalDivider()
+    // As on the page before: the version, its notes, the guide, the source; the trademarks.
+    Column(Modifier.offset(x = (-16).dp)) { VersionInfo(onShowWhatsNew) }
+    Text(stringResource(R.string.trademark_notice), style = TextRoles.hint)
 }
 
 /**

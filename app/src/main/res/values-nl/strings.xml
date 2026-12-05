@@ -112,7 +112,7 @@
     <string name="settings_connections">FRITZ!\u2060Box-verbindingen</string>
     <string name="settings_connections_hint">De FRITZ!\u2060Box van het netwerk waarin de telefoon zich bevindt, wordt automatisch gebruikt. Alleen als daar geen ervan wordt gevonden, kun je er zelf een kiezen.</string>
     <string name="settings_box_here">Bereikbaar</string>
-    <string name="settings_box_demo">Bestaat alleen in de app – wordt nooit automatisch gekozen</string>
+    <string name="settings_box_demo">Demobox ingebouwd in de app – antwoordt overal, wordt daarom nooit automatisch gekozen</string>
     <string name="settings_box_not_here">Niet bereikbaar</string>
     <string name="settings_box_never_recognised">Nog niet herkend – pas na een verbinding ermee</string>
     <string name="settings_add_box">FRITZ!\u2060Box toevoegen</string>
@@ -125,7 +125,7 @@
     <string name="settings_device_contacts">Contacten van deze telefoon opnemen</string>
     <string name="settings_device_contacts_hint">Toont de op deze telefoon opgeslagen contacten naast de telefoonboeken van de FRITZ!\u2060Box. Vereist toegang tot je contacten; ze verlaten de telefoon nooit.</string>
     <string name="settings_device_contacts_denied">Android staat Pickelhaube niet toe je contacten te lezen. Je kunt het toestaan in de app-instellingen.</string>
-    <string name="settings_contact_actions">‘Bellen via FRITZ!\u2060Box’ in Contacten</string>
+    <string name="settings_contact_actions">‘Bellen via FRITZ!\u2060Box’ aanbieden</string>
     <string name="settings_contact_actions_hint">Voegt in de contacten-app van de telefoon naast elk nummer een regel ‘… bellen via FRITZ!\u2060Box’ toe; erop tikken opent Pickelhaube met het nummer. Daarvoor schrijft Pickelhaube deze regels in je contacten, in een eigen account (‘Pickelhaube’ bij de accounts van Android) – niets verlaat de telefoon. Uitzetten verwijdert ze weer.</string>
     <string name="settings_contact_actions_denied">Android staat Pickelhaube niet toe je contacten te wijzigen. Je kunt het toestaan in de app-instellingen.</string>
     <!-- The row beside a number in the phone's contacts app; %1$s the number. -->
@@ -396,7 +396,6 @@
     <string name="dialer_speed_dial_label">Snelkeuze %1$s: %2$s</string>
     <string name="settings_phone_speed_dials">Snelkeuzes van deze telefoon</string>
     <string name="settings_phone_speed_dials_hint">Snelkeuzes 1 tot 9, gekozen uit de telefoonboeken en op deze telefoon opgeslagen, zodat ze met elke FRITZ!\u2060Box werken. Houd om er een te gebruiken het cijfer in het kiesscherm ingedrukt.</string>
-    <string name="settings_keypad">Kiesscherm</string>
     <string name="settings_key_tones">Toetstonen</string>
     <string name="settings_key_tones_hint">Een korte toon bij elke toets, zoals bij het kiesscherm van een telefoon. Alleen op deze telefoon te horen, hij gaat niet mee in het gesprek. Stil zolang de telefoon op stil of trillen staat.</string>
     <string name="connection_speed_dials">Snelkeuzes</string>
@@ -415,6 +414,38 @@
     <string name="tile_deflection_none">Geen ingesteld</string>
     <string name="settings_tiles">Tegels in de snelle instellingen</string>
     <string name="settings_transfer">Back-up en overzetten</string>
+    <string name="settings_backup_none">Nog geen back-up</string>
+    <string name="settings_backup_last">Laatste back-up: %1$s</string>
+    <string name="settings_backup_changed">Gewijzigd sinds de laatste back-up (%1$s)</string>
+    <string name="settings_backups_changed">De instellingen zijn gewijzigd sinds de laatste back-up.</string>
+    <string name="settings_backups_title">Back-ups van deze telefoon</string>
+    <string name="settings_backups_empty">Nog geen – bestanden die vanaf deze telefoon zijn geëxporteerd, staan hier.</string>
+    <string name="settings_backup_passwords">met wachtwoorden</string>
+    <string name="settings_backup_missing">bestand niet meer aanwezig</string>
+    <string name="settings_backup_restore">Herstellen…</string>
+    <string name="settings_backup_forget">Verwijderen</string>
+    <string name="settings_group_dialling">Kiezen</string>
+    <string name="settings_group_more">Meer</string>
+    <string name="settings_call_status_off">Niet getoond</string>
+    <string name="settings_call_status_on">Getoond</string>
+    <string name="settings_call_status_reporting">Getoond · %1$s meldt oproepen</string>
+    <string name="settings_call_status_not_reporting">%1$s meldt geen oproepen</string>
+    <string name="settings_section_contacts">Contacten en oproepen van de telefoon</string>
+    <string name="settings_section_contacts_play">Contacten van de telefoon</string>
+    <string name="settings_contacts_uses_both">Gebruikt contacten en oproepen van de telefoon</string>
+    <string name="settings_contacts_uses_contacts">Gebruikt contacten van de telefoon</string>
+    <string name="settings_contacts_uses_calls">Gebruikt oproepen van de telefoon</string>
+    <string name="settings_contacts_box_only">Niet gebruikt – alleen telefoonboeken en oproepen van de FRITZ!\u2060Box</string>
+    <string name="settings_section_shortcuts">Snelle toegang</string>
+    <plurals name="settings_shortcuts_tiles">
+        <item quantity="one">%1$d van %2$d tegels toegevoegd</item>
+        <item quantity="other">%1$d van %2$d tegels toegevoegd</item>
+    </plurals>
+    <string name="settings_shortcuts_more">Startscherm en app-pictogram</string>
+    <string name="settings_shortcuts_widget">Widget ‘Nummers om te kiezen’: voeg hem toe via de widgetlijst van je startscherm; elke widget krijgt een eigen lijst nummers.</string>
+    <string name="settings_shortcuts_icon">Houd het app-pictogram ingedrukt voor Opnieuw kiezen, Doorschakelen, Nummer kiezen en de FRITZ!\u2060Box die hier bereikbaar is – elk kan ook naar het startscherm worden gesleept.</string>
+    <string name="settings_section_about">Hulp en info</string>
+    <string name="settings_welcome_tour_start">Rondleiding starten</string>
     <string name="settings_transfer_hint">Slaat de verbindingen en opties op in een bestand, bijv. om ze mee te nemen naar een andere telefoon of een nieuwe versie van de app.</string>
     <string name="settings_export">Exporteren…</string>
     <string name="settings_export_title">Instellingen exporteren</string>
@@ -626,7 +657,7 @@
     <string name="welcome_tip_tiles">Snelle-instellingentegels en een widget op het startscherm brengen je hier sneller – zie de instellingen.</string>
     <string name="welcome_start_dialling">Beginnen met bellen</string>
     <string name="settings_welcome_tour">Welkomstrondleiding</string>
-    <string name="settings_welcome_tour_hint">Stap voor stap door de instelling – voegt nog een FRITZ!\u2060Box toe</string>
+    <string name="settings_welcome_tour_hint">Stap voor stap door de instelling – voegt ook nog een FRITZ!\u2060Box toe. Bij de eerste start begint hij vanzelf.</string>
     <string name="web_guide">Handleiding op het web (Engels)</string>
     <string name="web_privacy_policy">Privacybeleid (Engels)</string>
     <string name="web_feedback">Feedback geven (Engels)</string>

@@ -21,6 +21,7 @@ import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import org.rustygnome.pickelhaube.tr064.DialingCodes
@@ -138,6 +139,11 @@ abstract class FlowTest {
         awaitText(R.string.dialer_number_label)
         // The phones are loaded: the demo box' phone for dial help is offered.
         awaitText(DEMO_PHONE)
+    }
+
+    /** From the settings page to one of its parts on a page of its own, by its entry's title. */
+    protected fun openSettingsSection(title: String) {
+        compose.onNode(hasText(title) and hasClickAction()).performScrollTo().performClick()
     }
 
     /** The switch in the same row as [title]: the settings' rows have no node of their own to search within. */

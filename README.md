@@ -60,6 +60,20 @@ there has to scroll; on a screen lower than 480 dp the top bar is 48 dp high. Up
 one column, at most 480 dp wide; on a tablet (smallest width 600 dp and more) the keys grow to 96 dp
 instead of 80. The lists are at most 720 dp wide, in the middle.
 
+### The settings
+
+The settings page keeps to one screen: the **FRITZ!Box connections** at the top (see below); under
+*Dialling* the entry **Live call status** and the switches **This phone's speed dials** and **Key tones**;
+under *More* the entries **Phone's contacts and calls** (*Phone's contacts* in the Google Play build),
+**Quick access** (the quick settings tiles, and a word on the widget and the app icon's long press), **Back up
+and transfer** and **Help and about** (the welcome tour, the version, *What's new*, the guide, feedback, the
+source code and the trademark note). Each entry says its state below its title – *Shown · Home reports calls*,
+*Uses this phone's contacts and calls*, *1 of 3 tiles added*, the version –, in red when something is in the way
+(a box that doesn't report calls, the call log no longer readable), and opens a page of its own
+(`SettingsSection`, `Page.SETTINGS_SECTION`), which "back" closes again. The dialer's note that the box
+doesn't report calls opens **Live call status** directly. **Language**, with the flag of the language chosen,
+is at the top right.
+
 ### Welcome tour
 
 On first start – while no FRITZ!Box is set up – a short tour leads to the first connection, with a
@@ -73,7 +87,7 @@ path as the connection page below: the "already set up" question, the error mess
 **All settings** – the full connection page with the entries; after a rejected login, **Change password**
 next to **Connect** leads back to the password) and ready (which phone the box rings
 for dial help – its own setting, read and not changed, as changing it may need a confirmation on the
-box – and three tips). **Skip** leads to the connection page. **Settings › Welcome tour** starts it
+box – and three tips). **Skip** leads to the connection page. **Settings › Help and about › Start the tour** starts it
 again; from there, its connect step adds another box. The mascot bobs and sways, blinks, pops up
 with each new pose, waves now and then on the first page, hops when something worked and tilts its
 head when it did not; pages slide – all of it only while Android's animations are on.
@@ -353,12 +367,12 @@ Optionally, the contacts stored on the phone itself appear as an additional book
 tab is shown, Pickelhaube asks whether to include them: **Allow** (Android then asks for the
 contacts permission, `READ_CONTACTS`, used for nothing else), **Not now** (asks again the next time
 the phone books are opened) or **Don't ask again**. It can always be switched in
-**Settings › Phone books › Include this phone's contacts**; switching it off there also stops the
+**Settings › Phone's contacts and calls › Include this phone's contacts**; switching it off there also stops the
 question. The permission itself can be revoked in the Android app settings.
 
 ### Call via FRITZ!Box in the phone's contacts app
 
-**Settings › Phone books › “Call via FRITZ!Box” in Contacts** (off by default) adds a row
+**Settings › Phone's contacts and calls › Offer “Call via FRITZ!Box”** (off by default) adds a row
 *Call … via FRITZ!Box* beside each callable number in the phone's own contacts app – as messengers add
 theirs; fax, pager and telex numbers get none, a number stored twice one. A tap on it opens Pickelhaube
 with the number in the dialer, as a `tel:` link does. Turning it on asks for the contacts permissions
@@ -422,7 +436,7 @@ anew every time a list is opened from the keypad (or with the reload button), fr
   <box> › Call list**, on by default) – e.g. for a box whose user lacks that permission.
 - **This phone** (phone icon; optional, off by default) – the dialled, received and missed calls of the phone's own telephony app,
   read from the Android call log (`READ_CALL_LOG`, used for nothing else). Pickelhaube's calls run on
-  the FRITZ!Box and never appear there. Switch it on in **Settings › Recent numbers › Include this
+  the FRITZ!Box and never appear there. Switch it on in **Settings › Phone's contacts and calls › Include this
   phone's calls**. **Not in the Google Play build**: Google Play allows the call log permission only
   for the default phone app, so the `play` flavour leaves out the permission and this switch (see
   *Build flavours* above).
@@ -486,7 +500,7 @@ Speed dials come from two sources that never collide, each of which can be switc
   and number are kept as a copy). Long-press the digit in the dialer to use one; digits with a speed
   dial have a small dot. Set them up in the **Speed dial** tab (tap a free slot, then the
   number in the phone books; long-press a set one to replace or remove it), or long-press a number in
-  the **Phone books** tab and choose **Make speed dial**. Switch: **Settings › Speed dial › This phone's speed dials** (on by default).
+  the **Phone books** tab and choose **Make speed dial**. Switch: **Settings › This phone's speed dials** (under *Dialling*) (on by default).
 - **FRITZ!Box** – the two-digit speed dials (**00 to 99**) set up in the phone books of the box in use
   (the `quickdial` attribute of its phone book export), the same ones its phones dial with `**7`.
   So they depend on where you are. Tap the first digit and long-press the second, or enter `**7` and
@@ -661,7 +675,7 @@ uses *trust on first use* with certificate pinning:
 ### Quick settings tiles
 
 Three tiles can be added to the quick settings, all with the Pickelhaube logo – their names say what
-each does. From Android 13 on, **Settings › Quick settings tiles**
+each does. From Android 13 on, **Settings › Quick access**
 has a button for each, and Android asks whether to add it. A tile already there is listed as such
 instead – Android cannot be asked, so each tile notes when it is added or removed (and when it is shown); otherwise (or if that fails) pull down the
 shade twice, tap the pencil and drag them into your tiles – apps' tiles are usually at the very end:
@@ -734,6 +748,17 @@ again. The import replaces all connections and options, after confirming what th
 phone's contacts and call log stay off unless Android already grants reading them.
 While no box is set up yet – right after installing – the page for the first connection offers
 the import as well, as *Restore backup…* in its top bar, instead of entering one.
+
+**Backups from this phone.** The page lists the last five files exported from this phone, newest first –
+name, date and time, *with passwords* where they are in it – each with **Restore…**, which opens it for the
+import as if chosen in the file chooser: the export keeps Android's permission to read the file again
+(`takePersistableUriPermission`; given up for a file dropped from the list). A file deleted or moved since
+says *file no longer there*, with **Remove**. With each export the app notes a fingerprint of what someone set
+(`data/BackupRecords.kt`): the connections' entries and switches and the app's options – not what the app
+found out about the boxes on its own, nor which box is in use; the passwords only for a backup holding them.
+When the settings no longer match the newest backup, the page and the entry on the settings page say so in
+red (*Changed since the last backup (5 Dec 2026)*); otherwise the entry says *Last backup: …*, or *No backup
+made yet*. The list stays on the phone and is not exported: on another phone the files would not be there.
 
 Pickelhaube also registers for `tel:` links, so you can pick it when tapping a number in
 Contacts or a web page; the number is pre-filled.

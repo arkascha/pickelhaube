@@ -2,7 +2,12 @@ package org.rustygnome.pickelhaube.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
+import android.provider.OpenableColumns
+import org.rustygnome.pickelhaube.data.BackupRecord
+import org.rustygnome.pickelhaube.data.BackupRecords
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import java.io.IOException
@@ -34,15 +39,72 @@ internal class TransferPart(private val host: DialerHost) {
         host.scope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val text = SettingsFile.write(settings.backup(AppLanguage.current(app)), passphrase)
+                    val backup = settings.backup(AppLanguage.current(app))
+                    val text = SettingsFile.write(backup, passphrase)
                     val out = app.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("Not writable: $uri")
                     out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                    remember(uri, backup, withPasswords = passphrase != null)
                 }
             }
             passphrase?.fill('\u0000')
             state.update { it.copy(transferBusy = false) }
             toast(if (result.isSuccess) R.string.settings_exported else R.string.settings_export_failed)
+            refreshBackups()
         }
+    }
+
+    /**
+     * Notes the file just written at [uri] among the backups – with Android's permission to read it again
+     * later, which the file chooser grants for good on request –, and lets go of the files dropped from the list.
+     */
+    private fun remember(uri: Uri, backup: SettingsBackup, withPasswords: Boolean) {
+        val resolver = host.app.contentResolver
+        runCatching { resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        val name = runCatching {
+            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+        }.getOrNull() ?: uri.lastPathSegment.orEmpty()
+        val record = BackupRecord(uri.toString(), name, System.currentTimeMillis(), withPasswords, BackupRecords.fingerprint(backup, withPasswords))
+        val before = settings.backupRecords
+        val after = BackupRecords.adding(before, record)
+        settings.backupRecords = after
+        (before - after.toSet()).filter { old -> after.none { it.uri == old.uri } }.forEach { release(it.uri) }
+    }
+
+    /**
+     * Reads the backups anew: which files are still there, and whether the settings have changed since the
+     * newest – compared as that one holds them (with or without the passwords).
+     */
+    fun refreshBackups() {
+        val app = host.app
+        host.scope.launch {
+            val records = settings.backupRecords
+            val (missing, changed) = withContext(Dispatchers.IO) {
+                val missing = records.filterNot { exists(it.uri) }.map { it.uri }.toSet()
+                val latest = records.firstOrNull()
+                val changed = latest != null &&
+                    BackupRecords.fingerprint(settings.backup(AppLanguage.current(app)), latest.withPasswords) != latest.fingerprint
+                missing to changed
+            }
+            state.update { it.copy(backups = records, backupsMissing = missing, backupsChanged = changed) }
+        }
+    }
+
+    /** Opens the backup at [uri] for import, as if chosen in the file chooser. */
+    fun restoreBackup(uri: String) = openFile(uri.toUri())
+
+    /** Takes the backup at [uri] off the list (the file itself, if still there, stays). */
+    fun forgetBackup(uri: String) {
+        settings.backupRecords = settings.backupRecords.filter { it.uri != uri }
+        release(uri)
+        refreshBackups()
+    }
+
+    private fun exists(uri: String): Boolean = runCatching {
+        host.app.contentResolver.query(uri.toUri(), arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { it.moveToFirst() } ?: false
+    }.getOrDefault(false)
+
+    private fun release(uri: String) {
+        runCatching { host.app.contentResolver.releasePersistableUriPermission(uri.toUri(), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
     }
 
     /** The text of the settings file waiting for [import]. */
@@ -96,6 +158,7 @@ internal class TransferPart(private val host: DialerHost) {
             state.update { it.copy(transferBusy = false, pendingImport = null) }
             toast(R.string.settings_imported)
             onLanguage(backup.options.language)
+            refreshBackups()
         }
     }
 

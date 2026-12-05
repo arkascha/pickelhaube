@@ -112,7 +112,7 @@
     <string name="settings_connections">Connexions FRITZ!\u2060Box</string>
     <string name="settings_connections_hint">La FRITZ!\u2060Box du réseau dans lequel se trouve le téléphone est utilisée automatiquement. Ce n’est que si aucune n’y est trouvée que vous pouvez en choisir une vous-même.</string>
     <string name="settings_box_here">Accessible</string>
-    <string name="settings_box_demo">N\'existe que dans l\'app – jamais choisie automatiquement</string>
+    <string name="settings_box_demo">Box de démo intégrée à l’appli – elle répond partout, donc n’est jamais choisie automatiquement</string>
     <string name="settings_box_not_here">Inaccessible</string>
     <string name="settings_box_never_recognised">Pas encore reconnue – seulement après une connexion</string>
     <string name="settings_add_box">Ajouter une FRITZ!\u2060Box</string>
@@ -125,7 +125,7 @@
     <string name="settings_device_contacts">Inclure les contacts de ce téléphone</string>
     <string name="settings_device_contacts_hint">Affiche les contacts enregistrés sur ce téléphone à côté des répertoires de la FRITZ!\u2060Box. Nécessite l’accès à vos contacts ; ils ne quittent jamais le téléphone.</string>
     <string name="settings_device_contacts_denied">Android n’autorise pas Pickelhaube à lire vos contacts. Vous pouvez l’autoriser dans les paramètres de l’appli.</string>
-    <string name="settings_contact_actions">« Appeler via la FRITZ!\u2060Box » dans Contacts</string>
+    <string name="settings_contact_actions">Proposer « Appeler via la FRITZ!\u2060Box »</string>
     <string name="settings_contact_actions_hint">Ajoute une ligne « Appeler … via la FRITZ!\u2060Box » à côté de chaque numéro dans l’appli Contacts du téléphone ; un appui ouvre Pickelhaube avec le numéro. Pour cela, Pickelhaube écrit ces lignes dans vos contacts, dans un compte à lui (« Pickelhaube » dans les comptes d’Android) – rien ne quitte le téléphone. Le désactiver les supprime.</string>
     <string name="settings_contact_actions_denied">Android n’autorise pas Pickelhaube à modifier vos contacts. Vous pouvez l’autoriser dans les paramètres de l’appli.</string>
     <!-- The row beside a number in the phone's contacts app; %1$s the number. -->
@@ -400,7 +400,6 @@
     <string name="dialer_speed_dial_label">Numéro abrégé %1$s : %2$s</string>
     <string name="settings_phone_speed_dials">Numéros abrégés de ce téléphone</string>
     <string name="settings_phone_speed_dials_hint">Numéros abrégés 1 à 9, choisis dans les répertoires et enregistrés sur ce téléphone ; ils fonctionnent donc avec toutes les FRITZ!\u2060Box. Pour en utiliser un, appuyez longuement sur son chiffre sur le clavier.</string>
-    <string name="settings_keypad">Clavier</string>
     <string name="settings_key_tones">Tonalités du clavier</string>
     <string name="settings_key_tones_hint">Une courte tonalité à chaque touche, comme sur le clavier d’un téléphone. Elle n’est jouée que sur ce téléphone et ne passe pas dans l’appel. Muette tant que le téléphone est en mode silencieux ou vibreur.</string>
     <string name="connection_speed_dials">Numéros abrégés</string>
@@ -419,6 +418,39 @@
     <string name="tile_deflection_none">Aucun configuré</string>
     <string name="settings_tiles">Vignettes des réglages rapides</string>
     <string name="settings_transfer">Sauvegarde et transfert</string>
+    <string name="settings_backup_none">Aucune sauvegarde pour l’instant</string>
+    <string name="settings_backup_last">Dernière sauvegarde : %1$s</string>
+    <string name="settings_backup_changed">Modifié depuis la dernière sauvegarde (%1$s)</string>
+    <string name="settings_backups_changed">Les réglages ont changé depuis la dernière sauvegarde.</string>
+    <string name="settings_backups_title">Sauvegardes de ce téléphone</string>
+    <string name="settings_backups_empty">Aucune pour l’instant – les fichiers exportés depuis ce téléphone apparaissent ici.</string>
+    <string name="settings_backup_passwords">avec mots de passe</string>
+    <string name="settings_backup_missing">fichier introuvable</string>
+    <string name="settings_backup_restore">Restaurer…</string>
+    <string name="settings_backup_forget">Retirer</string>
+    <string name="settings_group_dialling">Numérotation</string>
+    <string name="settings_group_more">Plus</string>
+    <string name="settings_call_status_off">Non affiché</string>
+    <string name="settings_call_status_on">Affiché</string>
+    <string name="settings_call_status_reporting">Affiché · %1$s signale les appels</string>
+    <string name="settings_call_status_not_reporting">%1$s ne signale pas les appels</string>
+    <string name="settings_section_contacts">Contacts et appels du téléphone</string>
+    <string name="settings_section_contacts_play">Contacts du téléphone</string>
+    <string name="settings_contacts_uses_both">Utilise les contacts et appels du téléphone</string>
+    <string name="settings_contacts_uses_contacts">Utilise les contacts du téléphone</string>
+    <string name="settings_contacts_uses_calls">Utilise les appels du téléphone</string>
+    <string name="settings_contacts_box_only">Non utilisés – seulement les répertoires et appels de la FRITZ!\u2060Box</string>
+    <string name="settings_section_shortcuts">Accès rapide</string>
+    <plurals name="settings_shortcuts_tiles">
+        <item quantity="one">%1$d tuiles sur %2$d ajoutées</item>
+        <item quantity="many">%1$d tuiles sur %2$d ajoutées</item>
+        <item quantity="other">%1$d tuiles sur %2$d ajoutées</item>
+    </plurals>
+    <string name="settings_shortcuts_more">Écran d’accueil et icône de l’appli</string>
+    <string name="settings_shortcuts_widget">Widget « Numéros à composer » : ajoutez-le depuis la liste des widgets de l’écran d’accueil ; chacun a sa propre liste de numéros.</string>
+    <string name="settings_shortcuts_icon">Un appui long sur l’icône de l’appli propose Rappel, Renvoi d’appel, Composer un numéro et la FRITZ!\u2060Box joignable d’ici – chacun peut aussi être glissé sur l’écran d’accueil.</string>
+    <string name="settings_section_about">Aide et à propos</string>
+    <string name="settings_welcome_tour_start">Lancer la visite</string>
     <string name="settings_transfer_hint">Enregistre les connexions et les options dans un fichier, p. ex. pour les reprendre sur un autre téléphone ou dans une nouvelle version de l\'application.</string>
     <string name="settings_export">Exporter…</string>
     <string name="settings_export_title">Exporter les réglages</string>
@@ -636,7 +668,7 @@
     <string name="welcome_tip_tiles">Les tuiles des réglages rapides et un widget sur l’écran d’accueil t’amènent ici plus vite – voir les réglages.</string>
     <string name="welcome_start_dialling">Commencer à appeler</string>
     <string name="settings_welcome_tour">Visite de bienvenue</string>
-    <string name="settings_welcome_tour_hint">Pas à pas à travers la configuration – ajoute une autre FRITZ!\u2060Box</string>
+    <string name="settings_welcome_tour_hint">Pas à pas à travers la configuration – ajoute aussi une autre FRITZ!\u2060Box. Elle démarre d’elle-même au premier lancement.</string>
     <string name="web_guide">Guide sur le web (en anglais)</string>
     <string name="web_privacy_policy">Politique de confidentialité (en anglais)</string>
     <string name="web_feedback">Donner votre avis (en anglais)</string>

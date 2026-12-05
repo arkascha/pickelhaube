@@ -18,6 +18,7 @@ class CallMonitorFlowTest : FlowTest() {
     fun stoppedAndStartedAgain() {
         setUpDemoBox()
         compose.onNode(labelled(text(R.string.settings))).performClick()
+        openSettingsSection(text(R.string.settings_call_status))
         awaitText(R.string.call_monitor_state_on)
         awaitBoxIdle()
 
@@ -36,6 +37,7 @@ class CallMonitorFlowTest : FlowTest() {
     fun staysListedWithTheAppsSwitchOff() {
         setUpDemoBox()
         compose.onNode(labelled(text(R.string.settings))).performClick()
+        openSettingsSection(text(R.string.settings_call_status))
         awaitText(R.string.call_monitor_state_on)
         compose.onNode(hasContentDescription(text(R.string.settings_call_status_switch)) and isToggleable()).performScrollTo().performClick()
         awaitText(R.string.call_monitor_state_on_unused)

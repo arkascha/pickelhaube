@@ -1,5 +1,6 @@
 package org.rustygnome.pickelhaube
 
+import androidx.compose.foundation.rememberScrollState
 import org.rustygnome.pickelhaube.ui.onlineCopies
 import org.rustygnome.pickelhaube.ui.boxesToAsk
 import org.rustygnome.pickelhaube.ui.Page
@@ -34,6 +35,7 @@ import org.rustygnome.pickelhaube.ui.phoneNumberFormat
 import org.rustygnome.pickelhaube.ui.LocalNumberDisplay
 import org.rustygnome.pickelhaube.ui.LocalDialingCodes
 import org.rustygnome.pickelhaube.ui.monitorSwitchBox
+import org.rustygnome.pickelhaube.ui.SettingsSection
 import org.rustygnome.pickelhaube.ui.LocalNoBoxReachable
 import org.rustygnome.pickelhaube.ui.NumberDisplay
 import androidx.compose.runtime.CompositionLocalProvider
@@ -90,7 +92,8 @@ class MainActivity : ComponentActivity() {
         Page.PICKER -> if (state.addingToWidget && state.assigningSpeedDial == null) BackStep(state.closing(Page.PICKER), viewModel.picker::close) else null
         // Not before a first box is saved: the settings cannot be left yet.
         Page.CONNECTION -> if (state.settingsSaved) BackStep(state.closing(Page.CONNECTION), viewModel.connections::close) else null
-        Page.SETTINGS -> BackStep(state.closing(Page.SETTINGS, Page.CONNECTION, Page.LANGUAGE), viewModel::closeSettings)
+        Page.SETTINGS_SECTION -> BackStep(state.closing(Page.SETTINGS_SECTION), viewModel::closeSettingsSection)
+        Page.SETTINGS -> BackStep(state.closing(Page.SETTINGS, Page.CONNECTION, Page.LANGUAGE, Page.SETTINGS_SECTION), viewModel::closeSettings)
         else -> null
     }
 
@@ -124,6 +127,10 @@ class MainActivity : ComponentActivity() {
                             (state.boxCalls + state.phoneCalls.orEmpty()).mapNotNull { it.name },
                     )
                 }
+                // The settings page keeps its place while a page opened from it is shown; opened anew, from the top.
+                val settingsScroll = rememberScrollState()
+                val settingsOpen = state.isOpen(Page.SETTINGS)
+                LaunchedEffect(settingsOpen) { if (!settingsOpen) settingsScroll.scrollTo(0) }
                 CompositionLocalProvider(
                     LocalNumberDisplay provides numberDisplay,
                     LocalNameHues provides nameHues,
@@ -249,8 +256,12 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                             }
-                            Page.SETTINGS -> {
+                            Page.SETTINGS, Page.SETTINGS_SECTION -> {
                                 SettingsScreen(
+                                    section = shown.settingsSection.takeIf { shown.page == Page.SETTINGS_SECTION },
+                                    onOpenSection = viewModel::openSettingsSection,
+                                    onCloseSection = viewModel::closeSettingsSection,
+                                    scroll = settingsScroll,
                                     profiles = shown.profiles,
                                     activeProfileId = shown.activeProfileId,
                                     activeIssue = shown.activeBoxIssue,
@@ -285,8 +296,6 @@ class MainActivity : ComponentActivity() {
                                     callUnderway = shown.dialActive,
                                     onSwitchCallMonitor = viewModel.callStatus::switchMonitor,
                                     onMonitorSwitchSeen = viewModel.callStatus::dismissMonitorSwitch,
-                                    showCallStatus = shown.showCallStatusSettings,
-                                    onCallStatusShown = viewModel.callStatus::settingsShown,
                                     transferBusy = shown.transferBusy,
                                     pendingImport = shown.pendingImport,
                                     importError = shown.importError,
@@ -294,6 +303,12 @@ class MainActivity : ComponentActivity() {
                                     onOpenSettingsFile = viewModel.transfer::openFile,
                                     onImportSettings = ::importSettings,
                                     onCancelImport = viewModel.transfer::cancelImport,
+                                    backups = shown.backups,
+                                    backupsMissing = shown.backupsMissing,
+                                    backupsChanged = shown.backupsChanged,
+                                    onRestoreBackup = viewModel.transfer::restoreBackup,
+                                    onForgetBackup = viewModel.transfer::forgetBackup,
+                                    onRefreshBackups = viewModel.transfer::refreshBackups,
                                 )
                             }
                             // The keypad and the lists are tabs of one screen: the lists are the picker's page
@@ -491,10 +506,7 @@ class MainActivity : ComponentActivity() {
                                     onOpenDeflections = viewModel.deflections::open,
                                     onCheckLines = viewModel.calls::checkLines,
                                     onDialFrom = { viewModel.dial(from = it) },
-                                    onMonitorOff = {
-                                        viewModel.callStatus.showSettingsSection()
-                                        viewModel.openSettings()
-                                    },
+                                    onMonitorOff = { viewModel.openSettingsSection(SettingsSection.CALL_STATUS) },
                                     onSuggestion = viewModel.numberInput::takeSuggestion,
                                     onPullRefresh = if (onList) viewModel.picker::reload else viewModel::refresh,
                                 )

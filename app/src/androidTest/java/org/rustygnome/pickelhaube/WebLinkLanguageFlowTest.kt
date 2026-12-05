@@ -46,6 +46,7 @@ class WebLinkLanguageFlowTest : FlowTest() {
         scenario!!.onActivity { AppLanguage.set(it, "de") }
         awaitText(german(R.string.dialer_number_label))
         compose.onNode(labelled(german(R.string.settings))).performClick()
+        openSettingsSection(german(R.string.settings_section_about))
         instrumentation.addMonitor(browser)
         compose.onNodeWithText(german(R.string.web_guide)).performScrollTo().performClick()
         compose.waitUntil(TIMEOUT_MILLIS) { browser.opened != null }
