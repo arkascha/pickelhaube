@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Quick settings tiles: the Pickelhaube logo, the same for all of them – their labels say what each does.
+    Quick settings tile "Pickelhaube": the logo (Redial and Call forwarding have phone glyphs of their own).
     The shapes of ic_launcher_monochrome, its viewport cut down to the logo.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

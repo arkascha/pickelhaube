@@ -127,7 +127,7 @@
         <service
             android:name=".tile.RedialTileService"
             android:exported="true"
-            android:icon="@drawable/ic_tile_pickelhaube"
+            android:icon="@drawable/ic_tile_redial"
             android:label="@string/tile_redial"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
@@ -137,7 +137,7 @@
         <service
             android:name=".tile.DeflectionTileService"
             android:exported="true"
-            android:icon="@drawable/ic_tile_pickelhaube"
+            android:icon="@drawable/ic_tile_deflection"
             android:label="@string/tile_deflection"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>

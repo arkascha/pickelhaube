@@ -46,6 +46,7 @@ class DialerTileService : TileService() {
         rememberAdded(PickelhaubeTile.DIALER, true)
         val tile = qsTile ?: return
         tile.label = getString(PickelhaubeTile.DIALER.label)
+        tile.icon = Icon.createWithResource(this, PickelhaubeTile.DIALER.icon)
         tile.state = Tile.STATE_INACTIVE
         tile.updateTile()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
@@ -99,6 +100,7 @@ class RedialTileService : TileService() {
         val tile = qsTile ?: return
         val number = SettingsRepository(this).lastDialledNumber
         tile.label = getString(PickelhaubeTile.REDIAL.label)
+        tile.icon = Icon.createWithResource(this, PickelhaubeTile.REDIAL.icon)
         tile.state = if (number == null) Tile.STATE_UNAVAILABLE else Tile.STATE_INACTIVE
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = number ?: getString(R.string.tile_redial_none)
@@ -167,6 +169,7 @@ class DeflectionTileService : TileService() {
         rememberAdded(PickelhaubeTile.DEFLECTION, true)
         qsTile?.apply {
             label = getString(PickelhaubeTile.DEFLECTION.label)
+            icon = Icon.createWithResource(this@DeflectionTileService, PickelhaubeTile.DEFLECTION.icon)
             updateTile()
         }
         scope?.cancel()
@@ -247,12 +250,12 @@ private suspend fun TileService.reachableBox(settings: SettingsRepository): BoxP
 /** The tiles Pickelhaube offers, for adding them from the settings. */
 enum class PickelhaubeTile(val service: Class<out TileService>, val label: Int, val icon: Int) {
     DIALER(DialerTileService::class.java, R.string.app_name, R.drawable.ic_tile_pickelhaube),
-    REDIAL(RedialTileService::class.java, R.string.tile_redial, R.drawable.ic_tile_pickelhaube),
-    DEFLECTION(DeflectionTileService::class.java, R.string.tile_deflection, R.drawable.ic_tile_pickelhaube),
+    REDIAL(RedialTileService::class.java, R.string.tile_redial, R.drawable.ic_tile_redial),
+    DEFLECTION(DeflectionTileService::class.java, R.string.tile_deflection, R.drawable.ic_tile_deflection),
 }
 
 /*
- * Each tile sets its label itself whenever shown: Android's system UI keeps the label it read from
+ * Each tile sets its label and icon itself whenever shown: Android's system UI keeps what it read from
  * the manifest, and does not always read it again after an update (or a language change).
  */
 
