@@ -275,7 +275,14 @@ fun SettingsScreen(
             }
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_add_box)) },
-                leadingContent = { MarkSlot { Icon(Icons.Default.Add, contentDescription = null) } },
+                // The "+" under the boxes' check marks, an empty place where they have the router icon:
+                // the text starts where the boxes' names do.
+                leadingContent = {
+                    Row {
+                        MarkSlot { Icon(Icons.Default.Add, contentDescription = null) }
+                        Spacer(Modifier.width(24.dp))
+                    }
+                },
                 modifier = Modifier.clickable(onClick = onAddProfile),
             )
 
