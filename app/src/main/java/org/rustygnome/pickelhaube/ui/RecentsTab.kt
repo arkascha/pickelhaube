@@ -400,9 +400,12 @@ private fun RecentRow(
                         it,
                     )
                 }
-                val text = listOfNotNull(show(call.number).takeIf { call.name != null }, via).joinToString(" · ")
+                // Number and line kept whole each (no-break spaces inside), so where the row is too narrow
+                // for both the line goes onto a second line instead of being cut off.
+                val text = listOfNotNull(show(call.number).takeIf { call.name != null }, via)
+                    .joinToString(" · ") { it.replace(' ', '\u00A0') }
                 if (text.isEmpty()) null else {
-                    { Text(text, maxLines = lines, overflow = TextOverflow.Ellipsis) }
+                    { Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 }
             },
             // Normally when and where the call was stand at the right; with large text they take a line above
