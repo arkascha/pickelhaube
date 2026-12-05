@@ -562,9 +562,25 @@ the number it dialled. The monitor is **off by default** and cannot be switched 
 dialer says so on the first call; without it, the dialer just shows *pick up* and the red button stays
 usable for 30 seconds, as before.
 
-**Settings › Live call status** switches the feature (on by default) and lists, per box, whether its
-call monitor is on, off or not checked yet – asked when the settings open, for the boxes reachable
-from there, and with **Check again**. Mind that the call monitor needs no login and is not encrypted:
+**Switching it from the app.** The button on the card of the box in use – **Start reporting on box…** or
+**Stop reporting on box…**, while it is reachable and its phones are loaded – sends that code through the dial help (`ui/CallStatusPart.switchMonitor`,
+`ui/CallMonitorSection.kt`); the box carries it out without ringing the phone (tested on a 7530 AX). Either way
+it asks first: starting names what it exposes (see below), stopping that it concerns every app and device in
+the network. The app then tries port 1012 every second, up to 30 s: opened,
+it says *The box reports calls*; closed (while TR-064 still answers), the box' card just says so; else it says what to
+dial by hand. Sending the code is no call: nothing is followed and it is not kept for redial. While a call is being
+set up the button is off. The dialer's note that the monitor is off leads there on a tap. The demo box' monitor
+can be switched the same way.
+
+**Settings › Live call status** has the app's own switch, **Show call status after dialling** (on by default,
+*Ringing, connected, duration, ended*), and below it, as things outside the app, **On your FRITZ!Boxes**: a
+card per box – a router with a mark (checked, struck through, or a question mark), its name with *in use* or
+*not reachable* at the end of that line, and below whether it reports its calls (*Reports calls*, *Doesn't report
+calls*, *Reports calls – not shown in Pickelhaube*, *Last seen reporting calls*, …) – asked when the settings open, for the boxes
+reachable from there, and with the reload button beside the heading. Only the box in use can be changed; the
+other cards have no button and say why. The cards stay with the app's switch off, as the boxes keep reporting
+regardless; the app does not stop that by itself, as other tools may rely on it.
+Mind that the call monitor needs no login and is not encrypted:
 once it is on, any device in the home network can follow the box' calls, numbers included. It is
 reachable in the home network and usually through a VPN, not through MyFRITZ.
 

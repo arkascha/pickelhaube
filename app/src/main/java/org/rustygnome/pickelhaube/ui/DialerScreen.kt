@@ -158,6 +158,8 @@ fun DialerScreen(
     onCheckLines: () -> Unit,
     /** Places the call from another own number of the box (long press on the green button). */
     onDialFrom: (OwnNumber) -> Unit,
+    /** The note that the call monitor is off was tapped: to where it is switched on. */
+    onMonitorOff: () -> Unit,
     onSuggestion: (Suggestion) -> Unit,
     /** Pulled down: read everything the tab shows from the box anew. */
     onPullRefresh: () -> Unit,
@@ -489,6 +491,7 @@ fun DialerScreen(
                             },
                             mobileInstead,
                             { explainNoBox = true },
+                            onMonitorOff,
                         )
                     }
                 }

@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import android.util.Log
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -78,7 +80,7 @@ class AccessibilityTest : FlowTest() {
 
         compose.onNode(labelled(text(R.string.settings))).performClick()
         check("settings")
-        compose.onNodeWithText(DEMO_BOX).performClick()
+        compose.onNode(hasText(DEMO_BOX) and hasClickAction()).performClick()
         check("connection")
         compose.onNode(labelled(text(R.string.back))).performClick()
         compose.onNode(labelled(text(R.string.back))).performClick()

@@ -55,7 +55,7 @@ DAS BRAUCHST DU
 • Eine FRITZ!Box mit angeschlossenem Telefon
 • In der FRITZ!Box eingeschaltet: „Zugriff für Anwendungen zulassen“ (Heimnetz › Netzwerk › Netzwerkeinstellungen) und „Wählhilfe verwenden“ (Telefonie › Anrufe › Wählhilfe)
 • Einen FRITZ!Box-Benutzer mit der Berechtigung für Telefonie
-• Für den Gesprächsstatus: den Anrufmonitor, einmal eingeschaltet mit #96*5* an einem angeschlossenen Telefon
+• Für den Gesprächsstatus: den Anrufmonitor, einmal eingeschaltet in den Einstellungen der App (oder mit #96*5* an einem angeschlossenen Telefon)
 • Den Rest zeigt dir beim ersten Start die Willkommens-Tour – und eine Demo-Box lässt dich die App ohne FRITZ!Box ausprobieren
 
 Pickelhaube ist ein unabhängiges Projekt und steht in keiner Verbindung zur FRITZ! GmbH (vormals AVM). FRITZ! und FRITZ!Box sind Marken der FRITZ! GmbH; sie nennen hier nur, mit welchen Routern die App funktioniert.

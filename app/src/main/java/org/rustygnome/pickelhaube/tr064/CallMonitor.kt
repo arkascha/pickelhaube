@@ -44,6 +44,10 @@ object CallMonitor {
 
     const val PORT = 1012
 
+    /** The codes that switch the monitor, dialled on a phone of the box – or sent through its dial help. */
+    const val SWITCH_ON_CODE = "#96*5*"
+    const val SWITCH_OFF_CODE = "#96*4*"
+
     private const val CONNECT_TIMEOUT_MILLIS = 2_000
 
     /**
@@ -72,8 +76,18 @@ object CallMonitor {
     }
 
     /** Whether the box at [host] accepts call monitor connections (connects and closes right away). */
-    suspend fun isAvailable(host: String): Boolean = DemoBox.isDemo(host) || withContext(Dispatchers.IO) {
-        runCatching { Socket().use { it.connect(InetSocketAddress(host, PORT), CONNECT_TIMEOUT_MILLIS) } }.isSuccess
+    suspend fun isAvailable(host: String): Boolean =
+        if (DemoBox.isDemo(host)) DemoBox.monitorOn else accepts(host, PORT)
+
+    /**
+     * Whether the box at [host] is there and its monitor off: it refuses the monitor's port but accepts
+     * [boxPort] (TR-064) – a refused connection alone could just mean that the box is out of reach.
+     */
+    suspend fun isOff(host: String, boxPort: Int): Boolean =
+        if (DemoBox.isDemo(host)) !DemoBox.monitorOn else !accepts(host, PORT) && accepts(host, boxPort)
+
+    private suspend fun accepts(host: String, port: Int): Boolean = withContext(Dispatchers.IO) {
+        runCatching { Socket().use { it.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MILLIS) } }.isSuccess
     }
 
     /**

@@ -246,8 +246,13 @@
   <p>Above the buttons, the dialer shows how the call goes: <em>pick up</em>, <em>calling …</em>, <em>connected</em> with
     a timer, and finally <em>call ended</em> with its duration (or <em>not answered</em> – then <strong>Try again</strong> calls once more). The helmet beside it acts
     the call out – it rings, listens, nods, and waves goodbye.</p>
-  <p>This uses the box's <strong>call monitor</strong>, which is off by default. Switch it on once by dialling
-    <code>#96*5*</code> on a phone connected to the box (<code>#96*4*</code> switches it off).</p>
+  <p>This uses the box's <strong>call monitor</strong>, which is off by default. Set it once under
+    <em>Settings › Live call status</em>: below <em>Show call status after dialling</em>, the app's own switch, each box has a
+    card saying whether it reports calls. On the card of the box in use, <em>Start reporting on box…</em> or <em>Stop
+    reporting on box…</em> changes that – the app asks first and sends the code through the dial help. You can also dial
+    <code>#96*5*</code> on a phone connected to the box (<code>#96*4*</code> stops it). Turning the app's switch off does
+    not change a box. Should the box ring your phone for the code, pick up; if the monitor doesn't follow, the app says
+    what to dial.</p>
   <p class="note warn">The call monitor needs no login and is not encrypted: while it is on, any device in your home network can
     follow the box's calls, numbers included. Without it, Pickelhaube works as well – it just shows <em>pick up</em>.</p>
   <p>Internal calls are not followed yet: it is not known whether the call monitor reports them.</p>

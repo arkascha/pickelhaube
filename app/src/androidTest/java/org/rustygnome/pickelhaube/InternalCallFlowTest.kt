@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -19,7 +21,7 @@ class InternalCallFlowTest : FlowTest() {
     fun phoneOfTheBoxCalled() {
         setUpDemoBox()
         compose.onNode(labelled(text(R.string.settings))).performClick()
-        compose.onNodeWithText(DEMO_BOX).performScrollTo().performClick()
+        compose.onNode(hasText(DEMO_BOX) and hasClickAction()).performScrollTo().performClick()
         val title = text(R.string.connection_internal_calls)
         compose.onNodeWithText(title).performScrollTo()
         switchNextTo(title).performClick()

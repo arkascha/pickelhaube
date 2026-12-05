@@ -10,6 +10,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import org.rustygnome.pickelhaube.R
 import org.rustygnome.pickelhaube.tr064.CallMonitor
 import org.rustygnome.pickelhaube.tr064.FritzInternalPhones
 
@@ -18,6 +20,10 @@ private const val DIAL_ACTIVE_MILLIS = 30_000L
 
 /** How long the box rings the phone for dial help before giving up (a little longer, to be safe). */
 private const val PICK_UP_TIMEOUT_MILLIS = 45_000L
+
+/** How long the box has to open or close its call monitor port after the code, and how often it is tried. */
+private const val SWITCH_TIMEOUT_MILLIS = 30_000L
+private const val SWITCH_POLL_MILLIS = 1_000L
 
 /** How long the end of a call stays shown. */
 private const val CALL_END_SHOWN_MILLIS = 20_000L
@@ -149,6 +155,72 @@ internal class CallStatusPart(private val host: DialerHost) {
             delay(CALL_END_SHOWN_MILLIS)
             state.update { if (it.callProgress == end) it.copy(callProgress = null) else it }
         }
+    }
+
+    /** Waits for the box' monitor port to follow the code sent. */
+    private var switchJob: Job? = null
+
+    /**
+     * Switches the call monitor of the box in use [on] or off: its code through the dial help (the box
+     * carries it out without ringing the phone – verified on a 7530 AX), then its port is watched until
+     * it follows. Not a call: nothing is followed, and the code is not kept for redial.
+     */
+    fun switchMonitor(on: Boolean) {
+        val profile = settings.activeProfile() ?: return
+        val phone = state.value.selectedPhone ?: return
+        if (state.value.dialActive || state.value.monitorSwitch?.phase == MonitorSwitch.Phase.WORKING) return
+        val code = if (on) CallMonitor.SWITCH_ON_CODE else CallMonitor.SWITCH_OFF_CODE
+        val switch = MonitorSwitch(profile.id, profile.name, on, MonitorSwitch.Phase.WORKING)
+        host.runOnBox(uiText(R.string.status_call_monitor_code, code)) { dialer ->
+            state.update { it.copy(monitorSwitch = switch) }
+            try {
+                dialer.ensureDialPhone(phone)
+                dialer.dial(code)
+            } catch (e: Exception) {
+                state.update { it.copy(monitorSwitch = null) }
+                throw e
+            }
+            awaitMonitor(switch, profile.config.host, profile.config.port)
+            uiText(R.string.status_call_monitor_sent)
+        }
+    }
+
+    private fun awaitMonitor(switch: MonitorSwitch, boxHost: String, boxPort: Int) {
+        switchJob?.cancel()
+        switchJob = host.scope.launch {
+            // Long enough to pick up, should a box ring the phone for the code after all.
+            val followed = withTimeoutOrNull(SWITCH_TIMEOUT_MILLIS) {
+                do {
+                    delay(SWITCH_POLL_MILLIS)
+                    val there = if (switch.on) CallMonitor.isAvailable(boxHost) else CallMonitor.isOff(boxHost, boxPort)
+                } while (!there)
+                true
+            } == true
+            if (followed) noteCallMonitor(switch.profileId, switch.on)
+            state.update {
+                it.copy(
+                    monitorSwitch = when {
+                        !followed -> switch.copy(phase = MonitorSwitch.Phase.FAILED)
+                        switch.on -> switch.copy(phase = MonitorSwitch.Phase.DONE)
+                        else -> null
+                    },
+                )
+            }
+        }
+    }
+
+    /** The settings, about to be opened, are to show "Live call status". */
+    fun showSettingsSection() {
+        state.update { it.copy(showCallStatusSettings = true) }
+    }
+
+    fun settingsShown() {
+        state.update { it.copy(showCallStatusSettings = false) }
+    }
+
+    /** The outcome of switching the monitor was read. */
+    fun dismissMonitorSwitch() {
+        state.update { it.copy(monitorSwitch = null) }
     }
 
     private fun noteCallMonitor(profileId: String, available: Boolean) {

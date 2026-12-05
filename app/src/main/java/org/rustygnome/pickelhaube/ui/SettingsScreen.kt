@@ -1,5 +1,10 @@
 package org.rustygnome.pickelhaube.ui
 
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -74,7 +79,7 @@ fun SettingsScreen(
     /** The boxes (ids) that answered the last detection; null before the first one. */
     boxesSeen: Set<String>?,
     /** Whether a box can be asked about its call monitor now (see [boxesToAsk]). */
-    callMonitorsCheckable: Boolean,
+    callMonitorBoxes: Set<String>,
     /** Not even the box in use is reachable: then none counts as in use, all can be chosen. */
     noBoxReachable: Boolean,
     /** A request to the box is running – e.g. trying the one just chosen by hand. */
@@ -105,6 +110,14 @@ fun SettingsScreen(
     checkingCallMonitors: Boolean,
     /** Asks the boxes reachable now whether their call monitor is on. */
     onCheckCallMonitors: () -> Unit,
+    monitorSwitchBox: String?,
+    monitorSwitch: MonitorSwitch?,
+    callUnderway: Boolean,
+    onSwitchCallMonitor: (Boolean) -> Unit,
+    onMonitorSwitchSeen: () -> Unit,
+    /** Opened for "Live call status": scrolled there, once ([onCallStatusShown]). */
+    showCallStatus: Boolean,
+    onCallStatusShown: () -> Unit,
     transferBusy: Boolean,
     pendingImport: SettingsFileInfo?,
     importError: UiText?,
@@ -247,8 +260,17 @@ fun SettingsScreen(
             }
 
             HorizontalDivider()
+            val callStatusSection = remember { BringIntoViewRequester() }
+            LaunchedEffect(showCallStatus) {
+                if (showCallStatus) {
+                    // Once laid out.
+                    withFrameNanos {}
+                    callStatusSection.bringIntoView()
+                    onCallStatusShown()
+                }
+            }
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+                modifier = Modifier.bringIntoViewRequester(callStatusSection).padding(horizontal = 16.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(stringResource(R.string.settings_call_status), style = MaterialTheme.typography.titleSmall)
@@ -256,9 +278,16 @@ fun SettingsScreen(
                     enabled = callStatusEnabled,
                     onChange = onCallStatusChange,
                     profiles = profiles,
+                    activeProfileId = activeProfileId,
+                    reachable = callMonitorBoxes,
                     checking = checkingCallMonitors,
-                    canCheck = callMonitorsCheckable,
                     onCheck = onCheckCallMonitors,
+                    switchable = monitorSwitchBox,
+                    switching = monitorSwitch,
+                    callUnderway = callUnderway,
+                    busy = busy,
+                    onSwitch = onSwitchCallMonitor,
+                    onSwitchSeen = onMonitorSwitchSeen,
                 )
             }
 

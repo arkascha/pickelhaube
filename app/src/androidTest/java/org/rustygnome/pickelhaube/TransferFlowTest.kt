@@ -1,5 +1,7 @@
 package org.rustygnome.pickelhaube
 
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import android.app.Activity
 import android.app.Instrumentation.ActivityResult
 import android.content.Intent
@@ -59,7 +61,7 @@ class TransferFlowTest : FlowTest() {
 
         // The only box deleted: the page for a new one, which offers restoring a backup.
         compose.onNodeWithText(text(R.string.settings_export)).performScrollTo()
-        compose.onNodeWithText(DEMO_BOX).performScrollTo().performClick()
+        compose.onNode(hasText(DEMO_BOX) and hasClickAction()).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.connection_delete_box), substring = true).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.delete)).performClick()
         awaitText(R.string.settings_restore_backup)

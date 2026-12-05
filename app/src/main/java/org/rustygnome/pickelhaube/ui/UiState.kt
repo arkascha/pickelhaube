@@ -97,6 +97,10 @@ data class UiState(
     val callStatusEnabled: Boolean = true,
     /** The settings are asking the boxes whether their call monitor is on. */
     val checkingCallMonitors: Boolean = false,
+    /** A box' call monitor being switched from the settings, or how that went; null: none. */
+    val monitorSwitch: MonitorSwitch? = null,
+    /** The settings open at "Live call status": the dialer's note about the monitor being off was tapped. */
+    val showCallStatusSettings: Boolean = false,
     /** Connection in use – or, while the connection page is open, the one being edited. */
     val config: FritzConfig = FritzConfig(),
     /** All configured FritzBoxes; [activeProfileId] is the one in use. */
@@ -370,6 +374,10 @@ val UiState.noKnownBoxFound: Boolean
 /** The boxes that can be asked something now: those found here, and the demo box while in use (it is never "found"). */
 val UiState.boxesToAsk: Set<String>
     get() = boxesSeen.orEmpty() + listOfNotNull(activeProfile?.takeIf { it.isDemo && activeBoxSeen == true }?.id)
+
+/** The box whose call monitor can be switched from here: the one in use, found, with a phone for dial help. */
+val UiState.monitorSwitchBox: String?
+    get() = activeProfile?.id?.takeIf { it in boxesToAsk && selectedPhone != null }
 
 /**
  * Not even the box in use answered at its configured host: nothing is loaded from it on its own

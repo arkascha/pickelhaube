@@ -16,6 +16,7 @@ import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -431,8 +432,14 @@ object DemoBox {
     private var call: Job? = null
     private var nextConnection = 0
 
-    /** What the box' call monitor reports (see [CallMonitor.events]): always on. */
+    /** Whether the call monitor is on: it is, until switched off by its code. */
+    @Volatile
+    var monitorOn = true
+        private set
+
+    /** What the box' call monitor reports (see [CallMonitor.events]), while on. */
     fun monitorEvents(onListening: () -> Unit): Flow<CallEvent> = flow {
+        if (!monitorOn) throw IOException("Call monitor off")
         onListening()
         emitAll(monitor)
     }
@@ -442,6 +449,11 @@ object DemoBox {
      * answers and, after a short talk, hangs up – as reported on the call monitor.
      */
     private fun placeCall(dialled: String) {
+        // The codes that switch the call monitor: carried out, nothing rings.
+        if (dialled == CallMonitor.SWITCH_ON_CODE || dialled == CallMonitor.SWITCH_OFF_CODE) {
+            monitorOn = dialled == CallMonitor.SWITCH_ON_CODE
+            return
+        }
         call?.cancel()
         // The codes in front, as the box takes them: number withheld (*31#), over which own number (*12x#).
         val codes = CODES.find(dialled)?.value.orEmpty()

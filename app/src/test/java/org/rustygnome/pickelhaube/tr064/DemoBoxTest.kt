@@ -17,6 +17,14 @@ class DemoBoxTest {
     }
 
     @Test
+    fun `switches its call monitor by the codes`() {
+        dialer.dial(CallMonitor.SWITCH_OFF_CODE)
+        assertFalse(DemoBox.monitorOn)
+        dialer.dial(CallMonitor.SWITCH_ON_CODE)
+        assertTrue(DemoBox.monitorOn)
+    }
+
+    @Test
     fun `refuses wrong credentials`() {
         val result = runCatching { FritzDialer(config.copy(password = "wrong")).listPhones() }
         assertTrue(result.exceptionOrNull() is AuthenticationException)

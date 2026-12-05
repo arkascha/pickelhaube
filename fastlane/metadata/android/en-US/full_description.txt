@@ -55,7 +55,7 @@ WHAT YOU NEED
 • A FRITZ!Box with a telephone connected to it
 • In the FRITZ!Box: "Allow access for applications" (Home Network › Network › Network Settings) and "Use dial help" (Telephony › Calls › Dial Help) switched on
 • A FRITZ!Box user with the permission for telephony
-• For the live call status: the call monitor of the box, switched on once by dialling #96*5* on a connected phone
+• For the live call status: the call monitor of the box, switched on once in the app’s settings (or by dialling #96*5* on a connected phone)
 • The rest is shown by the welcome tour on first start, step by step – and a demo box lets you try the app without a FRITZ!Box
 
 Pickelhaube is an independent project and is not affiliated with FRITZ! GmbH (formerly AVM). FRITZ! and FRITZ!Box are trademarks of FRITZ! GmbH; they only name the routers the app works with.

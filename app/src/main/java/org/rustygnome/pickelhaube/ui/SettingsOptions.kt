@@ -4,21 +4,17 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.Color
 import org.rustygnome.pickelhaube.ui.theme.TextRoles
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import org.rustygnome.pickelhaube.R
-import org.rustygnome.pickelhaube.data.BoxProfile
 import org.rustygnome.pickelhaube.data.DeviceCallLog
 import org.rustygnome.pickelhaube.data.DeviceContacts
 import org.rustygnome.pickelhaube.tile.PickelhaubeTile
@@ -46,54 +41,6 @@ import org.rustygnome.pickelhaube.tile.TileAddResult
 import org.rustygnome.pickelhaube.tile.canRequestAddTile
 import org.rustygnome.pickelhaube.tile.isTileAdded
 import org.rustygnome.pickelhaube.tile.requestAddTile
-
-/**
- * Switch for following the calls on the box' call monitor and, while on, whether each box has its
- * monitor on – asked when the settings open (the boxes reachable from here), and again on request,
- * e.g. right after switching it on at the box.
- */
-@Composable
-internal fun CallStatusSetting(
-    enabled: Boolean,
-    onChange: (Boolean) -> Unit,
-    profiles: List<BoxProfile>,
-    checking: Boolean,
-    canCheck: Boolean,
-    onCheck: () -> Unit,
-) {
-    LaunchedEffect(Unit) { if (enabled) onCheck() }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        OptionTitle(
-            stringResource(R.string.settings_call_status_switch),
-            listOf(stringResource(R.string.settings_call_status_hint), stringResource(R.string.settings_call_status_privacy)),
-            Modifier.weight(1f),
-        )
-        Switch(checked = enabled, onCheckedChange = onChange, modifier = Modifier.labelled(stringResource(R.string.settings_call_status_switch)))
-    }
-    if (!enabled) return
-    profiles.forEach { profile ->
-        Text(
-            when (profile.callMonitor) {
-                true -> stringResource(R.string.settings_call_monitor_on, profile.name)
-                false -> stringResource(R.string.settings_call_monitor_off, profile.name)
-                null -> stringResource(R.string.settings_call_monitor_unknown, profile.name)
-            },
-            style = TextRoles.finding,
-            color = if (profile.callMonitor == false) MaterialTheme.colorScheme.error else Color.Unspecified,
-        )
-    }
-    if (canCheck) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = onCheck, enabled = !checking) {
-                Text(stringResource(R.string.settings_call_monitor_check))
-            }
-            if (checking) {
-                Spacer(Modifier.width(12.dp))
-                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            }
-        }
-    }
-}
 
 /**
  * The quick settings tiles: each one already there is shown as such; for the others, from Android 13

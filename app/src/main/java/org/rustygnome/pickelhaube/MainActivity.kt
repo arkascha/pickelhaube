@@ -33,6 +33,7 @@ import androidx.activity.compose.BackHandler
 import org.rustygnome.pickelhaube.ui.phoneNumberFormat
 import org.rustygnome.pickelhaube.ui.LocalNumberDisplay
 import org.rustygnome.pickelhaube.ui.LocalDialingCodes
+import org.rustygnome.pickelhaube.ui.monitorSwitchBox
 import org.rustygnome.pickelhaube.ui.LocalNoBoxReachable
 import org.rustygnome.pickelhaube.ui.NumberDisplay
 import androidx.compose.runtime.CompositionLocalProvider
@@ -254,7 +255,7 @@ class MainActivity : ComponentActivity() {
                                     activeProfileId = shown.activeProfileId,
                                     activeIssue = shown.activeBoxIssue,
                                     boxesSeen = shown.boxesSeen,
-                                    callMonitorsCheckable = shown.boxesToAsk.isNotEmpty(),
+                                    callMonitorBoxes = shown.boxesToAsk,
                                     noBoxReachable = shown.noBoxReachable,
                                     busy = shown.busy,
                                     networkNotice = shown.networkNotice,
@@ -279,6 +280,13 @@ class MainActivity : ComponentActivity() {
                                     onCallStatusChange = viewModel.callStatus::setEnabled,
                                     checkingCallMonitors = shown.checkingCallMonitors,
                                     onCheckCallMonitors = viewModel.callStatus::checkMonitors,
+                                    monitorSwitchBox = shown.monitorSwitchBox,
+                                    monitorSwitch = shown.monitorSwitch,
+                                    callUnderway = shown.dialActive,
+                                    onSwitchCallMonitor = viewModel.callStatus::switchMonitor,
+                                    onMonitorSwitchSeen = viewModel.callStatus::dismissMonitorSwitch,
+                                    showCallStatus = shown.showCallStatusSettings,
+                                    onCallStatusShown = viewModel.callStatus::settingsShown,
                                     transferBusy = shown.transferBusy,
                                     pendingImport = shown.pendingImport,
                                     importError = shown.importError,
@@ -483,6 +491,10 @@ class MainActivity : ComponentActivity() {
                                     onOpenDeflections = viewModel.deflections::open,
                                     onCheckLines = viewModel.calls::checkLines,
                                     onDialFrom = { viewModel.dial(from = it) },
+                                    onMonitorOff = {
+                                        viewModel.callStatus.showSettingsSection()
+                                        viewModel.openSettings()
+                                    },
                                     onSuggestion = viewModel.numberInput::takeSuggestion,
                                     onPullRefresh = if (onList) viewModel.picker::reload else viewModel::refresh,
                                 )

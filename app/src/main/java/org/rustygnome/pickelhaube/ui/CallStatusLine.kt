@@ -71,6 +71,8 @@ internal fun CallStatusLine(
     mobileInstead: Boolean = false,
     /** That note was tapped: why no box answers, and what helps. */
     onExplainNoBox: () -> Unit = {},
+    /** The note that the call monitor is off was tapped. */
+    onMonitorOff: () -> Unit = {},
 ) {
     // Numbers grouped as they are written, as in the number field.
     val show = LocalNumberDisplay.current
@@ -191,7 +193,11 @@ internal fun CallStatusLine(
             is CallProgress.Connected -> stringResource(R.string.call_connected, show(progress.number), "").trimEnd(' ', '·')
             else -> text
         } + (hint?.let { "\n$it" } ?: "")
-        CallStatusText(text, hint, progress, extension, spoken, Modifier.weight(1f))
+        val monitorOff = progress is CallProgress.PickUp && progress.monitorOff
+        CallStatusText(
+            text, hint, progress, extension, spoken,
+            Modifier.weight(1f).then(if (monitorOff) Modifier.clickable(role = Role.Button, onClick = onMonitorOff) else Modifier),
+        )
         // "Hang up on the device itself": why, in the guide's answer.
         if (progress is CallProgress.Connected && extension == null) {
             val uriHandler = LocalUriHandler.current
