@@ -24,7 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -197,20 +197,6 @@ fun PhonebookTab(
         contactsAllowed = granted
         onDeviceContactsAnswer(if (granted) DeviceContactsAnswer.ALLOWED else DeviceContactsAnswer.NOT_NOW)
     }
-    if (askForDeviceContacts) {
-        DeviceContactsQuestion(
-            onAllow = {
-                if (DeviceContacts.hasPermission(context)) {
-                    contactsAllowed = true
-                    onDeviceContactsAnswer(DeviceContactsAnswer.ALLOWED)
-                } else {
-                    permissionLauncher.launch(Manifest.permission.READ_CONTACTS)
-                }
-            },
-            onNotNow = { onDeviceContactsAnswer(DeviceContactsAnswer.NOT_NOW) },
-            onNever = { onDeviceContactsAnswer(DeviceContactsAnswer.NEVER) },
-        )
-    }
     val useDeviceContacts = deviceContactsEnabled && contactsAllowed
     LaunchedEffect(useDeviceContacts) {
         if (useDeviceContacts) onDeviceContactsAllowed()
@@ -257,6 +243,22 @@ fun PhonebookTab(
 
         if (assigningSpeedDial != null) {
             AssigningCard(assigningSpeedDial, onCancel = onCancelAssigning)
+        }
+
+        // Whether to include the phone's contacts: asked above the list, which stays usable meanwhile.
+        if (askForDeviceContacts) {
+            DeviceContactsQuestion(
+                onAllow = {
+                    if (DeviceContacts.hasPermission(context)) {
+                        contactsAllowed = true
+                        onDeviceContactsAnswer(DeviceContactsAnswer.ALLOWED)
+                    } else {
+                        permissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+                    }
+                },
+                onNotNow = { onDeviceContactsAnswer(DeviceContactsAnswer.NOT_NOW) },
+                onNever = { onDeviceContactsAnswer(DeviceContactsAnswer.NEVER) },
+            )
         }
 
         // Feature is on, but the permission was revoked in Android meanwhile.
@@ -406,24 +408,41 @@ private fun PhonebookChoice(books: List<Phonebook>, shown: String?, onChoose: (S
     }
 }
 
-/** Asks whether to include the phone's own contacts, with a way to stop asking for good. */
+/**
+ * Asks whether to include the phone's own contacts, with a way to stop asking for good: a card above
+ * the list rather than a dialog, so the box' phone books can be looked at before answering.
+ */
 @Composable
 private fun DeviceContactsQuestion(onAllow: () -> Unit, onNotNow: () -> Unit, onNever: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onNotNow,
-        icon = { Icon(ContactsIcon, contentDescription = null) },
-        title = { Text(stringResource(R.string.device_contacts_question_title)) },
-        text = {
-            Text(stringResource(R.string.device_contacts_question_text))
-        },
-        confirmButton = { TextButton(onClick = onAllow) { Text(stringResource(R.string.allow)) } },
-        dismissButton = {
-            Row {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 8.dp)) {
+                Icon(ContactsIcon, contentDescription = null, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    stringResource(R.string.device_contacts_question_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.device_contacts_question_text),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(end = 8.dp),
+            )
+            // Wrapping onto two rows where the three answers do not fit side by side (long languages, large text).
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onNever) { Text(stringResource(R.string.dont_ask_again)) }
                 TextButton(onClick = onNotNow) { Text(stringResource(R.string.not_now)) }
+                TextButton(onClick = onAllow) { Text(stringResource(R.string.allow)) }
             }
-        },
-    )
+        }
+    }
 }
 
 /** Shown when "this phone's contacts" is switched on but Android no longer allows access. */

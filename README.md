@@ -364,7 +364,7 @@ Whether a box' phone books are used is set per FRITZ!Box, on its connection page
 
 Optionally, the contacts stored on the phone itself appear as an additional book **This phone**
 (all Android accounts, e.g. Google or CardDAV via DAVx⁵). This is off by default. When the **Phone books**
-tab is shown, Pickelhaube asks whether to include them: **Allow** (Android then asks for the
+tab is shown, a card above the list asks whether to include them: **Allow** (Android then asks for the
 contacts permission, `READ_CONTACTS`, used for nothing else), **Not now** (asks again the next time
 the phone books are opened) or **Don't ask again**. It can always be switched in
 **Settings › Phone's contacts and calls › Include this phone's contacts**; switching it off there also stops the
