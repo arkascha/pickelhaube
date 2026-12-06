@@ -264,6 +264,8 @@ fun RecentsTab(
                 val copy = stringResource(R.string.number_copy)
                 // Not while a number is picked (for a widget, a speed dial): nothing is called then.
                 val viaMobile = rememberMobileNetworkCall()?.takeIf { onCall != null }
+                // First, as in the green button's menu: dial, dial hiding the own number, dial from one of the box' numbers.
+                val dialActions = rememberDialActions(callable = onCall != null)
                 val toHome = stringResource(R.string.number_to_home).takeIf { remember { LauncherShortcuts.canPin(context) } }
                 val makeSpeedDial = stringResource(R.string.speed_dial_make)
                 val makeBoxSpeedDial = stringResource(R.string.speed_dial_make_box)
@@ -285,7 +287,7 @@ fun RecentsTab(
                             stickyHeader(key = day.toString()) { DayHeader(times.day(day, today)) }
                             items(dayCalls) { call ->
                                 val contact = PhonebookContact(call.name ?: call.number, listOf(PhonebookNumber(call.number, "other")), "")
-                                val actions = listOfNotNull(
+                                val actions = dialActions?.invoke(call.number).orEmpty() + listOfNotNull(
                                     viaMobile?.action(call.number),
                                     NumberAction(copy) { copyNumber(context, call.number) },
                                     toHome?.let { NumberAction(it) { LauncherShortcuts.pinCall(context, call.number, call.name) } },

@@ -281,6 +281,15 @@ class DialerViewModel(application: Application) : AndroidViewModel(application) 
         dialNow()
     }
 
+    /**
+     * A long-pressed number's "Dial, but hide my number" or "Dial from …" in the picker: like [callFromPicker],
+     * [withhold] and [from] as for the green button (see [dial]).
+     */
+    fun callFromPicker(number: String, withhold: Boolean, from: OwnNumber?) {
+        picker.pickNumber(number)
+        if (_state.value.busy) boxActions.runWhenIdle("dial") { dial(withhold, from) } else dial(withhold, from)
+    }
+
     /** The call button of a speed dial in the picker: like [callFromPicker], the field saying which speed dial it is. */
     fun callSpeedDialFromPicker(speedDial: SpeedDial) {
         numberInput.useSpeedDial(speedDial)

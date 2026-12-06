@@ -399,7 +399,10 @@ is followed. In "View linked contacts" the account's part of a contact shows as 
 
 ### Taking over and handing over contacts
 
-A long press on a number – in **Phone books** or in **Recent** – opens a menu:
+A long press on a number – in **Phone books**, in **Recent** or on a speed dial – opens a menu. Its first line names
+whose number it is (the name and the number, or the number alone). Then, while a box is reachable and the number can
+be called from there, come the green button's entries: *Dial*, *Dial, but hide my number*, *Dial from <number>*
+(with several internet numbers), and *Call via mobile network*; further:
 
 - **Copy number**: the number, as stored, to the clipboard – to paste it into a message or an email
   (also in the menu of a speed dial). From Android 13 on the system confirms it, before a short note does.

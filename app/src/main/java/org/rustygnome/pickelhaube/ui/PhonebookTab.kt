@@ -304,6 +304,8 @@ fun PhonebookTab(
                         val copyLabel = stringResource(R.string.number_copy)
                         // Not while a number is picked (for a widget, a speed dial): nothing is called then.
                         val viaMobile = rememberMobileNetworkCall()?.takeIf { onCall != null }
+                        // First, as in the green button's menu: dial, dial hiding the own number, dial from one of the box' numbers.
+                        val dialActions = rememberDialActions(callable = onCall != null)
                         val toHome = stringResource(R.string.number_to_home).takeIf { remember { LauncherShortcuts.canPin(context) } }
                         val deleteCopyLabel = stringResource(R.string.copy_delete)
                         val copy = onlineCopies.firstOrNull { it.entry.bookId == contact.bookId && it.entry.uid == contact.uid }
@@ -324,7 +326,7 @@ fun PhonebookTab(
                                 }
                             },
                             actions = { number ->
-                                listOfNotNull(
+                                dialActions?.invoke(number.number).orEmpty() + listOfNotNull(
                                     viaMobile?.action(number.number),
                                     NumberAction(copyLabel) { copyNumber(context, number.number) },
                                     toHome?.let { NumberAction(it) { LauncherShortcuts.pinCall(context, number.number, contact.name) } },

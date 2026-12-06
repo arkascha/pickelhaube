@@ -59,7 +59,10 @@ import org.rustygnome.pickelhaube.ui.ViewCertificateDialog
 import org.rustygnome.pickelhaube.ui.activeBoxIssue
 import org.rustygnome.pickelhaube.ui.activeProfile
 import org.rustygnome.pickelhaube.ui.noBoxReachable
+import org.rustygnome.pickelhaube.ui.DialOptions
+import org.rustygnome.pickelhaube.ui.dialFromNumbers
 import org.rustygnome.pickelhaube.ui.DialerViewModel
+import org.rustygnome.pickelhaube.ui.LocalDialOptions
 import org.rustygnome.pickelhaube.ui.ErrorDialog
 import org.rustygnome.pickelhaube.ui.DeflectionsScreen
 import org.rustygnome.pickelhaube.ui.LanguageScreen
@@ -338,105 +341,112 @@ class MainActivity : ComponentActivity() {
                                 // What is typed into the number field filters the list shown; picking for a widget there is
                                 // no number field – the phone books then have a search of their own.
                                 val listFilter = if (shown.addingToWidget) null else shown.listFilter
+                                // A long-pressed number's other ways to dial, as the green button's menu has them – only
+                                // when its call button dials through a box.
+                                val dialOptions = callFromPicker?.takeIf { !shown.noBoxReachable }?.let {
+                                    DialOptions(shown.dialFromNumbers) { number, withhold, from -> viewModel.callFromPicker(number, withhold, from) }
+                                }
                                 val lists: @Composable (PickerTab) -> Unit = { tab ->
                                     // Each list its own: two are shown at once while sliding from one to the other.
                                     pickerStates.SaveableStateProvider("picker-$session-${tab.name}") {
-                                        when (tab) {
-                                            PickerTab.RECENT -> {
-                                                RecentsTab(
-                                                    filter = listFilter.orEmpty(),
-                                                    boxCalls = shown.boxCalls,
-                                                    boxCallsLoaded = shown.boxCallsLoaded,
-                                                    newSince = shown.newCallsSince,
-                                                    missedOnly = shown.recentsMissedOnly,
-                                                    onMissedOnlyChange = viewModel.picker::setRecentsMissedOnly,
-                                                    boxName = shown.activeProfile?.name,
-                                                    dialingCodes = shown.activeProfile?.dialingCodes,
-                                                    ownNumbers = shown.ownNumbers,
-                                                    contacts = remember(shown.phonebooks, routerBooksEnabled, shown.deviceContacts, shown.deviceContactsEnabled) {
-                                                        val books = (if (routerBooksEnabled) shown.phonebooks else emptyList()) +
-                                                            listOfNotNull(shown.deviceContacts?.takeIf { shown.deviceContactsEnabled })
-                                                        books.flatMap { it.contacts }
-                                                    },
-                                                    boxCallsEnabled = shown.activeProfile?.callListEnabled ?: true,
-                                                    phoneCalls = shown.phoneCalls,
-                                                    callLogEnabled = shown.callLogEnabled,
-                                                    callLogProblem = shown.callLogProblem,
-                                                    busy = shown.busy,
-                                                    onPick = viewModel.picker::pickNumber,
-                                                    onCall = callFromPicker,
-                                                    callEnabled = !shown.noBoxReachable,
-                                                    boxBooks = boxBooks,
-                                                    onHandOver = viewModel.picker::handOverToBox,
-                                                    phoneSpeedDials = shown.phoneSpeedDials.takeIf { shown.phoneSpeedDialsEnabled },
-                                                    onSetSpeedDial = viewModel.speedDials::setPhone,
-                                                    boxSpeedDials = editableBoxSpeedDials,
-                                                    onSetBoxSpeedDial = viewModel.speedDials::setBox,
-                                                    onReloadCallLog = viewModel.calls::loadPhoneCalls,
-                                                    onDisableCallLog = viewModel.calls::disablePhoneCalls,
-                                                )
-                                            }
-                                            PickerTab.PHONEBOOKS -> {
-                                                PhonebookTab(
-                                                    filter = listFilter,
-                                                    // Possibly read only for the box' speed dials: then not shown here.
-                                                    routerBooks = if (routerBooksEnabled) shown.phonebooks else emptyList(),
-                                                    routerBooksEnabled = routerBooksEnabled,
-                                                    deviceContacts = shown.deviceContacts,
-                                                    deviceContactsEnabled = shown.deviceContactsEnabled,
-                                                    dialingCodes = shown.activeProfile?.dialingCodes,
-                                                    loaded = shown.phonebooksLoaded,
-                                                    busy = shown.busy,
-                                                    onPick = viewModel.picker::pickContactNumber,
-                                                    onCall = callFromPicker?.let { call -> { _: String, number: String -> call(number) } },
-                                                    callEnabled = !shown.noBoxReachable,
-                                                    phoneSpeedDials = shown.phoneSpeedDials.takeIf { shown.phoneSpeedDialsEnabled },
-                                                    onSetSpeedDial = viewModel.speedDials::setPhone,
-                                                    assigningSpeedDial = shown.assigningSpeedDial,
-                                                    boxSpeedDials = editableBoxSpeedDials,
-                                                    onSetBoxSpeedDial = viewModel.speedDials::setBox,
-                                                    onlineCopies = onlineCopies,
-                                                    onDeleteCopy = viewModel.speedDials::deleteOnlineCopy,
-                                                    onCancelAssigning = viewModel.speedDials::cancelAssigning,
-                                                    boxBooks = boxBooks,
-                                                    boxName = shown.activeProfile?.name,
-                                                    onHandOver = viewModel.picker::handOverToBox,
-                                                    onDeviceContactsAllowed = viewModel.picker::loadDeviceContacts,
-                                                    onDisableDeviceContacts = { viewModel.picker.setDeviceContactsEnabled(false) },
-                                                    askForDeviceContacts = shown.askForDeviceContacts,
-                                                    onDeviceContactsAnswer = viewModel.picker::answerDeviceContactsQuestion,
-                                                )
-                                            }
-                                            PickerTab.SPEED_DIALS -> {
-                                                SpeedDialTab(
-                                                    filter = listFilter.orEmpty(),
-                                                    phoneSpeedDials = shown.phoneSpeedDials.takeIf { shown.phoneSpeedDialsEnabled },
-                                                    boxSpeedDials = boxSpeedDials.takeIf { boxSpeedDialsEnabled },
-                                                    boxName = shown.activeProfile?.name,
-                                                    boxLoaded = shown.phonebooksLoaded,
-                                                    busy = shown.busy,
-                                                    onPick = { if (shown.addingToWidget) viewModel.widget.add(it.name, it.number) else viewModel.numberInput.useSpeedDial(it) },
-                                                    onCall = callFromPicker?.let { { speedDial: SpeedDial -> viewModel.callSpeedDialFromPicker(speedDial) } },
-                                                    callEnabled = !shown.noBoxReachable,
-                                                    onAssign = viewModel.speedDials::startAssigning,
-                                                    onRemove = viewModel.speedDials::removePhone,
-                                                    boxEditable = editableBoxSpeedDials != null,
-                                                    onAssignBox = viewModel.speedDials::startAssigningBox,
-                                                    onRemoveBox = viewModel.speedDials::removeBox,
-                                                    onlineCopies = onlineCopies,
-                                                    onDeleteCopy = viewModel.speedDials::deleteOnlineCopy,
-                                                )
-                                            }
-                                            PickerTab.INTERNAL -> {
-                                                InternalPhonesTab(
-                                                    filter = listFilter.orEmpty(),
-                                                    phones = shown.internalPhones,
-                                                    busy = shown.busy,
-                                                    onPick = viewModel.numberInput::pickInternalPhone,
-                                                    onCall = callFromPicker?.let { { number: String, name: String -> viewModel.callInternalFromPicker(number, name) } },
-                                                    callEnabled = !shown.noBoxReachable,
-                                                    ringPhone = shown.selectedPhone,
-                                                )
+                                        CompositionLocalProvider(LocalDialOptions provides dialOptions) {
+                                            when (tab) {
+                                                PickerTab.RECENT -> {
+                                                    RecentsTab(
+                                                        filter = listFilter.orEmpty(),
+                                                        boxCalls = shown.boxCalls,
+                                                        boxCallsLoaded = shown.boxCallsLoaded,
+                                                        newSince = shown.newCallsSince,
+                                                        missedOnly = shown.recentsMissedOnly,
+                                                        onMissedOnlyChange = viewModel.picker::setRecentsMissedOnly,
+                                                        boxName = shown.activeProfile?.name,
+                                                        dialingCodes = shown.activeProfile?.dialingCodes,
+                                                        ownNumbers = shown.ownNumbers,
+                                                        contacts = remember(shown.phonebooks, routerBooksEnabled, shown.deviceContacts, shown.deviceContactsEnabled) {
+                                                            val books = (if (routerBooksEnabled) shown.phonebooks else emptyList()) +
+                                                                listOfNotNull(shown.deviceContacts?.takeIf { shown.deviceContactsEnabled })
+                                                            books.flatMap { it.contacts }
+                                                        },
+                                                        boxCallsEnabled = shown.activeProfile?.callListEnabled ?: true,
+                                                        phoneCalls = shown.phoneCalls,
+                                                        callLogEnabled = shown.callLogEnabled,
+                                                        callLogProblem = shown.callLogProblem,
+                                                        busy = shown.busy,
+                                                        onPick = viewModel.picker::pickNumber,
+                                                        onCall = callFromPicker,
+                                                        callEnabled = !shown.noBoxReachable,
+                                                        boxBooks = boxBooks,
+                                                        onHandOver = viewModel.picker::handOverToBox,
+                                                        phoneSpeedDials = shown.phoneSpeedDials.takeIf { shown.phoneSpeedDialsEnabled },
+                                                        onSetSpeedDial = viewModel.speedDials::setPhone,
+                                                        boxSpeedDials = editableBoxSpeedDials,
+                                                        onSetBoxSpeedDial = viewModel.speedDials::setBox,
+                                                        onReloadCallLog = viewModel.calls::loadPhoneCalls,
+                                                        onDisableCallLog = viewModel.calls::disablePhoneCalls,
+                                                    )
+                                                }
+                                                PickerTab.PHONEBOOKS -> {
+                                                    PhonebookTab(
+                                                        filter = listFilter,
+                                                        // Possibly read only for the box' speed dials: then not shown here.
+                                                        routerBooks = if (routerBooksEnabled) shown.phonebooks else emptyList(),
+                                                        routerBooksEnabled = routerBooksEnabled,
+                                                        deviceContacts = shown.deviceContacts,
+                                                        deviceContactsEnabled = shown.deviceContactsEnabled,
+                                                        dialingCodes = shown.activeProfile?.dialingCodes,
+                                                        loaded = shown.phonebooksLoaded,
+                                                        busy = shown.busy,
+                                                        onPick = viewModel.picker::pickContactNumber,
+                                                        onCall = callFromPicker?.let { call -> { _: String, number: String -> call(number) } },
+                                                        callEnabled = !shown.noBoxReachable,
+                                                        phoneSpeedDials = shown.phoneSpeedDials.takeIf { shown.phoneSpeedDialsEnabled },
+                                                        onSetSpeedDial = viewModel.speedDials::setPhone,
+                                                        assigningSpeedDial = shown.assigningSpeedDial,
+                                                        boxSpeedDials = editableBoxSpeedDials,
+                                                        onSetBoxSpeedDial = viewModel.speedDials::setBox,
+                                                        onlineCopies = onlineCopies,
+                                                        onDeleteCopy = viewModel.speedDials::deleteOnlineCopy,
+                                                        onCancelAssigning = viewModel.speedDials::cancelAssigning,
+                                                        boxBooks = boxBooks,
+                                                        boxName = shown.activeProfile?.name,
+                                                        onHandOver = viewModel.picker::handOverToBox,
+                                                        onDeviceContactsAllowed = viewModel.picker::loadDeviceContacts,
+                                                        onDisableDeviceContacts = { viewModel.picker.setDeviceContactsEnabled(false) },
+                                                        askForDeviceContacts = shown.askForDeviceContacts,
+                                                        onDeviceContactsAnswer = viewModel.picker::answerDeviceContactsQuestion,
+                                                    )
+                                                }
+                                                PickerTab.SPEED_DIALS -> {
+                                                    SpeedDialTab(
+                                                        filter = listFilter.orEmpty(),
+                                                        phoneSpeedDials = shown.phoneSpeedDials.takeIf { shown.phoneSpeedDialsEnabled },
+                                                        boxSpeedDials = boxSpeedDials.takeIf { boxSpeedDialsEnabled },
+                                                        boxName = shown.activeProfile?.name,
+                                                        boxLoaded = shown.phonebooksLoaded,
+                                                        busy = shown.busy,
+                                                        onPick = { if (shown.addingToWidget) viewModel.widget.add(it.name, it.number) else viewModel.numberInput.useSpeedDial(it) },
+                                                        onCall = callFromPicker?.let { { speedDial: SpeedDial -> viewModel.callSpeedDialFromPicker(speedDial) } },
+                                                        callEnabled = !shown.noBoxReachable,
+                                                        onAssign = viewModel.speedDials::startAssigning,
+                                                        onRemove = viewModel.speedDials::removePhone,
+                                                        boxEditable = editableBoxSpeedDials != null,
+                                                        onAssignBox = viewModel.speedDials::startAssigningBox,
+                                                        onRemoveBox = viewModel.speedDials::removeBox,
+                                                        onlineCopies = onlineCopies,
+                                                        onDeleteCopy = viewModel.speedDials::deleteOnlineCopy,
+                                                    )
+                                                }
+                                                PickerTab.INTERNAL -> {
+                                                    InternalPhonesTab(
+                                                        filter = listFilter.orEmpty(),
+                                                        phones = shown.internalPhones,
+                                                        busy = shown.busy,
+                                                        onPick = viewModel.numberInput::pickInternalPhone,
+                                                        onCall = callFromPicker?.let { { number: String, name: String -> viewModel.callInternalFromPicker(number, name) } },
+                                                        callEnabled = !shown.noBoxReachable,
+                                                        ringPhone = shown.selectedPhone,
+                                                    )
+                                                }
                                             }
                                         }
                                     }

@@ -367,9 +367,17 @@ private fun SlotMenu(
 ) {
     val context = LocalContext.current
     val viaMobile = rememberMobileNetworkCall()?.takeIf { callable }?.action(number)
+    // First, as in the green button's menu: dial, dial hiding the own number, dial from one of the box' numbers.
+    val dialActions = rememberDialActions(callable)?.invoke(number).orEmpty()
     val show = LocalNumberDisplay.current
     AppDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         MenuHeader(title = name.ifBlank { show(number) }, subtitle = show(number).takeIf { name.isNotBlank() })
+        dialActions.forEach {
+            MenuEntry(
+                text = { Text(it.label) },
+                onClick = { onDismiss(); it.onClick() },
+            )
+        }
         viaMobile?.let {
             MenuEntry(
                 text = { Text(it.label) },
