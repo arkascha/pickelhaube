@@ -344,7 +344,7 @@ private fun RecentRow(
     val show = LocalNumberDisplay.current
     var menu by remember { mutableStateOf(false) }
     // With large text, name and number may take a second line rather than being cut off.
-    val large = LocalDensity.current.fontScale > LARGE_FONT_SCALE
+    val large = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
     val lines = if (large) 2 else 1
     Box {
         ListItem(

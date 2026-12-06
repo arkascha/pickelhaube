@@ -490,8 +490,9 @@ private fun ProfileRow(
         supportingContent = presence?.let {
             {
                 Text(
-                    // The demo box' note is longer: it says why it is never chosen on its own.
-                    it, maxLines = if (profile.isDemo) 2 else 1, overflow = TextOverflow.Ellipsis,
+                    // The demo box' note is longer: it says why it is never chosen on its own – whole, however
+                    // large the font. The others in at most two lines (a long host name, a large font).
+                    it, maxLines = if (profile.isDemo) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis,
                     color = if (seen == false && !trying && !profile.isDemo) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary,
                 )
             }
