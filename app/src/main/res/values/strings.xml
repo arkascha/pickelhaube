@@ -28,7 +28,7 @@
     <string name="settings_version" translatable="false">Pickelhaube %1$s (%2$d)</string>
     <string name="settings_build_play">Google Play version</string>
     <string name="settings_build_full">Full version</string>
-    <string name="settings_source_code">Source code on GitHub ›</string>
+    <string name="settings_source_code">Source code on GitHub</string>
     <string name="widget_label">Numbers to dial</string>
     <string name="widget_description">Numbers you choose, one tap away from the dialer</string>
     <string name="widget_empty">No numbers yet – tap to choose them</string>

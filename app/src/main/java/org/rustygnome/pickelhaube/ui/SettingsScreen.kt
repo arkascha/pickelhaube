@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -63,6 +64,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.sp
 import org.rustygnome.pickelhaube.R
 import org.rustygnome.pickelhaube.data.WhatsNew
@@ -442,7 +445,8 @@ private fun AboutSection(onStartWelcomeTour: () -> Unit, onShowWhatsNew: () -> U
     }
     HorizontalDivider()
     // As on the page before: the version, its notes, the guide, the source; the trademarks.
-    Column(Modifier.offset(x = (-16).dp)) { VersionInfo(onShowWhatsNew) }
+    // Across the page's margins, edge to edge like its other rows (each keeps 16 dp inside).
+    Column(Modifier.acrossMargins(16.dp)) { VersionInfo(onShowWhatsNew) }
     Text(stringResource(R.string.trademark_notice), style = TextRoles.hint)
 }
 
@@ -546,7 +550,7 @@ private fun ProfileRow(
 
 /**
  * Which version this is, as the build says – a long press copies it, for reporting a problem – and
- * where its source code is.
+ * what to open from here: what's new, the web page's feedback form, guide and privacy policy, the source code.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -569,33 +573,22 @@ private fun VersionInfo(onShowWhatsNew: () -> Unit) {
             .padding(start = 16.dp, end = 16.dp, top = 16.dp),
     ) {
         Text(version, style = MaterialTheme.typography.bodyMedium)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(if (BuildConfig.CALL_LOG) R.string.settings_build_full else R.string.settings_build_play),
-                style = TextRoles.hint,
-            )
-            Text(" · ", style = TextRoles.hint)
-            WebLink(stringResource(R.string.settings_source_code), WebPages.SOURCE_CODE)
-        }
+        Text(
+            stringResource(if (BuildConfig.CALL_LOG) R.string.settings_build_full else R.string.settings_build_play),
+            style = TextRoles.hint,
+        )
+    }
+    // Then what to open from here, a full row each – easy to hit, each with its chevron.
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
         // The note shown after updating, again – if this version has one.
         if (WhatsNew.latest(BuildConfig.VERSION_CODE) != null) {
-            Text(
-                stringResource(R.string.settings_whats_new),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .clickable(role = Role.Button, onClick = onShowWhatsNew)
-                    .padding(vertical = 6.dp),
-            )
+            LinkRow(stringResource(R.string.settings_whats_new), onShowWhatsNew)
         }
-        // The feedback form on the web page – a line of its own, as three links don't fit in one row.
+        // The web page: the feedback form, help beyond the app's own explanations, the privacy policy.
         WebLink(stringResource(R.string.web_feedback), WebPages.FEEDBACK)
-        // The web page: help beyond the app's own explanations, and the privacy policy.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            WebLink(stringResource(R.string.web_guide), WebPages.GUIDE)
-            Text(" · ", style = TextRoles.hint)
-            WebLink(stringResource(R.string.web_privacy_policy), WebPages.PRIVACY_POLICY)
-        }
+        WebLink(stringResource(R.string.web_guide), WebPages.GUIDE)
+        WebLink(stringResource(R.string.web_privacy_policy), WebPages.PRIVACY_POLICY)
+        WebLink(stringResource(R.string.settings_source_code), WebPages.SOURCE_CODE)
     }
 }
 
@@ -603,12 +596,39 @@ private fun VersionInfo(onShowWhatsNew: () -> Unit) {
 @Composable
 private fun WebLink(text: String, url: String) {
     val uriHandler = LocalUriHandler.current
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .clickable(role = Role.Button) { uriHandler.openUri(url) }
-            .padding(vertical = 6.dp),
+    LinkRow(text) { uriHandler.openUri(url) }
+}
+
+/** Wider by [margin] at either side than the room given: for rows that reach to the page's edges. */
+private fun Modifier.acrossMargins(margin: Dp): Modifier = layout { measurable, constraints ->
+    val extra = (margin * 2).roundToPx()
+    val placeable = measurable.measure(
+        constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra),
     )
+    layout(placeable.width - extra, placeable.height) { placeable.place(-extra / 2, 0) }
+}
+
+/** One thing to open: [text] across the row, a chevron at its end – the whole row (48 dp at least) is the target. */
+@Composable
+private fun LinkRow(text: String, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+        )
+    }
 }

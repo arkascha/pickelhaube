@@ -20,7 +20,7 @@
     <string name="fritzbox">FRITZ!\u2060Box</string>
     <string name="settings_build_play">Google-Play-Version</string>
     <string name="settings_build_full">Vollversion</string>
-    <string name="settings_source_code">Quellcode auf GitHub ›</string>
+    <string name="settings_source_code">Quellcode auf GitHub</string>
     <string name="widget_label">Nummern zum Wählen</string>
     <string name="widget_description">Von dir gewählte Nummern, einen Tipp vom Wählfeld entfernt</string>
     <string name="widget_empty">Noch keine Nummern – zum Auswählen tippen</string>
