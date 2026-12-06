@@ -742,4 +742,8 @@
         <item>Stato della chiamata: se il tuo FRITZ!\u2060Box segnala le chiamate ora si vede – e si cambia – direttamente nelle impostazioni, con un tocco, senza cornetta.</item>
         <item>Le impostazioni stanno in una schermata: ogni parte mostra com’è e apre una pagina propria. Backup e trasferimento elenca i tuoi backup e avvisa se qualcosa è cambiato dall’ultimo.</item>
     </string-array>
+    <string-array name="whats_new_23">
+        <item>Una pressione lunga su un numero degli elenchi dice di chi è e offre ciò che offre il pulsante verde: chiamare nascondendo il tuo numero o da un altro dei tuoi numeri.</item>
+        <item>Rifiniture: i numeri restano su una riga, con testo grande non si taglia nulla, il tastierino resta fermo durante la chiamata – e Aiuto e info ha link facili da toccare.</item>
+    </string-array>
 </resources>

@@ -1,0 +1,4 @@
+• Langes Drücken auf eine Nummer in den Listen nennt, wessen sie ist, und bietet, was der grüne Knopf bietet: mit unterdrückter Nummer wählen oder über eine andere deiner Nummern
+• Nummern bleiben ganz auf einer Zeile, bei großer Schrift wird nichts abgeschnitten, und das Tastenfeld bleibt während des Anrufs ruhig
+• Hilfe und Info: Die Links sind Zeilen, die leicht zu treffen sind
+• Die Kacheln Wahlwiederholung und Rufumleitung haben eigene Symbole

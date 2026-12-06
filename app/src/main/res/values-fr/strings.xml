@@ -742,4 +742,8 @@
         <item>Suivi d’appel : si votre FRITZ!\u2060Box signale ses appels se voit – et se change – désormais directement dans les réglages, d’un appui, sans combiné.</item>
         <item>Les réglages tiennent sur un écran : chaque partie montre son état et ouvre sa propre page. Sauvegarde et transfert liste vos sauvegardes et signale un changement depuis la dernière.</item>
     </string-array>
+    <string-array name="whats_new_23">
+        <item>Un appui long sur un numéro des listes indique à qui il est et propose ce que propose le bouton vert : appeler en masquant votre numéro, ou depuis un autre de vos numéros.</item>
+        <item>Peaufiné : les numéros restent sur une ligne, rien n’est coupé en grands caractères, le clavier ne bouge plus pendant l’appel – et Aide et à propos a des liens faciles à toucher.</item>
+    </string-array>
 </resources>

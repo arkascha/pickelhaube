@@ -28,6 +28,7 @@ object WhatsNew {
         19 to Note("1.14.0", R.array.whats_new_19),
         21 to Note("1.15.0", R.array.whats_new_21),
         22 to Note("1.16.0", R.array.whats_new_22),
+        23 to Note("1.16.1", R.array.whats_new_23),
     )
 
     /** At most this many points at once, when several versions were skipped. */

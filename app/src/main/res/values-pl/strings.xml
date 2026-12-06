@@ -757,4 +757,8 @@
         <item>Stan rozmowy: czy twój FRITZ!\u2060Box zgłasza połączenia, widać – i zmienia się – teraz bezpośrednio w ustawieniach, jednym dotknięciem, bez słuchawki.</item>
         <item>Ustawienia mieszczą się na jednym ekranie: każda część pokazuje swój stan i otwiera własną stronę. Kopia i przeniesienie pokazuje twoje kopie i mówi, gdy coś zmieniło się od ostatniej.</item>
     </string-array>
+    <string-array name="whats_new_23">
+        <item>Długie naciśnięcie numeru na listach mówi, czyj to numer, i oferuje to, co zielony przycisk: zadzwonić z ukrytym numerem albo z innego z twoich numerów.</item>
+        <item>Dopracowane: numery mieszczą się w jednym wierszu, przy dużym tekście nic nie jest ucinane, klawiatura nie skacze podczas rozmowy – a Pomoc i informacje ma łatwe do trafienia linki.</item>
+    </string-array>
 </resources>

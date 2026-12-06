@@ -743,4 +743,8 @@
         <item>Live call status: whether your FRITZ!\u2060Box reports its calls is now shown – and changed – right in the settings, with one tap, no handset needed.</item>
         <item>The settings fit on one screen: each part shows how it stands and opens a page of its own. Back up and transfer lists your backups and says when something changed since the last one.</item>
     </string-array>
+    <string-array name="whats_new_23">
+        <item>A long press on a number in the lists names whose it is and offers what the green button does: dial with your number hidden, or from another of your numbers.</item>
+        <item>Smoothed out: numbers stay on one line, nothing is cut off with large text, the keypad stays still during a call – and Help and about has links that are easy to tap.</item>
+    </string-array>
 </resources>

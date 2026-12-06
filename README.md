@@ -111,7 +111,7 @@ After an update, the app shows once what is new – a few points under the cheer
 dialer, when nothing else is open; not when it was opened for something particular (a shortcut, the
 widget, a link, a shared text), then at the next ordinary start. A new install shows nothing (the
 welcome tour explains everything); an update from a version before this note existed counts as an
-update when a box is set up. **What's new** at the bottom of the settings shows the note again. The
+update when a box is set up. **What's new** under **Settings › Help and about** shows the note again. The
 notes are string arrays `whats_new_<version code>` in all languages, listed in `data/WhatsNew.kt` with
 their version name; a version without one shows nothing, skipped versions are shown together. The title
 names the newest note shown – not the version installed, which may have no note of its own. The version last seen is kept
@@ -364,7 +364,7 @@ Whether a box' phone books are used is set per FRITZ!Box, on its connection page
 
 Optionally, the contacts stored on the phone itself appear as an additional book **This phone**
 (all Android accounts, e.g. Google or CardDAV via DAVx⁵). This is off by default. When the **Phone books**
-tab is shown, a card above the list asks whether to include them: **Allow** (Android then asks for the
+tab is shown, a card as the list's first row (scrolling away with it) asks whether to include them: **Allow** (Android then asks for the
 contacts permission, `READ_CONTACTS`, used for nothing else), **Not now** (asks again the next time
 the phone books are opened) or **Don't ask again**. It can always be switched in
 **Settings › Phone's contacts and calls › Include this phone's contacts**; switching it off there also stops the
@@ -677,8 +677,8 @@ uses *trust on first use* with certificate pinning:
 
 ### Quick settings tiles
 
-Three tiles can be added to the quick settings, all with the Pickelhaube logo – their names say what
-each does. From Android 13 on, **Settings › Quick access**
+Three tiles can be added to the quick settings: **Pickelhaube** with its logo, **Redial** and **Call
+forwarding** with phone symbols of their own; their names say what each does. From Android 13 on, **Settings › Quick access**
 has a button for each, and Android asks whether to add it. A tile already there is listed as such
 instead – Android cannot be asked, so each tile notes when it is added or removed (and when it is shown); otherwise (or if that fails) pull down the
 shade twice, tap the pencil and drag them into your tiles – apps' tiles are usually at the very end:
@@ -772,9 +772,10 @@ picked out and cleaned for dialling (`+49 (0)30 / 123 45-6` becomes `+4930123456
 version numbers are left out. With several numbers in the text (phone, fax, mobile), a dialog asks
 which one (`data/NumberText.kt`).
 
-The bottom of the settings shows the **version** – name and version code, and whether it is the full
-or the Google Play version – with a link to the source code; a long press copies it, e.g. for a bug
-report.
+**Settings › Help and about** shows the **version** – name and version code, and whether it is the full
+or the Google Play version; a long press copies it, e.g. for a bug report. Below it, each a row of its own
+with a chevron: *What's new*, *Send feedback*, *Guide on the web*, *Privacy policy* and *Source code on
+GitHub*.
 
 ## Code map
 

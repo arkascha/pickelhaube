@@ -731,4 +731,8 @@
         <item>Gespreksstatus: of je FRITZ!\u2060Box zijn oproepen meldt, zie – en wijzig – je nu direct in de instellingen, met één tik, zonder handset.</item>
         <item>De instellingen passen op één scherm: elk deel toont hoe het staat en opent een eigen pagina. Back-up en overzetten toont je back-ups en zegt wanneer er sinds de laatste iets veranderd is.</item>
     </string-array>
+    <string-array name="whats_new_23">
+        <item>Lang drukken op een nummer in de lijsten zegt van wie het is en biedt wat de groene knop biedt: bellen met je nummer verborgen, of vanaf een ander nummer van je.</item>
+        <item>Bijgeschaafd: nummers blijven op één regel, met grote tekst wordt niets afgekapt, het toetsenblok blijft stil tijdens een gesprek – en Hulp en info heeft links die makkelijk te raken zijn.</item>
+    </string-array>
 </resources>

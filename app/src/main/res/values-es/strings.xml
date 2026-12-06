@@ -742,4 +742,8 @@
         <item>Estado de la llamada: si tu FRITZ!\u2060Box avisa de sus llamadas ahora se ve – y se cambia – en los ajustes, con un toque, sin auricular.</item>
         <item>Los ajustes caben en una pantalla: cada parte muestra cómo está y abre su propia página. Copia y transferencia lista tus copias y avisa si algo cambió desde la última.</item>
     </string-array>
+    <string-array name="whats_new_23">
+        <item>Una pulsación larga en un número de las listas dice de quién es y ofrece lo mismo que el botón verde: llamar ocultando tu número o desde otro de tus números.</item>
+        <item>Pulido: los números quedan en una línea, con letra grande no se corta nada, el teclado no se mueve durante la llamada – y Ayuda e información tiene enlaces fáciles de tocar.</item>
+    </string-array>
 </resources>

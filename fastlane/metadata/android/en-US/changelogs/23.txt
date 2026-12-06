@@ -1,0 +1,4 @@
+• A long press on a number in the lists names whose it is and offers what the green button does: dial with your number hidden, or from another of your numbers
+• Numbers stay whole on one line, nothing is cut off with large text, and the keypad stays still during a call
+• Help and about: its links are rows that are easy to tap
+• The quick settings tiles Redial and Call forwarding have symbols of their own

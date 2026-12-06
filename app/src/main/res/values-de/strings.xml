@@ -733,4 +733,8 @@
         <item>Gesprächsstatus: Ob deine FRITZ!\u2060Box ihre Anrufe meldet, siehst – und änderst – du jetzt direkt in den Einstellungen, mit einem Tipp, ohne Telefonhörer.</item>
         <item>Die Einstellungen passen auf einen Bildschirm: Jeder Teil zeigt, wie er steht, und öffnet eine eigene Seite. Sichern und übertragen listet deine Sicherungen und sagt, wenn sich seit der letzten etwas geändert hat.</item>
     </string-array>
+    <string-array name="whats_new_23">
+        <item>Langes Drücken auf eine Nummer in den Listen nennt, wessen sie ist, und bietet, was der grüne Knopf bietet: mit unterdrückter Nummer wählen oder über eine andere deiner Nummern.</item>
+        <item>Feinschliff: Nummern bleiben auf einer Zeile, bei großer Schrift wird nichts abgeschnitten, das Tastenfeld bleibt während des Anrufs ruhig – und Hilfe und Info hat Links, die leicht zu treffen sind.</item>
+    </string-array>
 </resources>
