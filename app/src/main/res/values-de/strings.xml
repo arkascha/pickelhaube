@@ -40,7 +40,7 @@
 
     <!-- dialer -->
     <string name="dialer_number_label">Rufnummer</string>
-    <string name="dialer_demo_strip">Demo-Box – erfundene Kontakte, Anrufe erreichen niemanden</string>
+    <string name="dialer_demo_strip">Demo-Box – erfundene Kontakte, keine echten Anrufe</string>
     <string name="dialer_dial">Wählen</string>
     <string name="dialer_redial">Zuletzt gewählte Nummer</string>
     <string name="picker_call">%1$s anrufen</string>

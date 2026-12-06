@@ -95,6 +95,7 @@ import android.content.ClipboardManager
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.background
 import androidx.compose.ui.text.style.TextOverflow
@@ -681,7 +682,8 @@ fun DialerScreen(
 private fun DemoStrip() {
     Text(
         stringResource(R.string.dialer_demo_strip),
-        style = MaterialTheme.typography.labelLarge,
+        // Should it wrap (a large font), into two lines of like length – not one word alone on the second.
+        style = MaterialTheme.typography.labelLarge.copy(lineBreak = LineBreak.Heading),
         color = MaterialTheme.colorScheme.onTertiaryContainer,
         textAlign = TextAlign.Center,
         modifier = Modifier
