@@ -130,7 +130,8 @@ private fun DeflectionRow(
         },
         headlineContent = { Text(calls) },
         supportingContent = {
-            Text("→ ${deflection.toNumber.ifBlank { "–" }} · ${deflectionMode(deflection.mode)}")
+            val show = LocalNumberDisplay.current
+            Text("→ ${deflection.toNumber.ifBlank { null }?.let { unbroken(show(it)) } ?: "–"} · ${deflectionMode(deflection.mode)}")
         },
         trailingContent = {
             Switch(
@@ -147,7 +148,9 @@ private fun DeflectionRow(
 /** Which calls a deflection is about, in the words of the box' own settings. */
 @Composable
 private fun deflectionCalls(deflection: CallDeflection): String {
-    val number = deflection.number.trim()
+    // Grouped as everywhere else, and kept whole in its line.
+    val show = LocalNumberDisplay.current
+    val number = deflection.number.trim().let { if (it.isEmpty()) it else unbroken(show(it)) }
     return when (deflection.type) {
         "fromAll", "toAny" -> stringResource(R.string.deflection_all)
         "fromNumber" -> stringResource(R.string.deflection_from, number)

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.rustygnome.pickelhaube.ui.unbroken
 
 /**
  * The call forwardings of the demo box: switched on and off on their page, the dialer's button saying
@@ -28,7 +29,7 @@ class DeflectionsFlowTest : FlowTest() {
         compose.onNode(labelled(text(if (on) R.string.deflections_on else R.string.deflections_off))).performClick()
         awaitText(R.string.deflections)
         // The three of the demo box, read anew.
-        awaitText(text(R.string.deflection_to, OWN_NUMBER))
+        awaitText(text(R.string.deflection_to, unbroken(shown(OWN_NUMBER))))
         awaitText(R.string.deflection_all)
         awaitText(R.string.deflection_anonymous)
         // Shown from before while read anew – the switches are off until it is done.

@@ -505,6 +505,7 @@ fun DialerScreen(
                         verticalArrangement = Arrangement.spacedBy(24.dp),
                         maxItemsInEachRow = 2,
                     ) {
+                        val show = LocalNumberDisplay.current
                         RoundActionButton(
                             onClick = if (mobileInstead) {
                                 { mobileCall?.call(state.number); Unit }
@@ -517,7 +518,9 @@ fun DialerScreen(
                                 stringResource(R.string.dialer_dial) to onDial,
                                 stringResource(R.string.dialer_dial_hidden) to onDialHidden,
                             ) + state.dialFromNumbers.map { own ->
-                                val label = if (own.name.isBlank()) own.number else "${own.name} (${own.number})"
+                                // Grouped as everywhere else, and kept whole in the menu's line.
+                                val number = unbroken(show(own.number))
+                                val label = if (own.name.isBlank()) number else "${own.name} ($number)"
                                 stringResource(R.string.dialer_dial_from, label) to { onDialFrom(own) }
                             } + listOfNotNull(
                                 // Also with a box at hand – its lines may be down, or the call cheaper that way.
