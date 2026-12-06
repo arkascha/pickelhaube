@@ -645,7 +645,7 @@ private fun ContactRow(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                NumberActionsMenu(expanded = menu, actions = numberActions, onDismiss = { menu = false })
+                NumberActionsMenu(expanded = menu, name = contact.name, number = n.number, actions = numberActions, onDismiss = { menu = false })
             }
         }
     }

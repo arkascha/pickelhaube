@@ -38,10 +38,15 @@ import org.rustygnome.pickelhaube.tr064.PhonebookContact
 /** One entry of the menu a long press on a number opens. */
 data class NumberAction(val label: String, val onClick: () -> Unit)
 
-/** The menu of a long-pressed number; nothing while [expanded] is false. */
+/**
+ * The menu of a long-pressed [number]; nothing while [expanded] is false. Its first line names whose it is
+ * ([name], when known) and the number: the menu opens over the row it is about.
+ */
 @Composable
-fun NumberActionsMenu(expanded: Boolean, actions: List<NumberAction>, onDismiss: () -> Unit) {
+fun NumberActionsMenu(expanded: Boolean, name: String?, number: String, actions: List<NumberAction>, onDismiss: () -> Unit) {
+    val show = LocalNumberDisplay.current
     AppDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        MenuHeader(title = name ?: show(number), subtitle = if (name != null) show(number) else null)
         actions.forEach { action ->
             MenuEntry(
                 text = { Text(action.label) },

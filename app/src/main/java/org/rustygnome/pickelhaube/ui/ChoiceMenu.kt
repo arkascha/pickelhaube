@@ -17,8 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -78,6 +81,31 @@ internal fun AppDropdownMenu(
         modifier = Modifier.choiceMenuScrollHints(scroll),
         content = content,
     )
+}
+
+/**
+ * A menu's first line, saying what it is about: [title] (a name, or the number) and below it [subtitle]
+ * (the number, when the title is a name). Not an entry – nothing happens on a tap; a heading for screen readers.
+ */
+@Composable
+internal fun MenuHeader(title: String, subtitle: String?) {
+    Column(
+        Modifier
+            .padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 8.dp)
+            .semantics(mergeDescendants = true) { heading() },
+    ) {
+        Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        subtitle?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+    HorizontalDivider(Modifier.padding(bottom = 4.dp))
 }
 
 /** An entry's pill inside the menu's edge – tinted while [highlighted] (the current choice). */

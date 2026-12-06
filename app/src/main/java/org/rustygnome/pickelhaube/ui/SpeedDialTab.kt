@@ -343,6 +343,7 @@ private fun BoxSlotRow(
             onChange = onChange,
             onRemove = onRemove,
             onDeleteCopy = onDeleteCopy,
+            name = speedDial.name,
             number = speedDial.number,
             callable = onCall != null,
         )
@@ -357,6 +358,8 @@ private fun SlotMenu(
     onChange: () -> Unit,
     onRemove: () -> Unit,
     onDeleteCopy: (() -> Unit)? = null,
+    /** Whose the speed dial is: named in the menu's first line, above the number. */
+    name: String,
     /** The speed dial's number, offered to be copied. */
     number: String,
     /** Whether it may be called from here – not while a number is picked (for a widget, a speed dial). */
@@ -364,7 +367,9 @@ private fun SlotMenu(
 ) {
     val context = LocalContext.current
     val viaMobile = rememberMobileNetworkCall()?.takeIf { callable }?.action(number)
+    val show = LocalNumberDisplay.current
     AppDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        MenuHeader(title = name.ifBlank { show(number) }, subtitle = show(number).takeIf { name.isNotBlank() })
         viaMobile?.let {
             MenuEntry(
                 text = { Text(it.label) },
@@ -448,6 +453,7 @@ private fun PhoneSlotRow(
                 onDismiss = { menu = false },
                 onChange = onAssign,
                 onRemove = onRemove,
+                name = speedDial.name,
                 number = speedDial.number,
                 callable = onCall != null,
             )

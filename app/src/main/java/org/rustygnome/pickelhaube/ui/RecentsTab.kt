@@ -422,7 +422,7 @@ private fun RecentRow(
                 },
             ),
         )
-        NumberActionsMenu(expanded = menu, actions = actions, onDismiss = { menu = false })
+        NumberActionsMenu(expanded = menu, name = call.name, number = call.number, actions = actions, onDismiss = { menu = false })
     }
 }
 
