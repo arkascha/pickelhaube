@@ -20,7 +20,7 @@
     <string name="fritzbox">FRITZ!\u2060Box</string>
     <string name="settings_build_play">Versione Google Play</string>
     <string name="settings_build_full">Versione completa</string>
-    <string name="settings_source_code">Codice sorgente su GitHub ›</string>
+    <string name="settings_source_code">Codice sorgente su GitHub</string>
     <string name="widget_label">Numeri da chiamare</string>
     <string name="widget_description">I numeri che scegli, a un tocco dal tastierino</string>
     <string name="widget_empty">Ancora nessun numero – tocca per sceglierli</string>
