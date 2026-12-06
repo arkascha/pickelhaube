@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -446,7 +445,7 @@ private fun DeviceContactsQuestion(onAllow: () -> Unit, onNotNow: () -> Unit, on
                 modifier = Modifier.padding(end = 8.dp),
             )
             // Wrapping onto two rows where the three answers do not fit side by side (long languages, large text).
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            CardButtons(Modifier.fillMaxWidth()) {
                 TextButton(onClick = onNever) { Text(stringResource(R.string.dont_ask_again)) }
                 TextButton(onClick = onNotNow) { Text(stringResource(R.string.not_now)) }
                 TextButton(onClick = onAllow) { Text(stringResource(R.string.allow)) }
@@ -471,7 +470,7 @@ private fun ContactsRevokedCard(
                 stringResource(R.string.device_contacts_revoked),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            CardButtons(Modifier.fillMaxWidth()) {
                 TextButton(onClick = onTurnOff) { Text(stringResource(R.string.turn_off)) }
                 TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.app_settings)) }
             }
