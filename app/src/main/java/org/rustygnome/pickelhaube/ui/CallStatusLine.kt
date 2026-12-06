@@ -75,7 +75,9 @@ internal fun CallStatusLine(
     onMonitorOff: () -> Unit = {},
 ) {
     // Numbers grouped as they are written, as in the number field.
-    val show = LocalNumberDisplay.current
+    // Every number here stands in a sentence: kept whole, never split over two lines.
+    val display = LocalNumberDisplay.current
+    val show = { number: String -> unbroken(display(number)) }
     if (progress == null && mobileInstead) {
         MobileInsteadCard(onExplainNoBox)
         return

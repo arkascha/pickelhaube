@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.rustygnome.pickelhaube.ui.unbroken
 
 /** The call buttons in the picker: called right away through the demo box; "back" leads to the list again. */
 @RunWith(AndroidJUnit4::class)
@@ -22,7 +23,7 @@ class CallButtonFlowTest : FlowTest() {
         compose.onNode(labelled(text(R.string.picker_call, NAME))).performClick()
 
         // The dialer, following the call – no green button pressed.
-        awaitText(text(R.string.call_connected, shown(NUMBER), "").trimEnd(), CALL_TIMEOUT_MILLIS)
+        awaitText(text(R.string.call_connected, unbroken(shown(NUMBER)), "").trimEnd(), CALL_TIMEOUT_MILLIS)
 
         // Back: the phone books again, still searched for Felix.
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
@@ -40,7 +41,7 @@ class CallButtonFlowTest : FlowTest() {
         compose.onNode(hasContentDescription(text(R.string.picker_call, ANNA))).performClick()
 
         awaitText(text(R.string.dialer_speed_dial_label, "01", ANNA))
-        awaitText(text(R.string.call_connected, shown(ANNA_MOBILE), "").trimEnd(), CALL_TIMEOUT_MILLIS)
+        awaitText(text(R.string.call_connected, unbroken(shown(ANNA_MOBILE)), "").trimEnd(), CALL_TIMEOUT_MILLIS)
     }
 
     private companion object {

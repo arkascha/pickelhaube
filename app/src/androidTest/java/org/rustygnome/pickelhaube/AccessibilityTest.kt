@@ -13,6 +13,7 @@ import java.util.Locale
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.rustygnome.pickelhaube.ui.unbroken
 
 /**
  * The app's main screens through Google's Accessibility Test Framework – the checks behind the
@@ -86,7 +87,7 @@ class AccessibilityTest : FlowTest() {
         compose.onNode(labelled(text(R.string.back))).performClick()
 
         compose.onNode(labelled(text(R.string.dialer_dial))).performClick()
-        awaitText(text(R.string.call_connected, shown(NUMBER), "").trimEnd())
+        awaitText(text(R.string.call_connected, unbroken(shown(NUMBER)), "").trimEnd())
         check("call")
 
         assertTrue("Accessibility errors:\n" + errors.joinToString("\n"), errors.isEmpty())

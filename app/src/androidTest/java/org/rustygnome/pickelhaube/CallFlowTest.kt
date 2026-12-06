@@ -6,6 +6,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.rustygnome.pickelhaube.ui.unbroken
 
 /** A call through the demo box, followed on its call monitor: it is picked up, answered and hung up. */
 @RunWith(AndroidJUnit4::class)
@@ -22,7 +23,7 @@ class CallFlowTest : FlowTest() {
         compose.onNode(labelled(text(R.string.dialer_dial))).performClick()
 
         // "Connected with <number> · 0:01", then "Call ended · 0:08" – the demo call takes a few seconds.
-        awaitText(text(R.string.call_connected, shown(NUMBER), "").trimEnd())
+        awaitText(text(R.string.call_connected, unbroken(shown(NUMBER)), "").trimEnd())
         // The green button is off for the number of the call under way: it would only ring the phone again.
         compose.onNode(labelled(text(R.string.dialer_dial))).assertIsNotEnabled()
         awaitText(text(R.string.call_ended, "").trimEnd(), CALL_TIMEOUT_MILLIS)

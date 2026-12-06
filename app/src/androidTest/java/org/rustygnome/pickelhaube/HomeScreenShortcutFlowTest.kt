@@ -9,6 +9,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.rustygnome.pickelhaube.shortcut.LauncherShortcuts
+import org.rustygnome.pickelhaube.ui.unbroken
 
 /**
  * A number put onto the home screen: offered in the long-press menu of the recent calls (where the
@@ -33,7 +34,7 @@ class HomeScreenShortcutFlowTest : FlowTest() {
         setUpDemoBox()
         restart(LauncherShortcuts.dialNowIntent(context, NUMBER))
         // The dialer, following the call – no green button pressed.
-        awaitText(text(R.string.call_connected, shown(NUMBER), "").trimEnd(), CALL_TIMEOUT_MILLIS)
+        awaitText(text(R.string.call_connected, unbroken(shown(NUMBER)), "").trimEnd(), CALL_TIMEOUT_MILLIS)
     }
 
     private companion object {

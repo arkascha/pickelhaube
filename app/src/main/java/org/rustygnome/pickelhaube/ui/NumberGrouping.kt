@@ -91,5 +91,11 @@ internal class NumberDisplay(private val format: (String) -> String?) {
     }
 }
 
+/**
+ * [text] – a number as shown, or a short phrase holding one – with no-break spaces: kept on one line
+ * where it stands inside a sentence or beside other text, rather than split between its groups.
+ */
+internal fun unbroken(text: String): String = text.replace(' ', '\u00A0')
+
 /** How a number is shown on screen ([NumberDisplay.show]); as it is outside the app's screens (previews, tests). */
 internal val LocalNumberDisplay = staticCompositionLocalOf<(String) -> String> { { it } }

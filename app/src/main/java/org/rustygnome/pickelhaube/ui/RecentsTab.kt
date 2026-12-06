@@ -403,7 +403,7 @@ private fun RecentRow(
                 // Number and line kept whole each (no-break spaces inside), so where the row is too narrow
                 // for both the line goes onto a second line instead of being cut off.
                 val text = listOfNotNull(show(call.number).takeIf { call.name != null }, via)
-                    .joinToString(" · ") { it.replace(' ', '\u00A0') }
+                    .joinToString(" · ", transform = ::unbroken)
                 if (text.isEmpty()) null else {
                     { Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 }
