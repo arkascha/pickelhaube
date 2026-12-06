@@ -10,6 +10,7 @@ import android.os.SystemClock
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
@@ -183,7 +184,9 @@ internal fun CallStatusLine(
         progress is CallProgress.Dialling && extension != null -> stringResource(R.string.call_type_then, extension)
         else -> null
     }
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+    // As high as the "?" button or "Try again" that come in some states: the keypad above does not move
+    // when the call is connected or ends.
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         // The mascot acts the call out – at the height of the two lines, so nothing moves when it comes.
         if (progress != null) {
             CallMascot(progress, Modifier.size(40.dp))
