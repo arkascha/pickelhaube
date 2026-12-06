@@ -245,21 +245,26 @@ fun PhonebookTab(
             AssigningCard(assigningSpeedDial, onCancel = onCancelAssigning)
         }
 
-        // Whether to include the phone's contacts: asked above the list, which stays usable meanwhile.
-        if (askForDeviceContacts) {
-            DeviceContactsQuestion(
-                onAllow = {
-                    if (DeviceContacts.hasPermission(context)) {
-                        contactsAllowed = true
-                        onDeviceContactsAnswer(DeviceContactsAnswer.ALLOWED)
-                    } else {
-                        permissionLauncher.launch(Manifest.permission.READ_CONTACTS)
-                    }
-                },
-                onNotNow = { onDeviceContactsAnswer(DeviceContactsAnswer.NOT_NOW) },
-                onNever = { onDeviceContactsAnswer(DeviceContactsAnswer.NEVER) },
-            )
-        }
+        // Whether to include the phone's contacts: asked in a card that scrolls with the list (its first row),
+        // so a short screen – a phone held sideways – still shows the contacts; above a message instead.
+        val question: (@Composable () -> Unit)? = if (askForDeviceContacts) {
+            {
+                DeviceContactsQuestion(
+                    onAllow = {
+                        if (DeviceContacts.hasPermission(context)) {
+                            contactsAllowed = true
+                            onDeviceContactsAnswer(DeviceContactsAnswer.ALLOWED)
+                        } else {
+                            permissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+                        }
+                    },
+                    onNotNow = { onDeviceContactsAnswer(DeviceContactsAnswer.NOT_NOW) },
+                    onNever = { onDeviceContactsAnswer(DeviceContactsAnswer.NEVER) },
+                )
+            }
+        } else null
+        val showsList = (routerBooksEnabled || deviceContactsEnabled) && phonebooks.any { it.contacts.isNotEmpty() } && filtered.isNotEmpty()
+        if (!showsList) question?.invoke()
 
         // Feature is on, but the permission was revoked in Android meanwhile.
         if (deviceContactsEnabled && !contactsAllowed) {
@@ -289,6 +294,7 @@ fun PhonebookTab(
                         .weight(1f)
                         .fillMaxHeight(),
                 ) {
+                    if (question != null) item(key = "question") { question() }
                     items(filtered) { contact ->
                         val fromPhone = contact.book == DeviceContacts.BOOK_NAME
                         val makeSpeedDial = stringResource(R.string.speed_dial_make)
@@ -341,7 +347,9 @@ fun PhonebookTab(
                     available = letters.toSet(),
                     onLetter = { letter ->
                         val index = jumpIndex(letters, letter)
-                        if (index >= 0) scope.launch { listState.scrollToItem(index) }
+                        // The card, when there, is the list's first row: the contacts come after it.
+                        val offset = if (question != null) 1 else 0
+                        if (index >= 0) scope.launch { listState.scrollToItem(index + offset) }
                     },
                 )
             }
